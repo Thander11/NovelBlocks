@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('declApi', {
   readFile: (relativePath) => ipcRenderer.invoke('read-file', relativePath),
+  listRpyFiles: () => ipcRenderer.invoke('list-rpy-files'),
   writeFile: (relativePath, content) => ipcRenderer.invoke('write-file', relativePath, content),
   fileExists: (relativePath) => ipcRenderer.invoke('file-exists', relativePath),
   getGamePath: () => ipcRenderer.invoke('get-game-path'),

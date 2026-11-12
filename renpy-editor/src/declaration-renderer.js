@@ -60,7 +60,7 @@ function switchTab(name) {
   document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
   document.getElementById('tab-' + name)?.classList.add('active');
   const tabs = document.querySelectorAll('.tab');
-  const tabNames = ['characters', 'sprites', 'expressions', 'backgrounds', 'scenes', 'animations', 'positions'];
+  const tabNames = ['characters', 'sprites', 'expressions', 'backgrounds', 'scenes', 'animations', 'positions', 'variables'];
   const idx = tabNames.indexOf(name);
   if (idx >= 0 && tabs[idx]) tabs[idx].classList.add('active');
 
@@ -70,6 +70,7 @@ function switchTab(name) {
   if (name === 'scenes') loadScenes();
   if (name === 'animations') loadAnimations();
   if (name === 'positions') loadPositions();
+  if (name === 'variables') loadVariables();
 }
 
 function populateCharSelector(selId) {

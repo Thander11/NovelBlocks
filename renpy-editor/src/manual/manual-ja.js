@@ -54,6 +54,7 @@
     <li><strong>{{tab_expressions}}：</strong>セリフに添えるサイドイメージ（side image）。</li>
     <li><strong>{{tab_backgrounds}}</strong>と<strong>{{tab_scenes}}：</strong>各場所の背景と、特定の場面のイラスト（CG）。</li>
     <li><strong>{{tab_animations}}</strong>と<strong>{{tab_positions}}：</strong>キャラクターを表示するときに使える <code>transform</code> と位置。</li>
+    <li><strong>変数：</strong>ストーリーが覚えておくこと（キャラクターとの友情、選んだ武器など）。名前、種類（<em>数値</em>、<em>はい／いいえ</em>、<em>テキスト</em>）、初期値、必要なら説明を入力すると、エディターが <code>variables.rpy</code> に <code>default</code> 行を書きます。一覧にはノベルのすべての変数、その場所と使用回数が表示され、宣言せずに使われている変数も知らせます。<em>プレイをまたいで記憶する</em>を選ぶと <code>persistent</code> として保存されます（解放したおまけなど）。</li>
   </ul>
   <p><code>characters.rpy</code> では、キャラクターごとにブロックがあります：<code># 名前</code>、その <code>define</code>、その下に種類ごとにまとめたスプライト（見出しは <code>## 名前 種類</code>）。新しいキャラクターは既存のキャラクターの後ろにアルファベット順で追加されます（主人公を先頭に置いていれば先頭のまま）。<em>不明</em>にしたキャラクターは先頭の <code># Unknown</code> セクションに入ります。</p>
   <p>削除するときは、画像ファイルも削除するか残すかを確認されます。</p>

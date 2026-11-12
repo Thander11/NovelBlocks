@@ -18,6 +18,7 @@
       <button class="tab" onclick="switchTab('scenes')" data-i18n="tab_scenes">Escenas</button>
       <button class="tab" onclick="switchTab('animations')" data-i18n="tab_animations">Animaciones</button>
       <button class="tab" onclick="switchTab('positions')" data-i18n="tab_positions">Posiciones</button>
+      <button class="tab" onclick="switchTab('variables')" data-i18n="tab_variables">Variables</button>
     </div>
   </header>
 
@@ -282,6 +283,17 @@
       </div>
       <div id="pos-list" class="item-list"></div>
     </section>
+
+    <!-- Variables -->
+    <section id="tab-variables" class="tab-content">
+      <div class="section-header">
+        <h2 data-i18n="variables_title">Variables de la historia</h2>
+        <button class="btn btn-primary" onclick="showVarForm()" data-i18n="add_variable">+ Añadir variable</button>
+      </div>
+      <p class="var-intro" data-i18n="variables_intro">Guardan lo que pasa en la historia (la amistad con un personaje, el arma que se elige…) para usarlo luego en condiciones.</p>
+      <div id="var-form" class="form-card" style="display:none;"></div>
+      <div id="var-list" class="item-list"></div>
+    </section>
   </main>
 
   <div id="notif" class="notification"></div>
@@ -292,5 +304,7 @@
   <script src="sprite-utils.js"></script>
   <script src="characters-file.js"></script>
   <script src="declaration-renderer.js"></script>
+  <script src="story-vars.js"></script>
+  <script src="declaration-variables.js"></script>
 </body>
 </html>

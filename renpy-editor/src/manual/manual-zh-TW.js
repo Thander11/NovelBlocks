@@ -54,6 +54,7 @@
     <li><strong>{{tab_expressions}}：</strong>伴隨對話出現的側邊頭像（side image）。</li>
     <li><strong>{{tab_backgrounds}}</strong>和<strong>{{tab_scenes}}：</strong>各個地點的背景，以及特定時刻的插圖（CG）。</li>
     <li><strong>{{tab_animations}}</strong>和<strong>{{tab_positions}}：</strong>顯示角色時可以使用的 <code>transform</code> 和位置。</li>
+    <li><strong>變數：</strong>故事需要記住的東西（與某個角色的友情、選擇的武器……）。填寫名稱、類型（<em>數字</em>、<em>是或否</em>或<em>文字</em>）、初始值以及選填的說明；編輯器會替你在 <code>variables.rpy</code> 中寫好 <code>default</code> 行。清單顯示小說中的所有變數、它們的位置和使用次數，並提示那些未宣告就被使用的變數。<em>在多次遊玩之間記住</em>會將其儲存為 <code>persistent</code>（例如用於已解鎖的額外內容）。</li>
   </ul>
   <p>在 <code>characters.rpy</code> 中，每個角色都有自己的區塊：<code># 名稱</code>、它的 <code>define</code>，下面是依類型分組的立繪，類型標題為 <code>## 名稱 類型</code>。新角色會依字母順序排在現有角色之後（如果你把主角放在最前面，他們仍然在最前面），標記為<em>未知</em>的角色則放在開頭的 <code># Unknown</code> 部分。</p>
   <p>刪除某項時，編輯器會詢問是否一併刪除圖片檔案，還是保留它。</p>

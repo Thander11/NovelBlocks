@@ -54,6 +54,7 @@
     <li><strong>{{tab_expressions}}:</strong> i volti laterali (side images) che accompagnano il dialogo.</li>
     <li><strong>{{tab_backgrounds}}</strong> e <strong>{{tab_scenes}}:</strong> gli sfondi di ogni luogo e le illustrazioni (CG) di momenti particolari.</li>
     <li><strong>{{tab_animations}}</strong> e <strong>{{tab_positions}}:</strong> i <code>transform</code> e le posizioni utilizzabili quando mostri i personaggi.</li>
+    <li><strong>Variabili:</strong> ciò che la storia ricorda (l'amicizia con un personaggio, l'arma scelta…). Indica nome, tipo (<em>Numero</em>, <em>Sì o no</em> o <em>Testo</em>), valore iniziale e, se vuoi, una descrizione; l'editor scrive la riga <code>default</code> per te in <code>variables.rpy</code>. L'elenco mostra tutte le variabili della tua novel, dove sono e quante volte sono usate, e segnala quelle usate senza essere dichiarate. <em>Ricorda tra una partita e l'altra</em> le salva come <code>persistent</code> (per gli extra sbloccati, per esempio).</li>
   </ul>
   <p>In <code>characters.rpy</code> ogni personaggio ha il suo blocco: <code># Nome</code>, il suo <code>define</code> e sotto i suoi sprite, raggruppati per tipo con <code>## Nome tipo</code>. I nuovi personaggi vengono messi in ordine alfabetico dopo quelli che hai già (se hai messo i protagonisti per primi, restano per primi), e quelli segnati come <em>sconosciuti</em> vanno nella sezione <code># Unknown</code> all'inizio.</p>
   <p>Quando elimini qualcosa, l'editor chiede se eliminare anche il file dell'immagine o tenerlo.</p>
