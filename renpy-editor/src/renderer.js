@@ -808,6 +808,7 @@ async function deleteBlock(idx) {
 
 function duplicateBlock(idx) {
   const clone = JSON.parse(JSON.stringify(blocks[idx]));
+  if (clone.type === 'checkpoint') clone.name = uniqueCheckpointName(clone.name);
   blocks.splice(idx + 1, 0, clone);
   previewIndex = idx + 1;
   renderBlocks(); updateCodePreview();
@@ -842,6 +843,7 @@ function onBlockKeydown(e, idx) {
 
 function duplicateBlockToEnd(idx) {
   const clone = JSON.parse(JSON.stringify(blocks[idx]));
+  if (clone.type === 'checkpoint') clone.name = uniqueCheckpointName(clone.name);
   const last = blocks[blocks.length - 1];
   if (last && last.type === 'custom' && last.code.trim() === 'return') {
     blocks.splice(blocks.length - 1, 0, clone);
@@ -880,6 +882,7 @@ const BLOCK_META = {
   call:       { icon: icon('call'), labelKey: 'block_call', cat: 'flow' },
   comment:    { icon: icon('comment'), labelKey: 'block_comment', cat: 'advanced' },
   custom:     { icon: icon('custom'), labelKey: 'block_custom', cat: 'advanced' },
+  checkpoint: { icon: icon('flag'), labelKey: 'block_checkpoint', cat: 'test' },
 };
 
 // "Patch content": a condition on patch_installed whose first branch lives in the patch
@@ -917,6 +920,7 @@ function blockDesc(b) {
     case 'call':      return `call ${b.label||'...'}`;
     case 'comment':   return `# ${b.text}`;
     case 'custom':    return truncate(b.code, 80);
+    case 'checkpoint': return checkpointDesc(b);
     default:          return '';
   }
 }
@@ -950,7 +954,8 @@ function renderBlocks() {
         <span class="block-num">${i + 1}</span>
       </div>
       <div class="block-actions" role="toolbar" aria-label="${t('block_actions')}">
-        ${action(`editBlock(${i})`, 'edit', 'btn_edit', ' strong')}
+        ${b.type === 'checkpoint' ? action(`testCheckpoint(${i})`, 'play', 'checkpoint_test', ' strong') : ''}
+        ${action(`editBlock(${i})`, 'edit', 'btn_edit', b.type === 'checkpoint' ? '' : ' strong')}
         ${action(`duplicateBlock(${i})`, 'copy', 'btn_duplicate')}
         ${action(`duplicateBlockToEnd(${i})`, 'copy-end', 'btn_duplicate_end')}
         ${action(`moveBlock(${i}, -1)`, 'arrow-up', 'btn_move_up')}
@@ -1250,6 +1255,9 @@ function blockToCode(b, indent = '    ') {
 
     case 'comment':
       return `${indent}# ${b.text}`;
+
+    case 'checkpoint':
+      return `${indent}${checkpointMarker(b)}`;
 
     case 'custom':
       return (b.code || '').split('\n').map(l => `${indent}${l}`).join('\n');
@@ -1644,6 +1652,10 @@ function parseLabelContentToBlocks(labelText) {
     let raw = lines[i];
     let trimmed = raw.trim();
     if (!trimmed) { i++; continue; }
+
+    // Checkpoint: a comment that only the editor reads
+    const checkpoint = parseCheckpointMarker(trimmed);
+    if (checkpoint) { result.push(checkpoint); i++; continue; }
 
     // Comment
     if (trimmed.startsWith('#')) {
@@ -2743,6 +2755,8 @@ function buildModalBody(type, b) {
           ${data.labels.map(l => `<option value="${l}" ${b.label === l ? 'selected' : ''}>${l}</option>`).join('')}
         </select>
       </div>`;
+
+    case 'checkpoint': return checkpointFormHtml(b);
 
     case 'comment': return `
       <div class="form-group">
@@ -3953,6 +3967,12 @@ function readModalValues() {
     case 'comment':
       b.text = g('f-text') || '';
       break;
+    case 'checkpoint': {
+      const cp = readCheckpointForm();
+      if (!cp) return null;
+      Object.assign(b, cp);
+      break;
+    }
     case 'custom':
       b.code = g('f-code') || '';
       break;

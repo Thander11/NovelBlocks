@@ -193,6 +193,18 @@
   <p>Veja <a href="#patch">Patches</a>.</p>
 </section>
 
+<section id="checkpoints">
+  <h2>Checkpoints: testar a partir de um ponto</h2>
+  <p>Um <strong>checkpoint</strong> serve para testar a história a partir de um ponto específico, com as variáveis como você quiser, sem jogar desde o começo.</p>
+  <ol>
+    <li>Em qualquer cena, adicione o bloco <strong>Checkpoint</strong> (grupo <em>Testes</em> da paleta) logo antes de onde quer começar.</li>
+    <li>Dê um nome e as variáveis com seu valor, por exemplo <code>amizade = 3</code> e <code>arma = Espada</code>. Números e <code>True</code>/<code>False</code> ficam como estão; o texto recebe as aspas sozinho.</li>
+    <li>Clique em <strong>Testar daqui</strong>. Se a cena tiver alterações não salvas, o editor salva primeiro. O jogo abre logo no bloco seguinte, com essas variáveis.</li>
+  </ol>
+  <p>No roteiro, um checkpoint é só um comentário (<code>## checkpoint: …</code>): o jogo não o executa e ele não é compilado. Também não usa nenhum espaço de salvamento do Ren'Py.</p>
+  <p>Na barra lateral, <strong>Checkpoints</strong> mostra todos os do projeto para testá-los ou excluí-los. Para começar de um checkpoint, precisa haver um bloco depois dele na mesma cena.</p>
+</section>
+
 <section id="build">
   <h2>{{build_game}}</h2>
   <p><strong>{{build_game}}</strong> cria os arquivos que outras pessoas podem baixar e jogar sem ter o Ren'Py. Escolha os sistemas:</p>

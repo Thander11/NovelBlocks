@@ -32,6 +32,7 @@
     <button class="sb-item" onclick="openBuildDialog()"><span class="icon" data-icon="package" data-icon-size="18"></span><span data-i18n="build_game">Compilar juego</span></button>
     <div class="sb-bottom">
       <button class="btn btn-primary sb-play" onclick="launchProjectFromEditor()"><span class="icon" data-icon="play" data-icon-size="13"></span><span data-i18n="launch_project">Iniciar juego</span></button>
+      <button class="sb-item" onclick="openCheckpointList()"><span class="icon" data-icon="flag" data-icon-size="18"></span><span data-i18n="checkpoint_list_title">Checkpoints</span></button>
       <button class="sb-item" onclick="openReport()"><span class="icon" data-icon="message" data-icon-size="18"></span><span data-i18n="report_button">Reportar o sugerir</span></button>
       <button class="sb-item" id="nav-manual" onclick="openManual()"><span class="icon" data-icon="book" data-icon-size="18"></span><span data-i18n="manual">Manual</span><kbd class="sb-key">F1</kbd></button>
       <button class="sb-item" id="settings-btn" onclick="toggleSettings()" aria-controls="settings-panel" aria-expanded="false"><span class="icon" data-icon="settings" data-icon-size="18"></span><span data-i18n="settings">Ajustes</span></button>
@@ -201,6 +202,10 @@
           <button class="palette-btn" draggable="true" ondragstart="onPaletteDragStart(event, 'comment')" ondragend="onPaletteDragEnd()" onclick="addBlock('comment')"><span class="icon" data-icon="comment"></span><span data-i18n="block_comment">Comentario</span></button>
           <button class="palette-btn" draggable="true" ondragstart="onPaletteDragStart(event, 'custom')" ondragend="onPaletteDragEnd()" onclick="addBlock('custom')"><span class="icon" data-icon="custom"></span><span data-i18n="block_custom">Código libre</span></button>
         </div>
+        <div class="palette-group cat-test">
+          <div class="palette-group-title"><span class="palette-swatch"></span><span data-i18n="block_group_test">Pruebas</span></div>
+          <button class="palette-btn" draggable="true" ondragstart="onPaletteDragStart(event, 'checkpoint')" ondragend="onPaletteDragEnd()" onclick="addBlock('checkpoint')"><span class="icon" data-icon="flag"></span><span data-i18n="block_checkpoint">Checkpoint</span></button>
+        </div>
         <div class="palette-group cat-patch" hidden>
           <div class="palette-group-title"><span class="palette-swatch"></span><span data-i18n="block_group_patch">Parche</span></div>
           <button class="palette-btn" draggable="true" ondragstart="onPaletteDragStart(event, 'patch')" ondragend="onPaletteDragEnd()" onclick="addPatchBlock()"><span class="icon" data-icon="patch"></span><span data-i18n="block_patch">Contenido del parche</span></button>
@@ -340,6 +345,17 @@
     </div>
   </div>
 
+  <!-- Checkpoints of the project: test or delete them -->
+  <div id="checkpoints-overlay" class="app-overlay">
+    <div class="app-box" role="dialog" aria-modal="true" aria-labelledby="checkpoints-title">
+      <div class="app-box-header">
+        <span id="checkpoints-title" data-i18n="checkpoint_list_title">Checkpoints</span>
+        <button class="btn btn-secondary btn-sm btn-icon" onclick="closeCheckpointList()" data-i18n-title="close" aria-label="Cerrar"><span class="icon" data-icon="close" data-icon-size="14"></span></button>
+      </div>
+      <div class="app-box-body" id="checkpoints-body"></div>
+    </div>
+  </div>
+
   <!-- Patch: images that only the patch has -->
   <div id="patch-images-overlay" class="app-overlay">
     <div class="app-box wide" role="dialog" aria-modal="true" aria-labelledby="patch-images-title">
@@ -435,6 +451,7 @@
   <script src="block-insert.js"></script>
   <script src="updates.js"></script>
   <script src="credits.js"></script>
+  <script src="checkpoints.js"></script>
   <script src="android.js"></script>
 </body>
 </html>

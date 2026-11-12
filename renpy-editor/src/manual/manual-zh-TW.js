@@ -193,6 +193,18 @@
   <p>請參閱<a href="#patch">補丁</a>。</p>
 </section>
 
+<section id="checkpoints">
+  <h2>檢查點：從某處開始測試</h2>
+  <p><strong>檢查點</strong>讓你從故事的某個位置開始測試，並依需要設定變數，不必從頭玩起。</p>
+  <ol>
+    <li>在任一場景中，把<strong>檢查點</strong>區塊（調色盤的<em>測試</em>群組）放在你想開始的位置之前。</li>
+    <li>為它取個名稱，並填寫變數及其值，例如 <code>youqing = 3</code> 和 <code>wuqi = Jian</code>。數字和 <code>True</code>/<code>False</code> 保持原樣；文字會自動加上引號。</li>
+    <li>點選<strong>從這裡測試</strong>。如果場景有未儲存的變更，編輯器會先儲存。遊戲會直接從下一個區塊開始，並帶有這些變數。</li>
+  </ol>
+  <p>在腳本中，檢查點只是一則註解（<code>## checkpoint: …</code>）：遊戲不會執行它，也不會被編譯。它也不佔用 Ren'Py 的任何存檔位。</p>
+  <p>側邊欄中的<strong>檢查點</strong>會列出專案中的所有檢查點，可以測試或刪除。要從檢查點開始，同一場景中它之後必須還有一個區塊。</p>
+</section>
+
 <section id="build">
   <h2>{{build_game}}</h2>
   <p><strong>{{build_game}}</strong>會產生其他人可以下載、不需要 Ren'Py 就能遊玩的檔案。選擇系統：</p>

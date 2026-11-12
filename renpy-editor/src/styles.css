@@ -1592,3 +1592,19 @@ button:disabled, input:disabled, select:disabled { opacity: 0.55; cursor: not-al
 .credits-list a:hover, .credits-list a:focus-visible { text-decoration: underline; }
 .credits-meta { font-size: 11px; color: var(--text3); }
 .credits-text { color: var(--text2); }
+
+/* ── Checkpoints ── */
+.cat-test { --cat: var(--red); }
+.cp-vars { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 8px; }
+.cp-var { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+.cp-eq { font-family: var(--font-mono); color: var(--text3); }
+.cp-add { display: inline-flex; align-items: center; gap: 4px; }
+.cp-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cp-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.cp-item-icon { color: var(--red); flex-shrink: 0; display: grid; }
+.cp-item-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cp-item-name { font-weight: 700; font-size: 13px; }
+.cp-item-where { font-size: 11.5px; color: var(--text3); }
+.cp-item-vars { font-family: var(--font-mono); font-size: 11.5px; color: var(--text2); overflow-wrap: anywhere; }
+.cp-item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.cp-item-actions .btn { display: inline-flex; align-items: center; gap: 4px; }

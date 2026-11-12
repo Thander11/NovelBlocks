@@ -18,6 +18,10 @@ contextBridge.exposeInMainWorld('api', {
   writeFile: (relativePath, content) => ipcRenderer.invoke('write-file', relativePath, content),
   fileExists: (relativePath) => ipcRenderer.invoke('file-exists', relativePath),
   listRpyFiles: () => ipcRenderer.invoke('list-rpy-files'),
+  // Checkpoints: test the story from a point, list them, delete them
+  checkpointTest: (opts) => ipcRenderer.invoke('checkpoint-test', opts),
+  checkpointList: () => ipcRenderer.invoke('checkpoint-list'),
+  checkpointDelete: (opts) => ipcRenderer.invoke('checkpoint-delete', opts),
   createRpyFile: (name) => ipcRenderer.invoke('create-rpy-file', name),
   listAudioFiles: () => ipcRenderer.invoke('list-audio-files'),
   listImagesInDir: (relDir) => ipcRenderer.invoke('list-images-in-dir', relDir),

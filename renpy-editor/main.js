@@ -301,6 +301,7 @@ function ensureRequiredTransforms(gamePath) {
 
 // ── Prepare a project so it has every file and folder the editor needs ──
 function ensureProjectStructure(gamePath) {
+  cleanupCheckpointFiles(gamePath);
   autoCreateFolders(gamePath);
   autoCreateRpyFiles(gamePath);
   ensureRequiredTransforms(gamePath);
@@ -1340,6 +1341,7 @@ async function launchRenpyProject() {
     return { ok: false, error: 'invalid-project' };
   }
 
+  if (!checkpointGames) cleanupCheckpointFiles();
   try {
     const child = spawn(renpyExecutable, [projectRoot], {
       detached: true,
@@ -1351,6 +1353,128 @@ async function launchRenpyProject() {
     return { ok: false, error: 'launch-failed', message: e.message };
   }
 }
+
+// ═══════════════════════════════════════════════════════════════════
+// CHECKPOINTS — testing the story from a point, with variables set.
+// In the script a checkpoint is only a comment (## checkpoint: …), so
+// it isn't compiled. Testing writes game/_novelblocks/checkpoint.rpy
+// with an after_warp label that sets the variables, and starts Ren'Py
+// with --warp at the statement after the comment. The file is deleted
+// when that game closes, and before building or playing normally.
+// ═══════════════════════════════════════════════════════════════════
+const CHECKPOINT_RE = /^##\s*checkpoint:\s*(.*?)\s*(?:\|\s*(.*))?$/;
+const CHECKPOINT_DIR = '_novelblocks';
+let checkpointGames = 0;
+
+function cleanupCheckpointFiles(gamePath = currentGamePath) {
+  if (!gamePath) return;
+  try { fs.rmSync(path.join(gamePath, CHECKPOINT_DIR), { recursive: true, force: true }); } catch (e) { /* in use */ }
+}
+
+// The editor's scripts (top level of game/)
+function topLevelScripts() {
+  try { return fs.readdirSync(currentGamePath).filter(f => f.endsWith('.rpy')).sort(); } catch (e) { return []; }
+}
+
+// Same parsing as src/checkpoints.js
+function splitCheckpointVars(text) {
+  const parts = [];
+  let cur = '', quote = '', depth = 0;
+  for (const ch of text || '') {
+    if (quote) { if (ch === quote) quote = ''; cur += ch; continue; }
+    if (ch === '"' || ch === "'") quote = ch;
+    else if ('([{'.includes(ch)) depth++;
+    else if (')]}'.includes(ch)) depth--;
+    if (ch === ';' && !depth) { parts.push(cur); cur = ''; continue; }
+    cur += ch;
+  }
+  parts.push(cur);
+  return parts.map(p => {
+    const m = /^\s*([A-Za-z_][\w.]*)\s*=\s*(.+?)\s*$/.exec(p);
+    return m ? { name: m[1], value: m[2] } : null;
+  }).filter(Boolean);
+}
+
+ipcMain.handle('checkpoint-list', () => {
+  if (!currentGamePath) return [];
+  const list = [];
+  for (const file of topLevelScripts()) {
+    let label = '';
+    fs.readFileSync(path.join(currentGamePath, file), 'utf-8').split(/\r?\n/).forEach((line, i) => {
+      const l = /^label\s+(\w+)/.exec(line);
+      if (l) label = l[1];
+      const m = CHECKPOINT_RE.exec(line.trim());
+      if (m) list.push({ file, line: i, label, name: m[1], vars: splitCheckpointVars(m[2]) });
+    });
+  }
+  return list;
+});
+
+ipcMain.handle('checkpoint-delete', (_, { file, line, name }) => {
+  if (!currentGamePath || !topLevelScripts().includes(file)) return { ok: false };
+  const fp = path.join(currentGamePath, file);
+  const text = fs.readFileSync(fp, 'utf-8');
+  const parts = text.match(/[^\n]*\n|[^\n]+$/g) || [];
+  // The line must still be that checkpoint (the file may have changed)
+  let at = line;
+  const isIt = (k) => { const m = parts[k] && CHECKPOINT_RE.exec(parts[k].trim()); return m && m[1] === name; };
+  if (!isIt(at)) at = parts.findIndex((_, k) => isIt(k));
+  if (at < 0) return { ok: false };
+  parts.splice(at, 1);
+  fs.writeFileSync(fp, parts.join(''), 'utf-8');
+  return { ok: true };
+});
+
+ipcMain.handle('checkpoint-test', async (_, { file, name, vars }) => {
+  if (!currentGamePath || !topLevelScripts().includes(file)) return { ok: false, error: 'not-found' };
+  const lines = fs.readFileSync(path.join(currentGamePath, file), 'utf-8').split(/\r?\n/);
+  const at = lines.findIndex(l => { const m = CHECKPOINT_RE.exec(l.trim()); return m && m[1] === name; });
+  if (at < 0) return { ok: false, error: 'not-found' };
+  // Ren'Py starts at the statement after the comment, in the same block
+  const indent = lines[at].length - lines[at].trimStart().length;
+  let next = at + 1;
+  while (next < lines.length && (!lines[next].trim() || lines[next].trim().startsWith('#'))) next++;
+  const nextLine = lines[next] || '';
+  if (next >= lines.length || nextLine.length - nextLine.trimStart().length < indent || /^\s*label\s/.test(nextLine)) {
+    return { ok: false, error: 'no-next' };
+  }
+  // after_warp is where Ren'Py lets the game set things up after warping; the game can't have its own
+  for (const f of listDirRecursive(currentGamePath, currentGamePath)) {
+    if (f.isDir || !f.name.endsWith('.rpy') || f.path.startsWith(CHECKPOINT_DIR + '/')) continue;
+    if (/^\s*label\s+after_warp\s*:/m.test(fs.readFileSync(path.join(currentGamePath, f.path), 'utf-8'))) {
+      return { ok: false, error: 'after-warp', detail: f.path };
+    }
+  }
+  const bad = (vars || []).find(v => !/^[A-Za-z_][\w.]*$/.test(v.name) || !String(v.value).trim() || /[\r\n]/.test(v.value));
+  if (bad) return { ok: false, error: 'bad-var', detail: bad.name };
+
+  const renpyExecutable = await ensureRenpyExecutablePath();
+  if (!renpyExecutable || !fs.existsSync(renpyExecutable)) return { ok: false, error: 'no-renpy' };
+  const projectRoot = getProjectRootFromGamePath(currentGamePath);
+
+  const dir = path.join(currentGamePath, CHECKPOINT_DIR);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'checkpoint.rpy'), [
+    `# Written by NovelBlocks to test the checkpoint "${name.replace(/\r?\n/g, ' ')}".`,
+    '# It only exists while that test runs: it is deleted when the game closes.',
+    'label after_warp:',
+    ...(vars || []).map(v => `    $ ${v.name} = ${v.value}`),
+    '    return',
+    ''
+  ].join('\n'), 'utf-8');
+
+  try {
+    const gameDir = currentGamePath;
+    const child = spawn(renpyExecutable, [projectRoot, '--warp', `${file}:${next + 1}`], { stdio: 'ignore' });
+    checkpointGames++;
+    child.on('exit', () => { if (--checkpointGames === 0) cleanupCheckpointFiles(gameDir); });
+    child.on('error', () => { if (--checkpointGames === 0) cleanupCheckpointFiles(gameDir); });
+    return { ok: true };
+  } catch (e) {
+    cleanupCheckpointFiles();
+    return { ok: false, error: 'launch-failed', detail: e.message };
+  }
+});
 
 // ═══════════════════════════════════════════════════════════════════
 // PATCH — content kept out of the game (for example, its Steam version)
@@ -1698,6 +1822,8 @@ ipcMain.handle('open-folder', (_, folder) => folder && fs.existsSync(folder) ? s
 ipcMain.handle('build-game', async (_, opts) => {
   if (buildProcess) return { ok: false, error: 'busy' };
   if (!currentGamePath) return { ok: false, error: 'no-project' };
+  // A checkpoint being tested must not end up in the game
+  cleanupCheckpointFiles();
   const packages = (opts.packages || []).filter(p => BUILD_PACKAGES.includes(p));
   if (!packages.length) return { ok: false, error: 'no-packages' };
   // With a patch: "split" also builds the patch package, "full" puts the patch

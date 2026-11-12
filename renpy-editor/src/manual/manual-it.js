@@ -193,6 +193,18 @@
   <p>Vedi <a href="#patch">Patch</a>.</p>
 </section>
 
+<section id="checkpoints">
+  <h2>Checkpoint: provare da un punto</h2>
+  <p>Un <strong>checkpoint</strong> serve a provare la storia da un punto preciso, con le variabili come vuoi tu, senza giocare dall'inizio.</p>
+  <ol>
+    <li>In qualsiasi scena, aggiungi il blocco <strong>Checkpoint</strong> (gruppo <em>Test</em> della palette) subito prima del punto da cui vuoi partire.</li>
+    <li>Dagli un nome e le variabili con il loro valore, per esempio <code>amicizia = 3</code> e <code>arma = Spada</code>. Numeri e <code>True</code>/<code>False</code> restano così; il testo riceve le virgolette da solo.</li>
+    <li>Premi <strong>Prova da qui</strong>. Se la scena ha modifiche non salvate, l'editor la salva prima. Il gioco si apre proprio al blocco successivo, con quelle variabili.</li>
+  </ol>
+  <p>Nello script un checkpoint è solo un commento (<code>## checkpoint: …</code>): il gioco non lo esegue e non viene compilato. Non usa neanche gli slot di salvataggio di Ren'Py.</p>
+  <p>Nella barra laterale, <strong>Checkpoint</strong> mostra tutti quelli del progetto per provarli o eliminarli. Per partire da un checkpoint, dopo di esso ci deve essere un blocco nella stessa scena.</p>
+</section>
+
 <section id="build">
   <h2>{{build_game}}</h2>
   <p><strong>{{build_game}}</strong> crea i file che altri possono scaricare e giocare senza avere Ren'Py. Scegli i sistemi:</p>
