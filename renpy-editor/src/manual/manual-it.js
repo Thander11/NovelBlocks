@@ -198,7 +198,7 @@
   <p>Un <strong>checkpoint</strong> serve a provare la storia da un punto preciso, con le variabili come vuoi tu, senza giocare dall'inizio.</p>
   <ol>
     <li>In qualsiasi scena, aggiungi il blocco <strong>Checkpoint</strong> (gruppo <em>Test</em> della palette) subito prima del punto da cui vuoi partire.</li>
-    <li>Dagli un nome e le variabili con il loro valore, per esempio <code>amicizia = 3</code> e <code>arma = Spada</code>. Numeri e <code>True</code>/<code>False</code> restano così; il testo riceve le virgolette da solo. L'editor trova le variabili della tua novel e le mostra come pulsanti: clicca su una per aggiungerla con il suo valore iniziale.</li>
+    <li>Dagli un nome e le variabili con il loro valore, per esempio <code>amicizia = 3</code> e <code>arma = Spada</code>. Numeri e <code>True</code>/<code>False</code> restano così; il testo riceve le virgolette da solo. L'editor trova le variabili della tua novel e le mostra come pulsanti: clicca su una per aggiungerla con il suo valore iniziale. Il valore si sceglie in base al tipo: una casella per i numeri (con i valori usati nella storia), Sì/No per True/False e un elenco dei testi usati nella storia.</li>
     <li>Premi <strong>Prova da qui</strong>. Se la scena ha modifiche non salvate, l'editor la salva prima. Il gioco si apre proprio al blocco successivo, con quelle variabili.</li>
   </ol>
   <p>Nello script un checkpoint è solo un commento (<code>## checkpoint: …</code>): il gioco non lo esegue e non viene compilato. Non usa neanche gli slot di salvataggio di Ren'Py.</p>

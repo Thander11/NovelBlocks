@@ -73,26 +73,54 @@ function checkpointValue(raw) {
 
 // The story's variables in a script: "default" anywhere (also indented, inside a
 // label) except inside screens, whose defaults are the screen's own; and what
-// "$ name = …" changes without declaring it. → Map name → { initial, note, declared }
+// "$ name = …" changes without declaring it. Also every literal value the story
+// gives them or compares them with, to offer those values.
+// → Map name → { initial, note, declared, values: Set }
 const STORY_VAR_SKIP = /^(_|quick_menu$|config\.|gui\.|renpy\.|preferences\.|build\.|store\._|style\.)/;
+const LITERAL = String.raw`(-?\d+(?:\.\d+)?|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|True|False|None)`;
 
 function collectStoryVariables(text, vars = new Map()) {
+  const get = (name) => {
+    if (!vars.has(name)) vars.set(name, { initial: '', note: '', declared: false, values: new Set() });
+    return vars.get(name);
+  };
   let inScreen = false;
+  const seen = [];
   for (const line of (text || '').split(/\r?\n/)) {
     if (!line.trim() || line.trim().startsWith('#')) continue;
     // A line at the left edge opens a new top-level block
     if (!/^\s/.test(line)) inScreen = /^screen\s/.test(line);
     if (inScreen) continue;
     const d = /^\s*default\s+([A-Za-z_][\w.]*)\s*=\s*(.+?)\s*(?:#\s*(.*))?$/.exec(line);
-    if (d && !STORY_VAR_SKIP.test(d[1])) {
-      vars.set(d[1], { initial: d[2], note: (d[3] || '').trim(), declared: true });
+    if (d) {
+      if (STORY_VAR_SKIP.test(d[1])) continue;
+      Object.assign(get(d[1]), { initial: d[2], note: (d[3] || '').trim(), declared: true });
       continue;
     }
     const a = /^\s*\$\s*([A-Za-z_][\w.]*)\s*(?:[-+*/]?=)(?!=)\s*(.+?)\s*$/.exec(line);
-    if (a && !STORY_VAR_SKIP.test(a[1]) && !vars.has(a[1])) vars.set(a[1], { initial: '', note: '', declared: false });
+    if (a && !STORY_VAR_SKIP.test(a[1])) {
+      const v = get(a[1]);
+      const lit = new RegExp('^' + LITERAL + '$').exec(a[2]);
+      if (lit && /^\s*\$\s*[\w.]+\s*=/.test(line)) v.values.add(lit[1]);
+    }
+    // var == literal, var != literal (in ifs and menus)
+    for (const m of line.matchAll(new RegExp(String.raw`\b([A-Za-z_][\w.]*)\s*(?:==|!=)\s*` + LITERAL, 'g'))) seen.push([m[1], m[2]]);
   }
+  for (const [name, value] of seen) if (vars.has(name)) vars.get(name).values.add(value);
   return vars;
 }
+
+// number, bool, text or other, from the initial value and the values the story uses
+function checkpointVarType(v) {
+  const all = [v.initial, ...(v.values || [])].filter(x => x && x !== 'None');
+  if (!all.length) return 'other';
+  if (all.every(x => /^-?\d+(\.\d+)?$/.test(x))) return 'number';
+  if (all.every(x => /^(True|False)$/.test(x))) return 'bool';
+  if (all.every(x => /^["']/.test(x))) return 'text';
+  return 'other';
+}
+
+const unquote = (lit) => /^["']/.test(lit) ? JSON.parse('"' + lit.slice(1, -1).replace(/\\'/g, "'").replace(/"/g, '\\"') + '"') : lit;
 
 async function loadCheckpointDefaults() {
   const vars = new Map();
@@ -101,6 +129,8 @@ async function loadCheckpointDefaults() {
   checkpointDefaults = new Map([...vars].sort((a, b) => (b[1].declared - a[1].declared) || a[0].localeCompare(b[0])));
   const dl = document.getElementById('cp-var-list');
   if (dl) dl.innerHTML = [...checkpointDefaults].map(([name, v]) => `<option value="${escHtml(name)}">${escHtml(v.initial || v.note)}</option>`).join('');
+  // Rows written before the variables were known get their field now
+  document.querySelectorAll('#cp-vars .cp-var').forEach(row => setCheckpointValueField(row, row.querySelector('.cp-var-value').value));
   renderCheckpointVarChips();
 }
 
@@ -117,41 +147,78 @@ function renderCheckpointVarChips() {
   }).join('');
 }
 
+// The value's field depends on the variable: a number box, Yes/No, the texts
+// the story uses (plus "Other…"), or free text when it isn't known
+function checkpointValueField(name, value = '') {
+  const v = checkpointDefaults.get(name);
+  const common = `aria-label="${escHtml(t('checkpoint_value'))}"`;
+  const type = v ? checkpointVarType(v) : 'other';
+  const values = v ? [...new Set([v.initial, ...v.values].filter(x => x && x !== 'None'))] : [];
+  if (type === 'number') {
+    const nums = values.map(Number).sort((a, b) => a - b);
+    const used = nums.length > 1 ? t('checkpoint_used_values', nums.join(', ')) : '';
+    return `<span class="cp-val">
+      <input type="number" step="any" class="form-input game-mono cp-var-value" value="${escHtml(value || v.initial || '')}" list="cp-num-${escHtml(name)}" ${common}>
+      <datalist id="cp-num-${escHtml(name)}">${nums.map(n => `<option value="${n}">`).join('')}</datalist>
+      ${used ? `<span class="cp-val-hint">${escHtml(used)}</span>` : ''}</span>`;
+  }
+  if (type === 'bool') {
+    const cur = value || v.initial;
+    return `<select class="form-select cp-var-value" ${common}>
+      <option value="True" ${cur === 'True' ? 'selected' : ''}>${escHtml(t('checkpoint_true'))}</option>
+      <option value="False" ${cur === 'False' ? 'selected' : ''}>${escHtml(t('checkpoint_false'))}</option></select>`;
+  }
+  if (type === 'text') {
+    const opts = [...new Set([...values, ...(value && /^["']/.test(value) ? [value] : [])])];
+    const cur = value || v.initial;
+    const label = (lit) => unquote(lit) === '' ? t('checkpoint_empty_text') : unquote(lit);
+    return `<select class="form-select cp-var-value" ${common} onchange="if (this.value === '__other') setCheckpointValueField(this.closest('.cp-var'), '', true)">
+      ${opts.map(o => `<option value="${escHtml(o)}" ${o === cur ? 'selected' : ''}>${escHtml(label(o))}</option>`).join('')}
+      <option value="__other">${escHtml(t('checkpoint_other_text'))}</option></select>`;
+  }
+  return `<input class="form-input game-mono cp-var-value" spellcheck="false" value="${escHtml(value)}" placeholder="${escHtml((v && v.initial) || t('checkpoint_value_ph'))}" ${common}>`;
+}
+
+function setCheckpointValueField(row, value, free = false) {
+  const name = row.querySelector('.cp-var-name').value.trim();
+  const holder = row.querySelector('.cp-val-slot');
+  holder.innerHTML = free
+    ? `<input class="form-input game-mono cp-var-value" spellcheck="false" placeholder="${escHtml(t('checkpoint_value_ph'))}" aria-label="${escHtml(t('checkpoint_value'))}">`
+    : checkpointValueField(name, value);
+  if (free) holder.querySelector('input').focus();
+}
+
 // Fills the first empty row, or adds one, with the variable and its initial value
 function addCheckpointVar(name) {
-  const existing = [...document.querySelectorAll('#cp-vars .cp-var')].find(r => r.querySelector('.cp-var-name').value.trim() === name);
+  const rows = [...document.querySelectorAll('#cp-vars .cp-var')];
+  const existing = rows.find(r => r.querySelector('.cp-var-name').value.trim() === name);
   if (existing) { existing.querySelector('.cp-var-value').focus(); return; }
-  let row = [...document.querySelectorAll('#cp-vars .cp-var')].find(r => !r.querySelector('.cp-var-name').value.trim() && !r.querySelector('.cp-var-value').value.trim());
+  let row = rows.find(r => !r.querySelector('.cp-var-name').value.trim());
   if (!row) {
     document.getElementById('cp-vars').insertAdjacentHTML('beforeend', checkpointVarRow());
     row = document.getElementById('cp-vars').lastElementChild;
   }
-  const v = checkpointDefaults.get(name) || {};
   row.querySelector('.cp-var-name').value = name;
-  const value = row.querySelector('.cp-var-value');
-  value.value = v.initial || '';
-  value.placeholder = v.initial || t('checkpoint_value_ph');
-  value.select();
-  value.focus();
+  setCheckpointValueField(row, '');
+  const field = row.querySelector('.cp-var-value');
+  field.focus();
+  if (field.select) field.select();
   renderCheckpointVarChips();
 }
 
 function checkpointVarRow(v = {}) {
-  const def = (checkpointDefaults.get(v.name) || {}).initial;
   return `<div class="cp-var">
     <input class="form-input game-mono cp-var-name" list="cp-var-list" spellcheck="false" value="${escHtml(v.name || '')}"
-      placeholder="${escHtml(t('checkpoint_var_ph'))}" aria-label="${escHtml(t('checkpoint_var'))}" oninput="onCheckpointVarName(this)">
+      placeholder="${escHtml(t('checkpoint_var_ph'))}" aria-label="${escHtml(t('checkpoint_var'))}" onchange="onCheckpointVarName(this)">
     <span class="cp-eq">=</span>
-    <input class="form-input game-mono cp-var-value" spellcheck="false" value="${escHtml(v.value || '')}"
-      placeholder="${escHtml(def || t('checkpoint_value_ph'))}" aria-label="${escHtml(t('checkpoint_value'))}">
+    <span class="cp-val-slot">${checkpointValueField(v.name, v.value || '')}</span>
     <button type="button" class="btn btn-secondary btn-icon" onclick="this.closest('.cp-var').remove(); renderCheckpointVarChips()" title="${escHtml(t('btn_delete'))}" aria-label="${escHtml(t('btn_delete'))}">${icon('trash', 14)}</button>
   </div>`;
 }
 
-// The project's initial value is shown as a hint
+// A variable typed by hand gets its field too
 function onCheckpointVarName(input) {
-  const def = (checkpointDefaults.get(input.value.trim()) || {}).initial;
-  input.closest('.cp-var').querySelector('.cp-var-value').placeholder = def || t('checkpoint_value_ph');
+  setCheckpointValueField(input.closest('.cp-var'), '');
   renderCheckpointVarChips();
 }
 
@@ -187,11 +254,13 @@ function readCheckpointForm() {
   const vars = [];
   for (const row of document.querySelectorAll('#cp-vars .cp-var')) {
     const varName = row.querySelector('.cp-var-name').value.trim();
-    const raw = row.querySelector('.cp-var-value').value;
+    const field = row.querySelector('.cp-var-value');
+    const raw = field.value === '__other' ? '' : field.value;
     if (!varName && !raw.trim()) continue;
     if (!/^[A-Za-z_][\w.]*$/.test(varName)) { notify(t('checkpoint_bad_var', varName), 'err'); return null; }
+    // An empty text chosen from the list ("") is a value; an empty box isn't
     if (!raw.trim()) { notify(t('checkpoint_no_value', varName), 'err'); return null; }
-    vars.push({ name: varName, value: checkpointValue(raw).replace(/[\r\n]/g, ' ') });
+    vars.push({ name: varName, value: (field.tagName === 'SELECT' ? raw : checkpointValue(raw)).replace(/[\r\n]/g, ' ') });
   }
   return { name, vars };
 }

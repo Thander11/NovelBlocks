@@ -1615,3 +1615,9 @@ button:disabled, input:disabled, select:disabled { opacity: 0.55; cursor: not-al
 .cp-chip:hover, .cp-chip:focus-visible { border-color: var(--accent); }
 .cp-chip.used { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border-color: var(--accent); }
 .cp-chip-val { color: var(--text3); }
+
+.cp-val-slot { min-width: 0; }
+.cp-val-slot > .form-input, .cp-val-slot > .form-select { width: 100%; }
+.cp-val { display: flex; align-items: center; gap: 8px; }
+.cp-val .form-input { flex: 1; min-width: 0; }
+.cp-val-hint { flex-shrink: 0; font-size: 11.5px; color: var(--text3); white-space: nowrap; }
