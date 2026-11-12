@@ -156,11 +156,9 @@ function checkpointValueField(name, value = '') {
   const values = v ? [...new Set([v.initial, ...v.values].filter(x => x && x !== 'None'))] : [];
   if (type === 'number') {
     const nums = values.map(Number).sort((a, b) => a - b);
-    const used = nums.length > 1 ? t('checkpoint_used_values', nums.join(', ')) : '';
-    return `<span class="cp-val">
-      <input type="number" step="any" class="form-input game-mono cp-var-value" value="${escHtml(value || v.initial || '')}" list="cp-num-${escHtml(name)}" ${common}>
-      <datalist id="cp-num-${escHtml(name)}">${nums.map(n => `<option value="${n}">`).join('')}</datalist>
-      ${used ? `<span class="cp-val-hint">${escHtml(used)}</span>` : ''}</span>`;
+    // The values the story uses are offered in the box's own list, not written next to it
+    return `<input type="number" step="any" class="form-input game-mono cp-var-value" value="${escHtml(value || v.initial || '')}" list="cp-num-${escHtml(name)}" ${common}>
+      <datalist id="cp-num-${escHtml(name)}">${nums.map(n => `<option value="${n}">`).join('')}</datalist>`;
   }
   if (type === 'bool') {
     const cur = value || v.initial;
