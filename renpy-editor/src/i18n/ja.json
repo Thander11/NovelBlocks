@@ -524,6 +524,7 @@
   "new_project_title": "新しい Ren'Py プロジェクト",
   "create_project": "プロジェクトを作成",
   "projects_dir": "プロジェクトフォルダー",
+  "reload_unsaved": "シーンに未保存の変更があります。それでもエディターを再読み込みしますか？変更は失われます。",
   "checkpoint_used_values": "ストーリー内：{0}",
   "checkpoint_true": "はい（True）",
   "checkpoint_false": "いいえ（False）",

@@ -524,6 +524,7 @@
   "new_project_title": "Новый проект Ren'Py",
   "create_project": "Создать проект",
   "projects_dir": "Папка проектов",
+  "reload_unsaved": "В сцене есть несохранённые изменения. Всё равно перезагрузить редактор? Они будут потеряны.",
   "checkpoint_used_values": "В истории: {0}",
   "checkpoint_true": "Да (True)",
   "checkpoint_false": "Нет (False)",

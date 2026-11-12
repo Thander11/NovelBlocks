@@ -524,6 +524,7 @@
   "new_project_title": "Nuovo progetto Ren'Py",
   "create_project": "Crea progetto",
   "projects_dir": "Cartella dei progetti",
+  "reload_unsaved": "La scena ha modifiche non salvate. Ricaricare comunque l'editor? Andranno perse.",
   "checkpoint_used_values": "Nella storia: {0}",
   "checkpoint_true": "Sì (True)",
   "checkpoint_false": "No (False)",

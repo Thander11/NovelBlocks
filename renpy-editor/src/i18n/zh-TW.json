@@ -524,6 +524,7 @@
   "new_project_title": "新增 Ren'Py 專案",
   "create_project": "建立專案",
   "projects_dir": "專案資料夾",
+  "reload_unsaved": "場景有未儲存的變更。仍要重新載入編輯器嗎？變更將會遺失。",
   "checkpoint_used_values": "故事中：{0}",
   "checkpoint_true": "是（True）",
   "checkpoint_false": "否（False）",

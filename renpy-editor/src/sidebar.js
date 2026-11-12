@@ -68,3 +68,14 @@ document.addEventListener('keydown', (e) => {
     toggleSidebar();
   }
 });
+
+// Ctrl+R / F5 reload the editor (the window has no menu, so Electron's own shortcut
+// isn't there). An open scene with unsaved changes asks first.
+document.addEventListener('keydown', async (e) => {
+  const reload = e.key === 'F5' || (e.ctrlKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'r');
+  if (!reload) return;
+  e.preventDefault();
+  if (typeof hasUnsavedBlocks === 'function' && hasUnsavedBlocks()
+    && !await showConfirm(t('reload_unsaved'), { type: 'warning' })) return;
+  location.reload();
+});

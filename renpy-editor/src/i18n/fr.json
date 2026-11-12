@@ -524,6 +524,7 @@
   "new_project_title": "Nouveau projet Ren'Py",
   "create_project": "Créer le projet",
   "projects_dir": "Dossier des projets",
+  "reload_unsaved": "La scène a des modifications non enregistrées. Recharger l'éditeur quand même ? Elles seront perdues.",
   "checkpoint_used_values": "Dans l'histoire : {0}",
   "checkpoint_true": "Oui (True)",
   "checkpoint_false": "Non (False)",
