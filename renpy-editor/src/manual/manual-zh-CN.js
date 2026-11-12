@@ -198,7 +198,7 @@
   <p><strong>检查点</strong>让你从故事的某个位置开始测试，并按你的需要设置变量，不必从头玩起。</p>
   <ol>
     <li>在任意场景中，把<strong>检查点</strong>块（调色板的<em>测试</em>组）放在你想开始的位置之前。</li>
-    <li>给它起个名字，并填写变量及其值，例如 <code>youqing = 3</code> 和 <code>wuqi = Jian</code>。数字和 <code>True</code>/<code>False</code> 保持原样；文本会自动加上引号。</li>
+    <li>给它起个名字，并填写变量及其值，例如 <code>youqing = 3</code> 和 <code>wuqi = Jian</code>。数字和 <code>True</code>/<code>False</code> 保持原样；文本会自动加上引号。编辑器会找出你小说中的变量并以按钮显示：点击即可连同初始值一起添加。</li>
     <li>点击<strong>从这里测试</strong>。如果场景有未保存的更改，编辑器会先保存。游戏会直接从下一个块开始，并带有这些变量。</li>
   </ol>
   <p>在脚本中，检查点只是一条注释（<code>## checkpoint: …</code>）：游戏不会执行它，也不会被编译。它也不占用 Ren'Py 的任何存档位。</p>

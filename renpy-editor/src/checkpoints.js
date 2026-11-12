@@ -71,33 +71,88 @@ function checkpointValue(raw) {
 
 // ── The block's form ──
 
-async function loadCheckpointDefaults() {
-  const defaults = new Map();
-  for (const file of await window.api.listRpyFiles()) {
-    const text = await window.api.readFile(file);
-    for (const m of (text || '').matchAll(/^default\s+([\w.]+)\s*=\s*(.+?)\s*(?:#.*)?$/gm)) defaults.set(m[1], m[2]);
+// The story's variables in a script: "default" anywhere (also indented, inside a
+// label) except inside screens, whose defaults are the screen's own; and what
+// "$ name = …" changes without declaring it. → Map name → { initial, note, declared }
+const STORY_VAR_SKIP = /^(_|quick_menu$|config\.|gui\.|renpy\.|preferences\.|build\.|store\._|style\.)/;
+
+function collectStoryVariables(text, vars = new Map()) {
+  let inScreen = false;
+  for (const line of (text || '').split(/\r?\n/)) {
+    if (!line.trim() || line.trim().startsWith('#')) continue;
+    // A line at the left edge opens a new top-level block
+    if (!/^\s/.test(line)) inScreen = /^screen\s/.test(line);
+    if (inScreen) continue;
+    const d = /^\s*default\s+([A-Za-z_][\w.]*)\s*=\s*(.+?)\s*(?:#\s*(.*))?$/.exec(line);
+    if (d && !STORY_VAR_SKIP.test(d[1])) {
+      vars.set(d[1], { initial: d[2], note: (d[3] || '').trim(), declared: true });
+      continue;
+    }
+    const a = /^\s*\$\s*([A-Za-z_][\w.]*)\s*(?:[-+*/]?=)(?!=)\s*(.+?)\s*$/.exec(line);
+    if (a && !STORY_VAR_SKIP.test(a[1]) && !vars.has(a[1])) vars.set(a[1], { initial: '', note: '', declared: false });
   }
-  checkpointDefaults = defaults;
+  return vars;
+}
+
+async function loadCheckpointDefaults() {
+  const vars = new Map();
+  for (const file of await window.api.listRpyFiles()) collectStoryVariables(await window.api.readFile(file), vars);
+  // Declared ones first, then the rest, each group in alphabetical order
+  checkpointDefaults = new Map([...vars].sort((a, b) => (b[1].declared - a[1].declared) || a[0].localeCompare(b[0])));
   const dl = document.getElementById('cp-var-list');
-  if (dl) dl.innerHTML = [...defaults].map(([name, value]) => `<option value="${escHtml(name)}">${escHtml(value)}</option>`).join('');
+  if (dl) dl.innerHTML = [...checkpointDefaults].map(([name, v]) => `<option value="${escHtml(name)}">${escHtml(v.initial || v.note)}</option>`).join('');
+  renderCheckpointVarChips();
+}
+
+// Every variable of the novel as a button: a click adds it with its initial value
+function renderCheckpointVarChips() {
+  const box = document.getElementById('cp-var-chips');
+  if (!box) return;
+  if (!checkpointDefaults.size) { box.innerHTML = `<span class="settings-hint">${t('checkpoint_no_vars')}</span>`; return; }
+  const used = new Set([...document.querySelectorAll('#cp-vars .cp-var-name')].map(i => i.value.trim()));
+  box.innerHTML = [...checkpointDefaults].map(([name, v]) => {
+    const tip = [v.initial && `${t('checkpoint_initial')}: ${v.initial}`, v.note].filter(Boolean).join(' — ');
+    return `<button type="button" class="cp-chip${used.has(name) ? ' used' : ''}" title="${escHtml(tip)}" onclick="addCheckpointVar(${escHtml(JSON.stringify(name))})">
+      <span class="cp-chip-name">${escHtml(name)}</span>${v.initial ? `<span class="cp-chip-val">${escHtml(v.initial)}</span>` : ''}</button>`;
+  }).join('');
+}
+
+// Fills the first empty row, or adds one, with the variable and its initial value
+function addCheckpointVar(name) {
+  const existing = [...document.querySelectorAll('#cp-vars .cp-var')].find(r => r.querySelector('.cp-var-name').value.trim() === name);
+  if (existing) { existing.querySelector('.cp-var-value').focus(); return; }
+  let row = [...document.querySelectorAll('#cp-vars .cp-var')].find(r => !r.querySelector('.cp-var-name').value.trim() && !r.querySelector('.cp-var-value').value.trim());
+  if (!row) {
+    document.getElementById('cp-vars').insertAdjacentHTML('beforeend', checkpointVarRow());
+    row = document.getElementById('cp-vars').lastElementChild;
+  }
+  const v = checkpointDefaults.get(name) || {};
+  row.querySelector('.cp-var-name').value = name;
+  const value = row.querySelector('.cp-var-value');
+  value.value = v.initial || '';
+  value.placeholder = v.initial || t('checkpoint_value_ph');
+  value.select();
+  value.focus();
+  renderCheckpointVarChips();
 }
 
 function checkpointVarRow(v = {}) {
-  const def = checkpointDefaults.get(v.name);
+  const def = (checkpointDefaults.get(v.name) || {}).initial;
   return `<div class="cp-var">
     <input class="form-input game-mono cp-var-name" list="cp-var-list" spellcheck="false" value="${escHtml(v.name || '')}"
       placeholder="${escHtml(t('checkpoint_var_ph'))}" aria-label="${escHtml(t('checkpoint_var'))}" oninput="onCheckpointVarName(this)">
     <span class="cp-eq">=</span>
     <input class="form-input game-mono cp-var-value" spellcheck="false" value="${escHtml(v.value || '')}"
       placeholder="${escHtml(def || t('checkpoint_value_ph'))}" aria-label="${escHtml(t('checkpoint_value'))}">
-    <button type="button" class="btn btn-secondary btn-icon" onclick="this.closest('.cp-var').remove()" title="${escHtml(t('btn_delete'))}" aria-label="${escHtml(t('btn_delete'))}">${icon('trash', 14)}</button>
+    <button type="button" class="btn btn-secondary btn-icon" onclick="this.closest('.cp-var').remove(); renderCheckpointVarChips()" title="${escHtml(t('btn_delete'))}" aria-label="${escHtml(t('btn_delete'))}">${icon('trash', 14)}</button>
   </div>`;
 }
 
 // The project's initial value is shown as a hint
 function onCheckpointVarName(input) {
-  const def = checkpointDefaults.get(input.value.trim());
+  const def = (checkpointDefaults.get(input.value.trim()) || {}).initial;
   input.closest('.cp-var').querySelector('.cp-var-value').placeholder = def || t('checkpoint_value_ph');
+  renderCheckpointVarChips();
 }
 
 function addCheckpointVarRow() {
@@ -117,6 +172,8 @@ function checkpointFormHtml(b) {
     <div class="form-group">
       <div class="form-label">${t('checkpoint_vars')}</div>
       <p class="settings-hint">${t('checkpoint_vars_hint')}</p>
+      <div class="cp-chips-title">${t('checkpoint_novel_vars')}</div>
+      <div class="cp-chips" id="cp-var-chips"><span class="settings-hint">…</span></div>
       <div class="cp-vars" id="cp-vars">${vars.map(checkpointVarRow).join('')}</div>
       <button type="button" class="btn btn-secondary btn-sm cp-add" onclick="addCheckpointVarRow()">${icon('plus', 14)}${t('checkpoint_add_var')}</button>
       <datalist id="cp-var-list"></datalist>

@@ -198,7 +198,7 @@
   <p>Mit einem <strong>Checkpoint</strong> testest du die Geschichte ab einer bestimmten Stelle, mit den Variablen so, wie du willst, ohne von vorne zu spielen.</p>
   <ol>
     <li>Füge in einer beliebigen Szene den Block <strong>Checkpoint</strong> (Gruppe <em>Testen</em> der Palette) direkt vor der Stelle ein, an der du beginnen willst.</li>
-    <li>Gib ihm einen Namen und die Variablen mit ihrem Wert, zum Beispiel <code>freundschaft = 3</code> und <code>waffe = Schwert</code>. Zahlen und <code>True</code>/<code>False</code> bleiben so; Text bekommt seine Anführungszeichen automatisch.</li>
+    <li>Gib ihm einen Namen und die Variablen mit ihrem Wert, zum Beispiel <code>freundschaft = 3</code> und <code>waffe = Schwert</code>. Zahlen und <code>True</code>/<code>False</code> bleiben so; Text bekommt seine Anführungszeichen automatisch. Der Editor findet die Variablen deiner Novel und zeigt sie als Schaltflächen: Klicke eine an, um sie mit ihrem Anfangswert hinzuzufügen.</li>
     <li>Klicke auf <strong>Ab hier testen</strong>. Hat die Szene ungespeicherte Änderungen, speichert der Editor sie zuerst. Das Spiel öffnet sich direkt beim nächsten Block, mit diesen Variablen.</li>
   </ol>
   <p>Im Skript ist ein Checkpoint nur ein Kommentar (<code>## checkpoint: …</code>): Das Spiel führt ihn nicht aus, und er wird nicht kompiliert. Er belegt auch keinen Speicherplatz von Ren'Py.</p>

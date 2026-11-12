@@ -1608,3 +1608,10 @@ button:disabled, input:disabled, select:disabled { opacity: 0.55; cursor: not-al
 .cp-item-vars { font-family: var(--font-mono); font-size: 11.5px; color: var(--text2); overflow-wrap: anywhere; }
 .cp-item-actions { display: flex; gap: 6px; flex-shrink: 0; }
 .cp-item-actions .btn { display: inline-flex; align-items: center; gap: 4px; }
+
+.cp-chips-title { font-size: 11.5px; font-weight: 700; color: var(--text2); margin-top: 8px; }
+.cp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; }
+.cp-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font-family: var(--font-mono); font-size: 12px; cursor: pointer; }
+.cp-chip:hover, .cp-chip:focus-visible { border-color: var(--accent); }
+.cp-chip.used { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border-color: var(--accent); }
+.cp-chip-val { color: var(--text3); }

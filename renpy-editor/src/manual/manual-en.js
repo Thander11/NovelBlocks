@@ -198,7 +198,7 @@
   <p>A <strong>checkpoint</strong> lets you test the story from a given point, with the variables as you want them, without playing from the beginning.</p>
   <ol>
     <li>In any scene, add the <strong>Checkpoint</strong> block (<em>Testing</em> group of the palette) right before where you want to start.</li>
-    <li>Give it a name and the variables with their value, for example <code>friendship = 3</code> and <code>weapon = Sword</code>. Numbers and <code>True</code>/<code>False</code> stay as they are; text gets its quotes on its own.</li>
+    <li>Give it a name and the variables with their value, for example <code>friendship = 3</code> and <code>weapon = Sword</code>. Numbers and <code>True</code>/<code>False</code> stay as they are; text gets its quotes on its own. The editor finds your novel's variables and shows them as buttons: click one to add it with its initial value.</li>
     <li>Press <strong>Test from here</strong>. If the scene has unsaved changes, the editor saves it first. The game opens right at the next block, with those variables.</li>
   </ol>
   <p>In the script, a checkpoint is only a comment (<code>## checkpoint: …</code>): the game doesn't run it and it isn't compiled. It doesn't use any of Ren'Py's save slots either, so they don't fill up.</p>

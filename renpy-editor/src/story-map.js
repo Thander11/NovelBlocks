@@ -66,7 +66,7 @@ async function buildStoryMap() {
     const text = await window.api.readFile(file);
     if (!text) continue;
     parseLabelsForMap(text, file, nodes, edges);
-    for (const m of text.matchAll(/^default\s+(\w+)\s*=\s*(.+?)\s*(?:#.*)?$/gm)) defaults.set(m[1], m[2]);
+    for (const [name, v] of collectStoryVariables(text)) if (v.declared) defaults.set(name, v.initial);
   }
   // Labels with parameters, or called with arguments, are helper routines, not scenes
   const helpers = new Set([...nodes.values()].filter(n => n.helper).map(n => n.name));
