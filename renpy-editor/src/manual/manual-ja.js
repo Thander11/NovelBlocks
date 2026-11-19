@@ -84,6 +84,13 @@
   <p>未保存の変更があるまま label やファイルを切り替えると、失う前にエディターが知らせます。</p>
   <h3>パネル</h3>
   <p><strong>{{panels_show}}</strong>で表示するパネルを選びます：<em>{{panel_files}}、{{panel_palette}}、{{panel_preview}}</em>、<em>{{panel_code}}</em>。端をドラッグするとサイズを変えられ、端をダブルクリックすると最初のサイズに戻ります。レイアウトは記憶されます。</p>
+  <h3>キーボードショートカット</h3>
+  <ul>
+    <li><kbd>Ctrl</kbd>+<kbd>C</kbd> で選択中のブロックをコピー、<kbd>Ctrl</kbd>+<kbd>X</kbd> で切り取り、<kbd>Ctrl</kbd>+<kbd>V</kbd> で選択中のブロックのすぐ下に貼り付けます。ブロックの間の <strong>+</strong> から好きな位置に貼り付けることもできます。</li>
+    <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> でシーンの最近の変更（ブロックの作成・削除・移動も含む）を元に戻し、<kbd>Ctrl</kbd>+<kbd>Y</kbd> でやり直します。</li>
+    <li><kbd>Ctrl</kbd>+<kbd>S</kbd> でシーンを保存します。</li>
+  </ul>
+  <p>入力欄やコードに入力している間は、これらのキーはその場所で通常どおり動作します。</p>
 </section>
 
 <section id="blocks">

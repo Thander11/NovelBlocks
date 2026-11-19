@@ -84,6 +84,13 @@
   <p>如果有尚未儲存的修改，而你切換了 label 或檔案，編輯器會在捨棄前提醒你。</p>
   <h3>面板</h3>
   <p>透過<strong>{{panels_show}}</strong>選擇要顯示的面板：<em>{{panel_files}}、{{panel_palette}}、{{panel_preview}}</em>和<em>{{panel_code}}</em>。拖曳邊緣可調整面板大小；在邊緣按兩下可恢復初始大小。編輯器會記住你的版面配置。</p>
+  <h3>鍵盤快速鍵</h3>
+  <ul>
+    <li><kbd>Ctrl</kbd>+<kbd>C</kbd> 複製選取的區塊，<kbd>Ctrl</kbd>+<kbd>X</kbd> 剪下；<kbd>Ctrl</kbd>+<kbd>V</kbd> 將其貼到選取區塊的正下方。也可以用區塊之間的 <strong>+</strong> 貼到任意位置。</li>
+    <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> 復原場景中最近的變更（包括建立、刪除或移動區塊），<kbd>Ctrl</kbd>+<kbd>Y</kbd> 重做。</li>
+    <li><kbd>Ctrl</kbd>+<kbd>S</kbd> 儲存場景。</li>
+  </ul>
+  <p>在欄位或程式碼中輸入時，這些按鍵在該處照常運作。</p>
 </section>
 
 <section id="blocks">

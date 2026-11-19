@@ -84,6 +84,13 @@
   <p>Hast du ungespeicherte Änderungen und wechselst label oder Datei, warnt dich der Editor, bevor sie verloren gehen.</p>
   <h3>Bereiche</h3>
   <p>Mit <strong>{{panels_show}}</strong> wählst du, welche Bereiche zu sehen sind: <em>{{panel_files}}, {{panel_palette}}, {{panel_preview}}</em> und <em>{{panel_code}}</em>. Die Größe änderst du, indem du die Ränder ziehst; ein Doppelklick auf einen Rand stellt die Anfangsgröße wieder her. Der Editor merkt sich deine Aufteilung.</p>
+  <h3>Tastenkürzel</h3>
+  <ul>
+    <li><kbd>Strg</kbd>+<kbd>C</kbd> kopiert den ausgewählten Block, <kbd>Strg</kbd>+<kbd>X</kbd> schneidet ihn aus; <kbd>Strg</kbd>+<kbd>V</kbd> fügt ihn direkt unter dem ausgewählten Block ein. Mit dem <strong>+</strong> zwischen den Blöcken kannst du ihn auch in jede Lücke einfügen.</li>
+    <li><kbd>Strg</kbd>+<kbd>Z</kbd> macht die letzten Änderungen der Szene rückgängig (auch Erstellen, Löschen oder Verschieben von Blöcken), <kbd>Strg</kbd>+<kbd>Y</kbd> stellt sie wieder her.</li>
+    <li><kbd>Strg</kbd>+<kbd>S</kbd> speichert die Szene.</li>
+  </ul>
+  <p>Während du in einem Feld oder im Code schreibst, funktionieren diese Tasten dort wie gewohnt.</p>
 </section>
 
 <section id="blocks">

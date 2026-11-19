@@ -84,6 +84,13 @@
   <p>Se você tiver alterações não salvas e trocar de label ou de arquivo, o editor avisa antes de descartá-las.</p>
   <h3>Painéis</h3>
   <p>Com <strong>{{panels_show}}</strong> você escolhe quais painéis ver: <em>{{panel_files}}, {{panel_palette}}, {{panel_preview}}</em> e <em>{{panel_code}}</em>. Dá para mudar o tamanho arrastando as bordas; um clique duplo na borda volta ao tamanho inicial. O editor lembra a sua disposição.</p>
+  <h3>Atalhos de teclado</h3>
+  <ul>
+    <li><kbd>Ctrl</kbd>+<kbd>C</kbd> copia o bloco selecionado e <kbd>Ctrl</kbd>+<kbd>X</kbd> o recorta; <kbd>Ctrl</kbd>+<kbd>V</kbd> o cola logo abaixo do bloco selecionado. Você também pode colá-lo em qualquer espaço com o <strong>+</strong> entre os blocos.</li>
+    <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> desfaz as últimas alterações da cena (inclusive criar, excluir ou mover blocos) e <kbd>Ctrl</kbd>+<kbd>Y</kbd> as refaz.</li>
+    <li><kbd>Ctrl</kbd>+<kbd>S</kbd> salva a cena.</li>
+  </ul>
+  <p>Enquanto você digita em um campo ou no código, essas teclas funcionam ali como sempre.</p>
 </section>
 
 <section id="blocks">

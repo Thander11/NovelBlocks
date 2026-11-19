@@ -767,6 +767,7 @@ async function selectRpyFile(filename) {
   resetManualCodePreview();
   activeRpyFile = filename;
   blocks = [];
+  resetBlockHistory();
   labelLoadedCode = '';
   data.labels = [];
   activeScriptText = await getScriptText();
@@ -928,6 +929,8 @@ function blockDesc(b) {
 function truncate(s, n) { return s && s.length > n ? s.slice(0, n) + '…' : (s || ''); }
 
 function renderBlocks() {
+  // Each change of the list is a step of Ctrl+Z (src/block-shortcuts.js)
+  if (typeof noteBlocksChange === 'function') noteBlocksChange();
   const list = document.getElementById('block-list');
   if (!blocks.length) {
     list.innerHTML = `<div class="block-list-empty">${t(gamePath ? 'block_list_empty' : 'open_folder_hint')}</div>`;
@@ -2056,6 +2059,7 @@ async function onTargetLabelChange() {
   }
   const parsed = await attachPatchContent(parseLabelContentToBlocks(content), labelName);
   blocks = parsed;
+  resetBlockHistory();
   labelLoadedCode = blocksSnapshot();
   sel.dataset.prev = labelName;
   renderBlocks(); updateCodePreview();
@@ -4683,6 +4687,7 @@ async function createProject() {
   document.getElementById('project-overlay').classList.remove('open');
   resetManualCodePreview();
   blocks = [];
+  resetBlockHistory();
   activeRpyFile = 'script.rpy';
   gamePath = result.gamePath;
   await loadProjectData();

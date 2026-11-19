@@ -84,6 +84,13 @@
   <p>Si tienes cambios sin guardar y cambias de label o de archivo, el editor te avisa antes de descartarlos.</p>
   <h3>Paneles</h3>
   <p>Con <strong>Mostrar</strong> eliges qué paneles ver: <em>Archivos, Bloques, Vista previa</em> y <em>Código</em>. Puedes cambiar el tamaño de los paneles arrastrando sus bordes; un doble clic en el borde devuelve el tamaño inicial. El editor recuerda tu distribución.</p>
+  <h3>Atajos de teclado</h3>
+  <ul>
+    <li><kbd>Ctrl</kbd>+<kbd>C</kbd> copia el bloque seleccionado y <kbd>Ctrl</kbd>+<kbd>X</kbd> lo corta; <kbd>Ctrl</kbd>+<kbd>V</kbd> lo pega justo debajo del bloque seleccionado. También puedes pegarlo en cualquier hueco con el <strong>+</strong> que sale entre los bloques.</li>
+    <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace los últimos cambios de la escena (también crear, borrar o mover bloques) y <kbd>Ctrl</kbd>+<kbd>Y</kbd> los rehace.</li>
+    <li><kbd>Ctrl</kbd>+<kbd>S</kbd> guarda la escena.</li>
+  </ul>
+  <p>Mientras escribes en un campo o en el código, estas teclas funcionan como siempre en ese campo.</p>
 </section>
 
 <section id="blocks">

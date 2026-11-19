@@ -84,6 +84,13 @@
   <p>Se hai modifiche non salvate e cambi label o file, l'editor ti avvisa prima di perderle.</p>
   <h3>Pannelli</h3>
   <p>Con <strong>{{panels_show}}</strong> scegli quali pannelli vedere: <em>{{panel_files}}, {{panel_palette}}, {{panel_preview}}</em> e <em>{{panel_code}}</em>. Puoi ridimensionarli trascinandone i bordi; un doppio clic su un bordo ripristina la dimensione iniziale. L'editor ricorda la tua disposizione.</p>
+  <h3>Scorciatoie da tastiera</h3>
+  <ul>
+    <li><kbd>Ctrl</kbd>+<kbd>C</kbd> copia il blocco selezionato e <kbd>Ctrl</kbd>+<kbd>X</kbd> lo taglia; <kbd>Ctrl</kbd>+<kbd>V</kbd> lo incolla subito sotto il blocco selezionato. Puoi anche incollarlo in qualsiasi spazio con il <strong>+</strong> tra i blocchi.</li>
+    <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> annulla le ultime modifiche della scena (anche creare, eliminare o spostare blocchi) e <kbd>Ctrl</kbd>+<kbd>Y</kbd> le ripete.</li>
+    <li><kbd>Ctrl</kbd>+<kbd>S</kbd> salva la scena.</li>
+  </ul>
+  <p>Mentre scrivi in un campo o nel codice, questi tasti funzionano lì come sempre.</p>
 </section>
 
 <section id="blocks">

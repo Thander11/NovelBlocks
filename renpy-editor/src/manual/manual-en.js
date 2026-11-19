@@ -84,6 +84,13 @@
   <p>If you have unsaved changes and switch label or file, the editor warns you before discarding them.</p>
   <h3>Panels</h3>
   <p>With <strong>Show</strong> you choose which panels to see: <em>Files, Blocks, Preview</em> and <em>Code</em>. You can resize panels by dragging their edges; double-clicking an edge restores its initial size. The editor remembers your layout.</p>
+  <h3>Keyboard shortcuts</h3>
+  <ul>
+    <li><kbd>Ctrl</kbd>+<kbd>C</kbd> copies the selected block and <kbd>Ctrl</kbd>+<kbd>X</kbd> cuts it; <kbd>Ctrl</kbd>+<kbd>V</kbd> pastes it right below the selected block. You can also paste it into any gap with the <strong>+</strong> between blocks.</li>
+    <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes the latest changes of the scene (also creating, deleting or moving blocks) and <kbd>Ctrl</kbd>+<kbd>Y</kbd> redoes them.</li>
+    <li><kbd>Ctrl</kbd>+<kbd>S</kbd> saves the scene.</li>
+  </ul>
+  <p>While you type in a field or in the code, these keys work as usual in that field.</p>
 </section>
 
 <section id="blocks">

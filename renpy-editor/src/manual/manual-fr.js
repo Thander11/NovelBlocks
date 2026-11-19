@@ -84,6 +84,13 @@
   <p>Si tu as des modifications non enregistrées et que tu changes de label ou de fichier, l'éditeur te prévient avant de les perdre.</p>
   <h3>Panneaux</h3>
   <p>Avec <strong>{{panels_show}}</strong>, tu choisis les panneaux visibles : <em>{{panel_files}}, {{panel_palette}}, {{panel_preview}}</em> et <em>{{panel_code}}</em>. Tu peux les redimensionner en faisant glisser leurs bords ; un double-clic sur un bord rétablit sa taille initiale. L'éditeur se souvient de ta disposition.</p>
+  <h3>Raccourcis clavier</h3>
+  <ul>
+    <li><kbd>Ctrl</kbd>+<kbd>C</kbd> copie le bloc sélectionné et <kbd>Ctrl</kbd>+<kbd>X</kbd> le coupe ; <kbd>Ctrl</kbd>+<kbd>V</kbd> le colle juste sous le bloc sélectionné. Tu peux aussi le coller dans n'importe quel espace avec le <strong>+</strong> entre les blocs.</li>
+    <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> annule les dernières modifications de la scène (y compris créer, supprimer ou déplacer des blocs) et <kbd>Ctrl</kbd>+<kbd>Y</kbd> les rétablit.</li>
+    <li><kbd>Ctrl</kbd>+<kbd>S</kbd> enregistre la scène.</li>
+  </ul>
+  <p>Quand tu écris dans un champ ou dans le code, ces touches y fonctionnent comme d'habitude.</p>
 </section>
 
 <section id="blocks">

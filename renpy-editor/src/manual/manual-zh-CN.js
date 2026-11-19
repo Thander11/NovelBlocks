@@ -84,6 +84,13 @@
   <p>如果有未保存的修改，而你切换了 label 或文件，编辑器会在丢弃之前提醒你。</p>
   <h3>面板</h3>
   <p>通过<strong>{{panels_show}}</strong>选择要显示的面板：<em>{{panel_files}}、{{panel_palette}}、{{panel_preview}}</em>和<em>{{panel_code}}</em>。拖动边缘可调整面板大小；双击边缘可恢复初始大小。编辑器会记住你的布局。</p>
+  <h3>键盘快捷键</h3>
+  <ul>
+    <li><kbd>Ctrl</kbd>+<kbd>C</kbd> 复制选中的块，<kbd>Ctrl</kbd>+<kbd>X</kbd> 剪切；<kbd>Ctrl</kbd>+<kbd>V</kbd> 将其粘贴到选中块的正下方。也可以用块之间的 <strong>+</strong> 粘贴到任意位置。</li>
+    <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> 撤销场景中最近的更改（包括创建、删除或移动块），<kbd>Ctrl</kbd>+<kbd>Y</kbd> 重做。</li>
+    <li><kbd>Ctrl</kbd>+<kbd>S</kbd> 保存场景。</li>
+  </ul>
+  <p>在字段或代码中输入时，这些按键在该处照常工作。</p>
 </section>
 
 <section id="blocks">
