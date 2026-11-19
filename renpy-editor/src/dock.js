@@ -100,6 +100,8 @@ function addDockPanel(id, position) {
 }
 
 function defaultDockLayout() {
+  // Every panel goes, floating ones too, before laying them out again
+  for (const panel of [...dock.panels]) panel.api.close();
   dock.clear();
   addDockPanel('blocks');
   addDockPanel('files', { position: { referencePanel: 'blocks', direction: 'left' }, initialWidth: 210 });
@@ -121,6 +123,12 @@ function resetDockLayout() {
   defaultDockLayout();
   saveDockLayout();
   renderDockMenu();
+}
+
+// A saved layout is used only if each panel is there once and is one of ours
+function dockLayoutIsValid() {
+  const ids = dock.panels.map(p => p.id);
+  return ids.length > 0 && new Set(ids).size === ids.length && ids.every(id => DOCK_PANELS[id]);
 }
 
 // A panel opened (or focused) from the "Show" menu or elsewhere
@@ -181,7 +189,7 @@ function initDock(saved) {
   });
   let restored = false;
   if (saved && saved.grid) {
-    try { dock.fromJSON(saved); restored = dock.panels.length > 0; } catch (e) { restored = false; }
+    try { dock.fromJSON(saved); restored = dockLayoutIsValid(); } catch (e) { restored = false; }
   }
   if (!restored) defaultDockLayout();
   retitleDockPanels();
