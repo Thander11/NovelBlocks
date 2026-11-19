@@ -30,6 +30,7 @@
     <li><strong>Area di lavoro:</strong> l'elenco dei file, la tavolozza dei blocchi, l'elenco dei blocchi della scena, l'anteprima della scena e l'anteprima del codice.</li>
   </ul>
   <p>La barra laterale si può <strong>ripiegare</strong> con il pulsante accanto al nome dell'editor o con <kbd>Ctrl</kbd>+<kbd>B</kbd>, per avere più spazio. Ripiegata, compare quando porti il mouse sul bordo sinistro della finestra e si nasconde quando ti allontani. Mentre è aperta, il pulsante <strong>Fissa</strong> la rimette fissa a sinistra.</p>
+  <p><strong>Pannelli a modo tuo.</strong> File, Aggiungi blocco, Blocchi della scena, Anteprima della scena, Anteprima del codice e il Manuale sono pannelli: trascina la loro scheda su un bordo o sopra un altro pannello per metterlo lì o unirlo come scheda, e trascina il bordo tra i pannelli per ridimensionarli. Il pulsante nell'angolo di ogni pannello lo rende <em>mobile</em> (una finestra da spostare sopra il resto) o lo <em>aggancia</em> di nuovo. La <em>X</em> della scheda lo chiude, e il menu <em>Mostra</em> lo riapre o <em>ripristina la disposizione</em>. L'editor ricorda come lo lasci.</p>
   <div class="man-tip"><strong>Consiglio:</strong> premi <kbd>F1</kbd> in qualsiasi momento per aprire questo manuale.</div>
 </section>
 

@@ -15,6 +15,8 @@ const ICON_PATHS = {
   play: '<path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="none"/>',
   'folder-open': '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v1"/><path d="M3 7v11a1 1 0 0 0 1 1h13.5l3.5-8H7l-3.5 7"/>',
   'project-new': '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v6M9 14h6"/>',
+  'dock-out': '<rect x="3" y="7" width="13" height="13" rx="2"/><path d="M11 3h10v10M21 3l-8 8"/>',
+  'dock-in': '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>',
   flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   external: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',

@@ -1641,3 +1641,75 @@ button:disabled, input:disabled, select:disabled { opacity: 0.55; cursor: not-al
   background: color-mix(in srgb, var(--accent) 12%, var(--surface));
 }
 .multi-count { font-size: 12.5px; font-weight: 700; margin-right: auto; padding: 0 4px; }
+
+/* ── Dockable panels (src/dock.js, dockview-core) ── */
+#main.docked { display: block; position: relative; padding: 6px; background: var(--bg); }
+.nb-dock {
+  color-scheme: light dark;
+  --dv-group-view-background-color: var(--surface);
+  --dv-tabs-and-actions-container-background-color: var(--bg);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--surface);
+  --dv-activegroup-hiddenpanel-tab-background-color: transparent;
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--surface);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: transparent;
+  --dv-activegroup-visiblepanel-tab-color: var(--text);
+  --dv-activegroup-hiddenpanel-tab-color: var(--text3);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--text2);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--text3);
+  --dv-tab-divider-color: transparent;
+  --dv-separator-border: transparent;
+  --dv-paneview-header-border-color: var(--border);
+  --dv-paneview-active-outline-color: var(--accent);
+  --dv-tabs-and-actions-container-font-size: 12px;
+  --dv-tabs-and-actions-container-height: 32px;
+  --dv-drag-over-background-color: color-mix(in srgb, var(--accent) 22%, transparent);
+  --dv-drag-over-border-color: var(--accent);
+  --dv-drag-over-border: 2px dashed var(--accent);
+  --dv-edge-dock-indicator-color: var(--accent);
+  --dv-tabs-container-scrollbar-color: var(--border);
+  --dv-scrollbar-background-color: var(--border);
+  --dv-icon-hover-background-color: var(--surface2);
+  --dv-floating-box-shadow: 0 14px 40px var(--shadow), 0 2px 8px var(--shadow);
+  --dv-floating-border: 1px solid var(--border);
+  --dv-floating-group-border: 1px solid var(--border);
+  --dv-floating-titlebar-height: 12px;
+  --dv-floating-titlebar-background-color: var(--surface2);
+  --dv-overlay-z-index: 999;
+  --dv-tab-font-size: inherit;
+  --dv-border-radius: 8px;
+  --dv-tab-margin: 0;
+  --dv-tab-border-radius: 6px 6px 0 0;
+  --dv-sash-color: transparent;
+  --dv-active-sash-color: var(--accent);
+  --dv-active-sash-transition-duration: 0.1s;
+  --dv-active-sash-transition-delay: 0.3s;
+  --dv-spacing-padding: 0px;
+  --dv-sash-border-radius: 2px;
+  --dv-dropdown-border-radius: 6px;
+  --dv-tab-close-icon-size: inherit;
+  --dv-floating-group-dragging-opacity: 0.6;
+}
+.nb-dock .dv-groupview { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.nb-dock .dv-tab { font-weight: 600; padding: 0 10px; }
+.nb-dock .dv-tab .dv-default-tab-action { display: none; }
+.dock-actions { display: flex; align-items: center; gap: 2px; height: 100%; padding: 0 6px; }
+.dock-action { width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 5px; background: transparent; color: var(--text3); cursor: pointer; }
+.dock-action:hover, .dock-action:focus-visible { background: var(--surface2); color: var(--text); }
+.dock-panel { height: 100%; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); }
+/* The pieces of the old fixed layout, now filling their panel */
+.dock-panel > #panel-assets, .dock-panel > #block-palette { width: auto !important; flex: 1; min-width: 0; border: 0; }
+.dock-panel > #panel-assets #panel-assets-header, .dock-panel .resize-handle { display: none; }
+.dock-panel > #block-palette .palette-title { display: none; }
+.dock-panel > #block-list { flex: 1; min-width: 0; }
+.dock-panel > #scene-preview-section { flex: 1; border: 0; overflow: hidden; }
+.dock-panel > #scene-preview-section .title { display: none; }
+.dock-panel > #scene-preview-section #scene-preview { align-self: center; width: 100%; }
+.dock-panel-code { background: var(--code-bg); }
+.dock-panel > #code-header .title { display: none; }
+.dock-panel > #code-preview { flex: 1; border-radius: 0; }
+.dock-panel > #manual-screen { position: static; display: flex; flex: 1; min-height: 0; }
+.dock-panel > #manual-screen #manual-header .btn-icon { display: none; }
+/* "Show" menu: reset and hint */
+.panel-menu-reset { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 4px; padding: 8px 10px; border: 0; border-top: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer; border-radius: 0 0 var(--radius) var(--radius); }
+.panel-menu-reset:hover { background: var(--surface2); }
+.panel-menu-hint { max-width: 230px; margin: 4px 10px 8px; font-size: 11px; line-height: 1.45; color: var(--text3); }

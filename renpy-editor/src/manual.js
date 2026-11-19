@@ -35,6 +35,14 @@ async function manualLang() {
 const manualUiText = (html) => html.replace(/\{\{(\w+)\}\}/g, (_, key) => escHtml(t(key).replace(/[:：]\s*$/, '')));
 
 async function openManual(sectionId) {
+  // With dockable panels the manual is one of them (src/dock.js)
+  if (typeof dock !== 'undefined' && dock) {
+    await renderManual();
+    showDockPanel('manual', 'within');
+    if (sectionId) goToManualSection(sectionId);
+    else document.getElementById('manual-search').focus();
+    return;
+  }
   const screen = document.getElementById('manual-screen');
   if (!screen.classList.contains('open')) {
     manualPrevNav = document.querySelector('#sidebar .sb-item.active')?.id || 'nav-scenes';
@@ -48,6 +56,7 @@ async function openManual(sectionId) {
 }
 
 function closeManual() {
+  if (typeof dock !== 'undefined' && dock) { dock.getPanel('manual')?.api.close(); return; }
   document.getElementById('manual-screen').classList.remove('open');
   if (manualPrevNav === 'nav-map') openStoryMap();
   else if (manualPrevNav === 'nav-main-menu') openMainMenuEditor();
@@ -121,6 +130,6 @@ function filterManual(query) {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'F1') { e.preventDefault(); openManual(); }
-  else if (e.key === 'Escape' && document.getElementById('manual-screen').classList.contains('open')
+  else if (e.key === 'Escape' && !(typeof dock !== 'undefined' && dock) && document.getElementById('manual-screen').classList.contains('open')
     && !document.querySelector('.app-overlay.open, #modal-overlay.open, .app-dialog-overlay')) closeManual();
 });

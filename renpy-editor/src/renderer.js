@@ -236,6 +236,7 @@ async function changeLanguage(lang) {
   renderClaudeSettings();
   if (document.getElementById('manual-screen').classList.contains('open')) renderManual();
   if (typeof applySidebar === 'function') applySidebar();
+  if (typeof retitleDockPanels === 'function') retitleDockPanels();
   if (typeof renderUpdates === 'function') renderUpdates();
   if (typeof renderCredits === 'function') renderCredits();
   renderBlocks();
@@ -4741,6 +4742,8 @@ function notify(msg, type = 'ok') {
 let panelVisibility = { files: true, palette: true, preview: true, code: true };
 
 function applyPanelVisibility() {
+  // With dockable panels each one shows and hides itself (src/dock.js)
+  if (typeof dock !== 'undefined' && dock) return;
   const { files, palette, preview, code } = panelVisibility;
   document.getElementById('panel-assets').classList.toggle('hidden-panel', !files);
   document.getElementById('block-palette').classList.toggle('hidden-panel', !palette);
@@ -4882,6 +4885,8 @@ function savePanelSize(r, v) {
   panelVisibility = { ...panelVisibility, ...(s.panels || {}) };
   if (typeof initSidebar === 'function') initSidebar(s.sidebarCollapsed);
   applyPanelVisibility();
+  // Every part of the screen becomes a dockable panel (src/dock.js)
+  if (typeof initDock === 'function') initDock(s.dockLayout);
 
   applyI18n();
   updateProjectsDirLabel();

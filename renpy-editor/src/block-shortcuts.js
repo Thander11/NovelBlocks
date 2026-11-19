@@ -115,8 +115,9 @@ function blockShortcutsActive(e) {
   if (target.closest && target.closest('input, textarea, select, [contenteditable="true"]')) return false;
   if (document.querySelector('#modal-overlay.open, .app-overlay.open, .app-dialog-overlay, #insert-menu')) return false;
   if (document.querySelector('#manual-screen.open, #map-overlay.open, #editor-host.open')) return false;
-  const builder = document.getElementById('panel-builder');
-  return !!builder && builder.offsetParent !== null && !!gamePath;
+  // The list of blocks has to be on screen (its panel may be closed or behind another tab)
+  const list = document.getElementById('block-list');
+  return !!list && list.isConnected && list.offsetParent !== null && !!gamePath;
 }
 
 document.addEventListener('keydown', (e) => {

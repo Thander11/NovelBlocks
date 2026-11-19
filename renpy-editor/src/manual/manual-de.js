@@ -30,6 +30,7 @@
     <li><strong>Arbeitsbereich:</strong> die Dateiliste, die Blockpalette, die Blockliste der Szene, die Szenenvorschau und die Codevorschau.</li>
   </ul>
   <p>Die Seitenleiste lässt sich mit dem Knopf neben dem Namen des Editors oder mit <kbd>Strg</kbd>+<kbd>B</kbd> <strong>einklappen</strong>, um mehr Platz zu haben. Eingeklappt erscheint sie, wenn du die Maus an den linken Fensterrand bewegst, und verschwindet wieder, wenn du sie wegbewegst. Solange sie ausgefahren ist, heftet die Schaltfläche <strong>Anheften</strong> sie wieder fest links an.</p>
+  <p><strong>Panels nach deinem Geschmack.</strong> Dateien, Block hinzufügen, Blöcke der Szene, Szenenvorschau, Codevorschau und das Handbuch sind Panels: Ziehe ihren Reiter an einen Rand oder auf ein anderes Panel, um es dort abzulegen oder als Reiter zu gruppieren, und ziehe die Grenze zwischen Panels, um die Größe zu ändern. Die Schaltfläche in der Ecke macht ein Panel <em>schwebend</em> (ein Fenster über dem Rest) oder <em>dockt</em> es wieder an. Das <em>X</em> des Reiters schließt es, und das Menü <em>Anzeigen</em> öffnet es wieder oder <em>setzt das Layout zurück</em>. Der Editor merkt sich, wie du es lässt.</p>
   <div class="man-tip"><strong>Tipp:</strong> Drücke jederzeit <kbd>F1</kbd>, um dieses Handbuch zu öffnen.</div>
 </section>
 

@@ -30,6 +30,7 @@
     <li><strong>Work area:</strong> the file list, the block palette, the scene's block list, the scene preview and the code preview.</li>
   </ul>
   <p>The sidebar can be <strong>folded</strong> with the button next to the editor's name or with <kbd>Ctrl</kbd>+<kbd>B</kbd>, to get more room. Folded, it comes out when you move the mouse to the left edge of the window and hides when you move away. While it is out, the <strong>Pin</strong> button puts it back in place on the left.</p>
+  <p><strong>Panels your way.</strong> Files, Add block, Scene blocks, Scene preview, Code preview and the Manual are panels: drag their tab to an edge or onto another panel to put it there or join it as tabs, and drag the border between panels to resize them. The button in each panel's corner makes it <em>float</em> (a window you can move above the rest) or <em>docks</em> it again. The tab's <em>X</em> closes it, and the <em>Show</em> menu opens it again or <em>resets the layout</em>. The editor remembers how you leave it.</p>
   <div class="man-tip"><strong>Tip:</strong> press <kbd>F1</kbd> at any time to open this manual.</div>
 </section>
 
