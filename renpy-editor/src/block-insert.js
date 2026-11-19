@@ -41,7 +41,7 @@ function openInsertMenu(at, anchor) {
   menu.setAttribute('role', 'menu');
   menu.setAttribute('aria-label', t('insert_block_here'));
   // The copied block can go right here
-  const paste = blockClipboard ? `<button type="button" role="menuitem" class="palette-btn insert-paste" onclick="pasteBlock(${at})">${icon('copy', 14)}<span>${escHtml(t('paste_block', t(blockMeta(blockClipboard).labelKey)))}</span><kbd>Ctrl+V</kbd></button>` : '';
+  const paste = blockClipboard ? `<button type="button" role="menuitem" class="palette-btn insert-paste" onclick="pasteBlock(${at})">${icon('copy', 14)}<span>${escHtml(t('paste_block', clipboardLabel()))}</span><kbd>Ctrl+V</kbd></button>` : '';
   menu.innerHTML = paste + insertMenuGroups().map(g => `
     <div class="insert-group cat-${g.cat}">
       <div class="insert-group-title"><span class="palette-swatch"></span>${escHtml(t('block_group_' + g.cat))}</div>

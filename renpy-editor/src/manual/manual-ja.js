@@ -89,6 +89,7 @@
     <li><kbd>Ctrl</kbd>+<kbd>C</kbd> で選択中のブロックをコピー、<kbd>Ctrl</kbd>+<kbd>X</kbd> で切り取り、<kbd>Ctrl</kbd>+<kbd>V</kbd> で選択中のブロックのすぐ下に貼り付けます。ブロックの間の <strong>+</strong> から好きな位置に貼り付けることもできます。</li>
     <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> でシーンの最近の変更（ブロックの作成・削除・移動も含む）を元に戻し、<kbd>Ctrl</kbd>+<kbd>Y</kbd> でやり直します。</li>
     <li><kbd>Ctrl</kbd>+<kbd>S</kbd> でシーンを保存します。</li>
+    <li>複数のブロックを選ぶには：<kbd>Ctrl</kbd>+クリックで追加・解除、<kbd>Shift</kbd>+クリックで2つの間をすべて選択、<kbd>Shift</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> で選択を広げ、<kbd>Ctrl</kbd>+<kbd>A</kbd> ですべて選択（<kbd>Esc</kbd> で解除）。上にバーが出て、コピー・切り取り・複製・削除ができ、ショートカットもまとめて使えます。</li>
   </ul>
   <p>入力欄やコードに入力している間は、これらのキーはその場所で通常どおり動作します。</p>
 </section>

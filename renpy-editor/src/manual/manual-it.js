@@ -89,6 +89,7 @@
     <li><kbd>Ctrl</kbd>+<kbd>C</kbd> copia il blocco selezionato e <kbd>Ctrl</kbd>+<kbd>X</kbd> lo taglia; <kbd>Ctrl</kbd>+<kbd>V</kbd> lo incolla subito sotto il blocco selezionato. Puoi anche incollarlo in qualsiasi spazio con il <strong>+</strong> tra i blocchi.</li>
     <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> annulla le ultime modifiche della scena (anche creare, eliminare o spostare blocchi) e <kbd>Ctrl</kbd>+<kbd>Y</kbd> le ripete.</li>
     <li><kbd>Ctrl</kbd>+<kbd>S</kbd> salva la scena.</li>
+    <li>Per selezionare più blocchi: <kbd>Ctrl</kbd>+clic ne aggiunge o toglie uno, <kbd>Maiusc</kbd>+clic seleziona tutti quelli tra due, <kbd>Maiusc</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> estende la selezione e <kbd>Ctrl</kbd>+<kbd>A</kbd> li seleziona tutti (<kbd>Esc</kbd> la toglie). In alto compare una barra per copiarli, tagliarli, duplicarli o eliminarli, e le scorciatoie valgono per tutti.</li>
   </ul>
   <p>Mentre scrivi in un campo o nel codice, questi tasti funzionano lì come sempre.</p>
 </section>

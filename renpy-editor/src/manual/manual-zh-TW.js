@@ -89,6 +89,7 @@
     <li><kbd>Ctrl</kbd>+<kbd>C</kbd> 複製選取的區塊，<kbd>Ctrl</kbd>+<kbd>X</kbd> 剪下；<kbd>Ctrl</kbd>+<kbd>V</kbd> 將其貼到選取區塊的正下方。也可以用區塊之間的 <strong>+</strong> 貼到任意位置。</li>
     <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> 復原場景中最近的變更（包括建立、刪除或移動區塊），<kbd>Ctrl</kbd>+<kbd>Y</kbd> 重做。</li>
     <li><kbd>Ctrl</kbd>+<kbd>S</kbd> 儲存場景。</li>
+    <li>選取多個區塊：<kbd>Ctrl</kbd>+點選新增或移除一個，<kbd>Shift</kbd>+點選選取兩個區塊之間的所有區塊，<kbd>Shift</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> 擴大選取，<kbd>Ctrl</kbd>+<kbd>A</kbd> 全選（<kbd>Esc</kbd> 取消）。上方會出現工具列，可以複製、剪下、複製一份或刪除它們，快速鍵也會同時作用於所有選取的區塊。</li>
   </ul>
   <p>在欄位或程式碼中輸入時，這些按鍵在該處照常運作。</p>
 </section>

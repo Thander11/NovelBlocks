@@ -828,8 +828,11 @@ function moveBlock(idx, dir) {
 function onBlockKeydown(e, idx) {
   if (e.target !== e.currentTarget) return;  // keys pressed on its buttons
   if (e.key === 'Enter') { e.preventDefault(); editBlock(idx); }
-  else if (e.key === 'Delete') { e.preventDefault(); deleteBlock(idx); }
-  else if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+  else if (e.key === 'Delete') { e.preventDefault(); if (multiSel.size > 1) deleteSelectedBlocks(); else deleteBlock(idx); }
+  else if (e.shiftKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+    e.preventDefault();
+    extendSelection(idx, e.key === 'ArrowUp' ? -1 : 1);
+  } else if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
     e.preventDefault();
     moveBlock(idx, e.key === 'ArrowUp' ? -1 : 1);
   } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
@@ -932,6 +935,10 @@ function renderBlocks() {
   // Each change of the list is a step of Ctrl+Z (src/block-shortcuts.js)
   if (typeof noteBlocksChange === 'function') noteBlocksChange();
   const list = document.getElementById('block-list');
+  // Selected blocks that no longer exist leave the selection (src/block-select.js)
+  for (const k of [...multiSel]) if (k >= blocks.length) multiSel.delete(k);
+  if (multiSel.size < 2) multiSel.clear();
+  list.classList.toggle('multi', multiSel.size > 1);
   if (!blocks.length) {
     list.innerHTML = `<div class="block-list-empty">${t(gamePath ? 'block_list_empty' : 'open_folder_hint')}</div>`;
     updateScenePreview();
@@ -941,10 +948,10 @@ function renderBlocks() {
   // Every block has its actions; only the selected one shows them
   const action = (fn, iconName, key, extra = '') =>
     `<button class="block-btn${extra}" onclick="event.stopPropagation(); ${fn}" title="${t(key)}">${icon(iconName, 14)}<span>${t(key)}</span></button>`;
-  list.innerHTML = blocks.map((b, i) => {
+  list.innerHTML = multiBarHtml() + blocks.map((b, i) => {
     const meta = blockMeta(b);
-    return blockGapHtml(i) + `<div class="block cat-${meta.cat}${i === selected ? ' preview-selected' : ''}" id="block-${i}" draggable="true" tabindex="0"
-      onclick="selectPreviewBlock(${i})" ondblclick="editBlock(${i})" onkeydown="onBlockKeydown(event, ${i})"
+    return blockGapHtml(i) + `<div class="block cat-${meta.cat}${i === selected ? ' preview-selected' : ''}${multiSel.has(i) ? ' multi-selected' : ''}" id="block-${i}" draggable="true" tabindex="0"
+      onclick="onBlockClick(event, ${i})" ondblclick="editBlock(${i})" onkeydown="onBlockKeydown(event, ${i})"
       ondragstart="onBlockDragStart(event,${i})" ondragend="onBlockDragEnd(event)"
       ondragover="onBlockDragOver(event,${i})" ondragleave="onBlockDragLeave(event)"
       ondrop="onBlockDrop(event,${i})">

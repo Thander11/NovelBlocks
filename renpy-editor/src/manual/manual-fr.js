@@ -89,6 +89,7 @@
     <li><kbd>Ctrl</kbd>+<kbd>C</kbd> copie le bloc sélectionné et <kbd>Ctrl</kbd>+<kbd>X</kbd> le coupe ; <kbd>Ctrl</kbd>+<kbd>V</kbd> le colle juste sous le bloc sélectionné. Tu peux aussi le coller dans n'importe quel espace avec le <strong>+</strong> entre les blocs.</li>
     <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> annule les dernières modifications de la scène (y compris créer, supprimer ou déplacer des blocs) et <kbd>Ctrl</kbd>+<kbd>Y</kbd> les rétablit.</li>
     <li><kbd>Ctrl</kbd>+<kbd>S</kbd> enregistre la scène.</li>
+    <li>Pour sélectionner plusieurs blocs : <kbd>Ctrl</kbd>+clic en ajoute ou en retire un, <kbd>Maj</kbd>+clic sélectionne tous ceux entre deux blocs, <kbd>Maj</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> étend la sélection et <kbd>Ctrl</kbd>+<kbd>A</kbd> les sélectionne tous (<kbd>Échap</kbd> l'annule). Une barre en haut permet de les copier, couper, dupliquer ou supprimer, et les raccourcis s'appliquent à tous.</li>
   </ul>
   <p>Quand tu écris dans un champ ou dans le code, ces touches y fonctionnent comme d'habitude.</p>
 </section>

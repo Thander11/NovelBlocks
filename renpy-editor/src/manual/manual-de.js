@@ -89,6 +89,7 @@
     <li><kbd>Strg</kbd>+<kbd>C</kbd> kopiert den ausgewählten Block, <kbd>Strg</kbd>+<kbd>X</kbd> schneidet ihn aus; <kbd>Strg</kbd>+<kbd>V</kbd> fügt ihn direkt unter dem ausgewählten Block ein. Mit dem <strong>+</strong> zwischen den Blöcken kannst du ihn auch in jede Lücke einfügen.</li>
     <li><kbd>Strg</kbd>+<kbd>Z</kbd> macht die letzten Änderungen der Szene rückgängig (auch Erstellen, Löschen oder Verschieben von Blöcken), <kbd>Strg</kbd>+<kbd>Y</kbd> stellt sie wieder her.</li>
     <li><kbd>Strg</kbd>+<kbd>S</kbd> speichert die Szene.</li>
+    <li>Mehrere Blöcke auswählen: <kbd>Strg</kbd>+Klick fügt einen hinzu oder entfernt ihn, <kbd>Umschalt</kbd>+Klick wählt alle zwischen zwei Blöcken, <kbd>Umschalt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> erweitert die Auswahl und <kbd>Strg</kbd>+<kbd>A</kbd> wählt alle (<kbd>Esc</kbd> hebt sie auf). Oben erscheint eine Leiste zum Kopieren, Ausschneiden, Duplizieren oder Löschen, und die Tastenkürzel wirken auf alle.</li>
   </ul>
   <p>Während du in einem Feld oder im Code schreibst, funktionieren diese Tasten dort wie gewohnt.</p>
 </section>

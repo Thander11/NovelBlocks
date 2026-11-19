@@ -89,6 +89,7 @@
     <li><kbd>Ctrl</kbd>+<kbd>C</kbd> copies the selected block and <kbd>Ctrl</kbd>+<kbd>X</kbd> cuts it; <kbd>Ctrl</kbd>+<kbd>V</kbd> pastes it right below the selected block. You can also paste it into any gap with the <strong>+</strong> between blocks.</li>
     <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes the latest changes of the scene (also creating, deleting or moving blocks) and <kbd>Ctrl</kbd>+<kbd>Y</kbd> redoes them.</li>
     <li><kbd>Ctrl</kbd>+<kbd>S</kbd> saves the scene.</li>
+    <li>To select several blocks: <kbd>Ctrl</kbd>+click adds or removes one, <kbd>Shift</kbd>+click selects every block between two, <kbd>Shift</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> extends the selection and <kbd>Ctrl</kbd>+<kbd>A</kbd> selects them all (<kbd>Esc</kbd> clears it). A bar at the top copies, cuts, duplicates or deletes them, and the shortcuts work on all of them at once.</li>
   </ul>
   <p>While you type in a field or in the code, these keys work as usual in that field.</p>
 </section>

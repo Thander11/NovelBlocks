@@ -89,6 +89,7 @@
     <li><kbd>Ctrl</kbd>+<kbd>C</kbd> copia o bloco selecionado e <kbd>Ctrl</kbd>+<kbd>X</kbd> o recorta; <kbd>Ctrl</kbd>+<kbd>V</kbd> o cola logo abaixo do bloco selecionado. Você também pode colá-lo em qualquer espaço com o <strong>+</strong> entre os blocos.</li>
     <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> desfaz as últimas alterações da cena (inclusive criar, excluir ou mover blocos) e <kbd>Ctrl</kbd>+<kbd>Y</kbd> as refaz.</li>
     <li><kbd>Ctrl</kbd>+<kbd>S</kbd> salva a cena.</li>
+    <li>Para selecionar vários blocos: <kbd>Ctrl</kbd>+clique adiciona ou remove um, <kbd>Shift</kbd>+clique seleciona todos entre dois, <kbd>Shift</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> amplia a seleção e <kbd>Ctrl</kbd>+<kbd>A</kbd> seleciona todos (<kbd>Esc</kbd> limpa). Em cima aparece uma barra para copiá-los, recortá-los, duplicá-los ou excluí-los, e os atalhos valem para todos.</li>
   </ul>
   <p>Enquanto você digita em um campo ou no código, essas teclas funcionam ali como sempre.</p>
 </section>

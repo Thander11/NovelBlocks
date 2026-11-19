@@ -89,6 +89,7 @@
     <li><kbd>Ctrl</kbd>+<kbd>C</kbd> 复制选中的块，<kbd>Ctrl</kbd>+<kbd>X</kbd> 剪切；<kbd>Ctrl</kbd>+<kbd>V</kbd> 将其粘贴到选中块的正下方。也可以用块之间的 <strong>+</strong> 粘贴到任意位置。</li>
     <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> 撤销场景中最近的更改（包括创建、删除或移动块），<kbd>Ctrl</kbd>+<kbd>Y</kbd> 重做。</li>
     <li><kbd>Ctrl</kbd>+<kbd>S</kbd> 保存场景。</li>
+    <li>选择多个块：<kbd>Ctrl</kbd>+单击添加或移除一个，<kbd>Shift</kbd>+单击选择两个块之间的所有块，<kbd>Shift</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> 扩展选择，<kbd>Ctrl</kbd>+<kbd>A</kbd> 全选（<kbd>Esc</kbd> 取消）。顶部会出现一个工具栏，可以复制、剪切、复制一份或删除它们，快捷键也会同时作用于所有选中的块。</li>
   </ul>
   <p>在字段或代码中输入时，这些按键在该处照常工作。</p>
 </section>

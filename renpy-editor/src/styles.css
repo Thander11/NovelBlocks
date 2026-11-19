@@ -1625,3 +1625,19 @@ button:disabled, input:disabled, select:disabled { opacity: 0.55; cursor: not-al
 /* ── Pasting from the "+" menu ── */
 #insert-menu .insert-paste { width: 100%; margin-bottom: 8px; border-color: var(--accent); }
 #insert-menu .insert-paste kbd { margin-left: auto; font-size: 10.5px; color: var(--text3); font-family: var(--font-mono); }
+
+/* ── Several blocks selected ── */
+.block.multi-selected {
+  border: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+.block.multi-selected .block-main { padding: 8px 11px 8px 15px; }
+#block-list.multi .block-actions { display: none; }
+.multi-bar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+  margin-bottom: 6px; padding: 6px 8px;
+  border: 1px solid var(--accent); border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+.multi-count { font-size: 12.5px; font-weight: 700; margin-right: auto; padding: 0 4px; }

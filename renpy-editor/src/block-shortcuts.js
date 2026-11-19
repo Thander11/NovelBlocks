@@ -29,6 +29,7 @@ function noteBlocksChange() {
 
 // A scene just opened starts with no history
 function resetBlockHistory() {
+  multiSel.clear();
   blockHistory.undo = [];
   blockHistory.redo = [];
   blockHistory.last = null;
@@ -37,6 +38,7 @@ function resetBlockHistory() {
 function restoreBlocksState(state) {
   blockHistory.restoring = true;
   blocks = JSON.parse(state.json);
+  multiSel.clear();
   previewIndex = Math.min(state.sel, blocks.length - 1);
   renderBlocks();
   updateCodePreview();
@@ -58,42 +60,45 @@ function redoBlocks() {
 }
 
 // ── Copy, cut and paste ──
+// The clipboard holds a list: the selected block, or all the selected ones
 
-// The selected block: the one clicked, or the last one
-function selectedBlockIndex() {
-  return blocks.length ? previewBlockIndex() : -1;
-}
+const clipboardLabel = () => blockClipboard.length > 1
+  ? t('n_blocks', blockClipboard.length)
+  : t(blockMeta(blockClipboard[0]).labelKey);
 
 function copyBlock(cut = false) {
-  const i = selectedBlockIndex();
-  if (i < 0) return;
-  blockClipboard = JSON.parse(JSON.stringify(blocks[i]));
-  // Its code also goes to the system clipboard, to paste it anywhere else
-  try { navigator.clipboard.writeText(generateCode([blocks[i]]).replace(/^ {4}/gm, '')); } catch (e) { /* only the editor's copy */ }
+  const idx = selectedIndices();
+  if (!idx.length) return;
+  blockClipboard = idx.map(i => JSON.parse(JSON.stringify(blocks[i])));
+  // Their code also goes to the system clipboard, to paste it anywhere else
+  try { navigator.clipboard.writeText(generateCode(idx.map(i => blocks[i])).replace(/^ {4}/gm, '')); } catch (e) { /* only the editor's copy */ }
   if (cut) {
-    blocks.splice(i, 1);
-    previewIndex = Math.min(i, blocks.length - 1);
+    for (const i of [...idx].reverse()) blocks.splice(i, 1);
+    multiSel.clear();
+    previewIndex = Math.min(idx[0], blocks.length - 1);
     renderBlocks(); updateCodePreview();
     focusSelectedBlock();
   }
-  notify(t(cut ? 'block_cut' : 'block_copied', t(blockMeta(blockClipboard).labelKey)), 'ok');
+  notify(t(cut ? 'block_cut' : 'block_copied', clipboardLabel()), 'ok');
 }
 
-// Pastes at `at`, or right below the selected block (before a final "return")
+// Pastes at `at`, or right below the selection (before a final "return")
 function pasteBlock(at) {
-  if (!blockClipboard) { notify(t('paste_nothing'), 'err'); return; }
+  if (!blockClipboard || !blockClipboard.length) { notify(t('paste_nothing'), 'err'); return; }
   closeInsertMenu();
-  const clone = JSON.parse(JSON.stringify(blockClipboard));
-  if (clone.type === 'checkpoint') clone.name = uniqueCheckpointName(clone.name);
+  const copies = blockClipboard.map(b => {
+    const c = JSON.parse(JSON.stringify(b));
+    if (c.type === 'checkpoint') c.name = uniqueCheckpointName(c.name);
+    return c;
+  });
   if (at === undefined) {
-    const i = selectedBlockIndex();
+    const idx = selectedIndices();
+    const last = idx.length ? idx[idx.length - 1] : -1;
     const isReturn = (b) => b && b.type === 'custom' && (b.code || '').trim() === 'return';
-    at = i < 0 ? 0 : isReturn(blocks[i]) ? i : i + 1;
+    at = last < 0 ? 0 : isReturn(blocks[last]) ? last : last + 1;
   }
-  blocks.splice(at, 0, clone);
-  previewIndex = at;
-  renderBlocks(); updateCodePreview();
-  focusSelectedBlock();
+  blocks.splice(at, 0, ...copies);
+  selectInsertedBlocks(at, copies.length);
 }
 
 function focusSelectedBlock() {

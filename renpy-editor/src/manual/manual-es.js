@@ -89,6 +89,7 @@
     <li><kbd>Ctrl</kbd>+<kbd>C</kbd> copia el bloque seleccionado y <kbd>Ctrl</kbd>+<kbd>X</kbd> lo corta; <kbd>Ctrl</kbd>+<kbd>V</kbd> lo pega justo debajo del bloque seleccionado. También puedes pegarlo en cualquier hueco con el <strong>+</strong> que sale entre los bloques.</li>
     <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace los últimos cambios de la escena (también crear, borrar o mover bloques) y <kbd>Ctrl</kbd>+<kbd>Y</kbd> los rehace.</li>
     <li><kbd>Ctrl</kbd>+<kbd>S</kbd> guarda la escena.</li>
+    <li>Para seleccionar varios bloques: <kbd>Ctrl</kbd>+clic añade o quita uno, <kbd>Mayús</kbd>+clic selecciona todos los que hay entre dos, <kbd>Mayús</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd> amplía la selección y <kbd>Ctrl</kbd>+<kbd>A</kbd> los selecciona todos (<kbd>Esc</kbd> la quita). Arriba sale una barra para copiarlos, cortarlos, duplicarlos o borrarlos, y los atajos funcionan con todos a la vez.</li>
   </ul>
   <p>Mientras escribes en un campo o en el código, estas teclas funcionan como siempre en ese campo.</p>
 </section>
