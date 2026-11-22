@@ -1,8 +1,9 @@
 // ═══════════════════════════════════════════════════════════
 // NovelBlocks — The Claude chat panel. The messages come from the
 // user's own Claude Code (claude-chat.js in main) and are drawn here
-// as a chat in the app's style. The conversation of each project is
-// kept in this computer (localStorage) and continues where it was.
+// as a chat in the app's style. Each project keeps its conversations
+// in this computer (localStorage); any of them can be opened again
+// and continued, since Claude Code resumes its session.
 // ═══════════════════════════════════════════════════════════
 
 let chatState = null;         // { installed, loggedIn, busy } from main
@@ -10,21 +11,94 @@ let chatMessages = [];        // [{ role: 'user'|'assistant'|'tool'|'error', tex
 let chatDraft = null;         // the reply being written right now
 let chatBusy = false;
 
-const chatKey = () => 'nbChat:' + (gamePath || '');
+// ── The project's conversations ──
+// { current: id, list: [{ id, title, session, messages, updated }] }
+
+const CHAT_MAX_CONVERSATIONS = 50;
+let chatStore = { current: null, list: [] };
+let chatConv = null;          // the open conversation
+let chatShowHistory = false;  // the list of conversations instead of the messages
+
+const chatKey = () => 'nbChats:' + (gamePath || '');
+const newChatConversation = () => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: '', session: null, messages: [], updated: Date.now() });
 
 function loadChatHistory() {
   try {
-    const saved = JSON.parse(localStorage.getItem(chatKey()) || 'null');
-    chatMessages = saved?.messages || [];
-    window.api.claudeChatResume(saved?.session || null);
-  } catch (e) { chatMessages = []; }
+    chatStore = JSON.parse(localStorage.getItem(chatKey()) || 'null') || { current: null, list: [] };
+    // The single conversation of the first version of the chat
+    const old = JSON.parse(localStorage.getItem('nbChat:' + (gamePath || '')) || 'null');
+    if (old && old.messages && old.messages.length) {
+      const conv = { ...newChatConversation(), session: old.session || null, messages: old.messages };
+      conv.title = chatTitle(conv);
+      chatStore.list.unshift(conv);
+      chatStore.current = conv.id;
+      localStorage.removeItem('nbChat:' + (gamePath || ''));
+    }
+  } catch (e) { chatStore = { current: null, list: [] }; }
+  openChatConversation(chatStore.current, true);
 }
 
+const chatTitle = (conv) => {
+  const first = conv.messages.find(m => m.role === 'user');
+  return first ? first.text.replace(/\s+/g, ' ').slice(0, 70) : '';
+};
+
 function saveChatHistory(session) {
-  try {
-    const prev = JSON.parse(localStorage.getItem(chatKey()) || '{}');
-    localStorage.setItem(chatKey(), JSON.stringify({ messages: chatMessages.slice(-200), session: session || prev.session || null }));
-  } catch (e) { /* only a convenience */ }
+  if (!chatConv) return;
+  chatConv.messages = chatMessages.slice(-200);
+  if (session) chatConv.session = session;
+  chatConv.title = chatTitle(chatConv);
+  chatConv.updated = Date.now();
+  // Only conversations with something in them are kept
+  if (chatConv.messages.length && !chatStore.list.includes(chatConv)) chatStore.list.unshift(chatConv);
+  chatStore.list.sort((a, b) => b.updated - a.updated);
+  chatStore.list = chatStore.list.slice(0, CHAT_MAX_CONVERSATIONS);
+  chatStore.current = chatConv.id;
+  try { localStorage.setItem(chatKey(), JSON.stringify(chatStore)); } catch (e) { /* only a convenience */ }
+}
+
+// Opens a conversation of the list (or a new one): Claude Code goes on with its session
+function openChatConversation(id, quiet) {
+  if (chatBusy) return;
+  chatConv = chatStore.list.find(c => c.id === id) || newChatConversation();
+  chatMessages = chatConv.messages.slice();
+  chatDraft = null;
+  chatShowHistory = false;
+  window.api.claudeChatResume(chatConv.session || null);
+  if (!quiet) { saveChatHistory(); renderChat(); }
+}
+
+async function deleteChatConversation(id) {
+  const conv = chatStore.list.find(c => c.id === id);
+  if (!conv || !await showConfirm(t('chat_confirm_delete', conv.title || t('chat_untitled')), { danger: true })) return;
+  chatStore.list = chatStore.list.filter(c => c !== conv);
+  if (chatConv === conv) openChatConversation(null, true);
+  try { localStorage.setItem(chatKey(), JSON.stringify(chatStore)); } catch (e) { /* only a convenience */ }
+  renderChat();
+}
+
+function toggleChatHistory(show = !chatShowHistory) {
+  chatShowHistory = show;
+  renderChat();
+}
+
+const chatQuestionCount = (c) => {
+  const n = c.messages.filter(m => m.role === 'user').length;
+  return n === 1 ? t('chat_messages_one') : t('chat_messages_count', n);
+};
+
+function chatHistoryHtml() {
+  if (!chatStore.list.length) return `<div class="chat-empty"><p>${escHtml(t('chat_history_empty'))}</p></div>`;
+  const when = (ms) => new Date(ms).toLocaleString(currentLang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return `<div class="chat-history-title">${escHtml(t('chat_history'))}</div>
+    <ul class="chat-history">${chatStore.list.map(c => `
+      <li class="chat-history-item${c === chatConv ? ' current' : ''}">
+        <button class="chat-history-open" onclick="openChatConversation('${c.id}')">
+          <span class="chat-history-name">${escHtml(c.title || t('chat_untitled'))}</span>
+          <span class="chat-history-meta">${escHtml(when(c.updated))} · ${escHtml(chatQuestionCount(c))}</span>
+        </button>
+        <button class="chat-history-delete" onclick="deleteChatConversation('${c.id}')" title="${escHtml(t('btn_delete'))}" aria-label="${escHtml(t('btn_delete'))}">${icon('trash', 14)}</button>
+      </li>`).join('')}</ul>`;
 }
 
 // ── Drawing ──
@@ -102,7 +176,8 @@ function renderChat() {
     ? `<div class="chat-msg assistant"><div class="chat-avatar">${icon('message', 14)}</div><div class="chat-bubble">${chatDraft ? chatMarkdown(chatDraft) : '<span class="chat-typing"><i></i><i></i><i></i></span>'}</div></div>`
     : '';
   const stick = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
-  box.innerHTML = notice || chatMessages.map(bubble).join('') + draft;
+  box.innerHTML = chatShowHistory && s && s.installed && s.loggedIn ? chatHistoryHtml() : notice || chatMessages.map(bubble).join('') + draft;
+  document.getElementById('chat-history-btn')?.classList.toggle('active', chatShowHistory);
   if (stick || chatBusy) box.scrollTop = box.scrollHeight;
 
   const ready = s && s.installed && s.loggedIn;
@@ -125,6 +200,7 @@ async function sendChat(text) {
   const input = document.getElementById('chat-input');
   const message = (text ?? input.value).trim();
   if (!message || chatBusy) return;
+  chatShowHistory = false;
   if (!gamePath) { notify(t('open_project_first'), 'err'); return; }
   input.value = '';
   autosizeChatInput();
@@ -146,14 +222,13 @@ function stopChat() {
   window.api.claudeChatStop();
 }
 
+// The current conversation stays in the list; a new one starts
 async function newChat() {
   if (chatBusy) return;
-  if (chatMessages.length && !await showConfirm(t('chat_confirm_new'))) return;
+  if (chatMessages.length) saveChatHistory();
   await window.api.claudeChatNew();
-  chatMessages = [];
-  chatDraft = null;
-  try { localStorage.removeItem(chatKey()); } catch (e) { /* nothing kept */ }
-  renderChat();
+  openChatConversation(null);
+  document.getElementById('chat-input')?.focus();
 }
 
 // What Claude Code sends while it works

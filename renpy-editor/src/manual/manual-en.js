@@ -292,6 +292,7 @@
     <li>While it answers, you see what it's looking at ("Reading the scene start…"). The stop button stops it.</li>
     <li>For safety, in the chat Claude can only use the editor's tools: it doesn't run programs or edit files on its own. Everything it changes can be undone in <em>Claude's changes</em>.</li>
     <li>Each project keeps its conversation and picks up where you left it; <em>New conversation</em> starts another one.</li>
+    <li><strong>Conversations</strong> lists this project's earlier ones with their date: click one to open it and continue where you left it (Claude remembers what was said), or delete it with the bin. <em>New conversation</em> keeps the current one in the list and starts another.</li>
   </ul>
   <h3>Turning it on</h3>
   <ol>

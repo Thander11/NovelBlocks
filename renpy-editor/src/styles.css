@@ -1766,3 +1766,16 @@ body:has(#settings-panel.open)::before {
 .chat-table th { background: var(--surface2); font-weight: 700; }
 .chat-send[hidden] { display: none; }
 .chat-table code { white-space: nowrap; }
+
+/* ── Chat: the project's conversations ── */
+#chat-history-btn.active { border-color: var(--accent); color: var(--accent); }
+.chat-history-title { font-size: 12px; font-weight: 700; color: var(--text2); margin-bottom: 2px; }
+.chat-history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.chat-history-item { display: flex; align-items: stretch; gap: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+.chat-history-item.current { border-color: var(--accent); }
+.chat-history-open { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; border-radius: 10px; }
+.chat-history-open:hover, .chat-history-open:focus-visible { background: var(--surface2); }
+.chat-history-name { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-history-meta { font-size: 11px; color: var(--text3); }
+.chat-history-delete { flex-shrink: 0; width: 34px; border: 0; background: transparent; color: var(--text3); cursor: pointer; border-radius: 10px; }
+.chat-history-delete:hover, .chat-history-delete:focus-visible { color: var(--red); background: var(--surface2); }

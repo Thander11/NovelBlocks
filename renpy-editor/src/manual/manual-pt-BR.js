@@ -292,6 +292,7 @@
     <li>Enquanto responde, você vê o que ele está consultando ("Lendo a cena start…"). O botão de parar o interrompe.</li>
     <li>Por segurança, no chat o Claude só pode usar as ferramentas do editor: não executa programas nem edita arquivos por conta própria. Tudo o que ele mudar pode ser desfeito em <em>Alterações do Claude</em>.</li>
     <li>Cada projeto guarda sua conversa e continua de onde parou; <em>Nova conversa</em> começa outra.</li>
+    <li><strong>Conversas</strong> mostra as anteriores deste projeto com a data: clique em uma para abri-la e continuar de onde parou (o Claude lembra o que foi dito) ou exclua-a com a lixeira. <em>Nova conversa</em> guarda a atual na lista e começa outra.</li>
   </ul>
   <h3>Ativar</h3>
   <ol>

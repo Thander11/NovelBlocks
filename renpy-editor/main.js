@@ -128,7 +128,10 @@ app.whenReady().then(() => {
   setupClaudeChat({
     getWindow: () => mainWindow,
     getProjectRoot: () => currentGamePath ? getProjectRootFromGamePath(currentGamePath) : '',
-    ensureMcp: async () => { if (!claudeState.running) await startClaudeServer(); return { ...claudeStatus(), running: claudeState.running }; }
+    ensureMcp: async () => {
+      if (!chatMcpServer.running) { try { await chatMcpServer.start(0, chatMcpToken); } catch (e) { return null; } }
+      return { running: true, url: `http://127.0.0.1:${chatMcpServer.port}/mcp`, token: chatMcpToken };
+    }
   });
   setupAndroid({
     getWindow: () => mainWindow,
@@ -2344,7 +2347,7 @@ const claudeChanges = createChangeLog({
   onChange: (entry) => { if (mainWindow) mainWindow.webContents.send('claude-change', entry); }
 });
 
-const mcpServer = createMcpServer({
+const mcpOptions = {
   serverInfo: { name: 'novelblocks', title: "NovelBlocks", version: app.getVersion() },
   instructions: MCP_INSTRUCTIONS,
   tools: buildMcpTools({
@@ -2362,7 +2365,13 @@ const mcpServer = createMcpServer({
     }
     sendClaudeStatus();
   }
-});
+};
+const mcpServer = createMcpServer(mcpOptions);
+
+// The chat panel has a connection of its own, on any free port with its own key:
+// it works whether or not the one in Settings is on, and whatever port that one uses
+const chatMcpServer = createMcpServer({ ...mcpOptions, onEvent: () => {} });
+const chatMcpToken = crypto.randomBytes(24).toString('base64url');
 
 async function startClaudeServer() {
   if (!settings.claude.token) {
@@ -2525,4 +2534,4 @@ ipcMain.handle('claude-set-port', async (_, port) => {
   return claudeStatus();
 });
 
-app.on('will-quit', () => mcpServer.stop());
+app.on('will-quit', () => { mcpServer.stop(); chatMcpServer.stop(); });

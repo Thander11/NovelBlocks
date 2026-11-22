@@ -131,7 +131,8 @@ function createMcpServer({ serverInfo, instructions, tools, onEvent = () => {} }
           onRequest(req, res).catch(() => { try { send(res, 500, rpcError(null, -32603, 'Internal error')); } catch (e) { /* closed */ } });
         });
         server.once('error', err => { server = null; reject(err); });
-        server.listen(port, '127.0.0.1', () => resolve());
+        // Port 0: any free port, read back once listening
+        server.listen(port, '127.0.0.1', () => { port = server.address().port; resolve(); });
       });
     },
     stop() {

@@ -292,6 +292,7 @@
     <li>Während er antwortet, siehst du, was er sich ansieht („Liest die Szene start…“). Mit der Stopp-Schaltfläche hältst du ihn an.</li>
     <li>Aus Sicherheitsgründen kann Claude im Chat nur die Werkzeuge des Editors nutzen: Er führt keine Programme aus und bearbeitet keine Dateien selbst. Alles, was er ändert, lässt sich unter <em>Änderungen von Claude</em> rückgängig machen.</li>
     <li>Jedes Projekt behält sein Gespräch und macht dort weiter, wo du aufgehört hast; <em>Neues Gespräch</em> beginnt ein anderes.</li>
+    <li><strong>Gespräche</strong> zeigt die früheren Gespräche dieses Projekts mit Datum: Klicke eines an, um es zu öffnen und weiterzuführen (Claude erinnert sich an das Gesagte), oder lösche es mit dem Papierkorb. <em>Neues Gespräch</em> behält das aktuelle in der Liste und beginnt ein anderes.</li>
   </ul>
   <h3>Aktivieren</h3>
   <ol>
