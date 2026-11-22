@@ -40,6 +40,7 @@
       "mcp-changes.js",
       "mcp-bridge.js",
       "updater.js",
+      "claude-chat.js",
       "report.config.json",
       "src/**/*",
       "package.json",

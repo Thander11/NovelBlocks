@@ -32,6 +32,7 @@
     <button class="sb-item" onclick="openBuildDialog()"><span class="icon" data-icon="package" data-icon-size="18"></span><span data-i18n="build_game">Compilar juego</span></button>
     <div class="sb-bottom">
       <button class="btn btn-primary sb-play" onclick="launchProjectFromEditor()"><span class="icon" data-icon="play" data-icon-size="13"></span><span data-i18n="launch_project">Iniciar juego</span></button>
+      <button class="sb-item" onclick="openClaudeChat()"><span class="icon" data-icon="message" data-icon-size="18"></span><span data-i18n="chat_title">Chat con Claude</span></button>
       <button class="sb-item" onclick="openCheckpointList()"><span class="icon" data-icon="flag" data-icon-size="18"></span><span data-i18n="checkpoint_list_title">Checkpoints</span></button>
       <button class="sb-item" onclick="openReport()"><span class="icon" data-icon="message" data-icon-size="18"></span><span data-i18n="report_button">Reportar o sugerir</span></button>
       <button class="sb-item" id="nav-manual" onclick="openManual()"><span class="icon" data-icon="book" data-icon-size="18"></span><span data-i18n="manual">Manual</span><kbd class="sb-key">F1</kbd></button>
@@ -284,6 +285,20 @@
         </aside>
       </div>
     </section>
+    <!-- Chat with Claude (a dockable panel, see src/claude-chat.js) -->
+    <section id="claude-chat" aria-labelledby="chat-heading">
+      <div class="chat-head">
+        <span id="chat-heading" class="chat-head-title" data-i18n="chat_title">Chat con Claude</span>
+        <button class="btn btn-secondary btn-sm" onclick="newChat()"><span class="icon" data-icon="plus" data-icon-size="13"></span><span data-i18n="chat_new">Nueva conversación</span></button>
+      </div>
+      <div id="chat-messages" role="log" aria-live="polite"></div>
+      <div class="chat-compose">
+        <textarea id="chat-input" rows="1" spellcheck="true" oninput="autosizeChatInput()" onkeydown="onChatInputKey(event)" data-i18n-aria="chat_placeholder"></textarea>
+        <button id="chat-send" class="btn btn-primary chat-send" onclick="sendChat()" data-i18n-title="chat_send" aria-label="Enviar"><span class="icon" data-icon="arrow-up" data-icon-size="16"></span></button>
+        <button id="chat-stop" class="btn btn-secondary chat-send" onclick="stopChat()" data-i18n-title="chat_stop" aria-label="Detener" hidden><span class="icon" data-icon="close" data-icon-size="15"></span></button>
+      </div>
+      <p class="chat-foot" data-i18n="chat_foot">Usa tu cuenta de Claude. Todo lo que cambie en la novela se puede deshacer en Ajustes › Cambios de Claude.</p>
+    </section>
     <!-- Main menu and game interface editors, embedded as screens -->
     <div id="editor-host"></div>
   </div><!-- #workspace -->
@@ -454,6 +469,7 @@
   <script src="block-select.js"></script>
   <script src="block-shortcuts.js"></script>
   <script src="dock.js"></script>
+  <script src="claude-chat.js"></script>
   <script src="updates.js"></script>
   <script src="credits.js"></script>
   <script src="checkpoints.js"></script>

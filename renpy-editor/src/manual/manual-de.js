@@ -285,6 +285,14 @@
 <section id="claude">
   <h2>{{claude_connection}}</h2>
   <p>Wenn du <strong>Claude Code</strong> oder <strong>Claude Desktop</strong> nutzt, kannst du es mit dem Editor verbinden und mit eigenen Worten Fragen zu deiner Novel stellen: „Welche Entscheidungen gibt es an Tag 2?“, „Zeig mir, wie der Anfang dieser Szene aussieht“, „Füge dieser Entscheidung eine neue Option hinzu“… Es funktioniert mit deinem eigenen Claude-Konto, solange der Editor geöffnet ist.</p>
+  <h3>Chat im Editor</h3>
+  <p>Am bequemsten: Klicke in der Seitenleiste auf <strong>Chat mit Claude</strong> und schreib ihm wie einem Menschen. Er öffnet sich als weiteres Panel, das du beliebig platzieren oder schweben lassen kannst. Nichts muss aktiviert oder kopiert werden: Der Chat verbindet sich selbst mit deiner Novel.</p>
+  <ul>
+    <li>Er nutzt <strong>Claude Code</strong> mit deinem eigenen Claude-Konto, ohne Schlüssel oder Zusatzkosten. Fehlt es, bietet das Panel die Installation mit dem offiziellen Installer und danach die <em>Anmeldung</em> an (dein Browser öffnet sich).</li>
+    <li>Während er antwortet, siehst du, was er sich ansieht („Liest die Szene start…“). Mit der Stopp-Schaltfläche hältst du ihn an.</li>
+    <li>Aus Sicherheitsgründen kann Claude im Chat nur die Werkzeuge des Editors nutzen: Er führt keine Programme aus und bearbeitet keine Dateien selbst. Alles, was er ändert, lässt sich unter <em>Änderungen von Claude</em> rückgängig machen.</li>
+    <li>Jedes Projekt behält sein Gespräch und macht dort weiter, wo du aufgehört hast; <em>Neues Gespräch</em> beginnt ein anderes.</li>
+  </ul>
   <h3>Aktivieren</h3>
   <ol>
     <li>Aktiviere unter <strong>{{settings}} → {{claude_connection}}</strong> die Option <em>{{claude_enable}}</em>. Sie ist zunächst aus.</li>

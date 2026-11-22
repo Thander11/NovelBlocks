@@ -285,6 +285,14 @@
 <section id="claude">
   <h2>Connection with Claude</h2>
   <p>If you use <strong>Claude Code</strong> or <strong>Claude Desktop</strong>, you can connect it to the editor and ask it things about your novel in your own words: "which choices are there on day 2?", "show me how the start of this scene looks", "add a new option to this choice"… It works with your own Claude account, while the editor is open.</p>
+  <h3>Chat inside the editor</h3>
+  <p>The easiest way: press <strong>Chat with Claude</strong> in the sidebar and write to it as you would to a person. It opens as one more panel, which you can place anywhere or leave floating. Nothing has to be turned on and no commands copied: the chat connects to your novel on its own.</p>
+  <ul>
+    <li>It uses <strong>Claude Code</strong> with your own Claude account, without keys or extra payments. If you don't have it, the panel offers to install it with the official installer and then to <em>Sign in</em> (your browser opens).</li>
+    <li>While it answers, you see what it's looking at ("Reading the scene start…"). The stop button stops it.</li>
+    <li>For safety, in the chat Claude can only use the editor's tools: it doesn't run programs or edit files on its own. Everything it changes can be undone in <em>Claude's changes</em>.</li>
+    <li>Each project keeps its conversation and picks up where you left it; <em>New conversation</em> starts another one.</li>
+  </ul>
   <h3>Turning it on</h3>
   <ol>
     <li>In <strong>Settings → Connection with Claude</strong>, check <em>Turn on connection</em>. It's off by default.</li>

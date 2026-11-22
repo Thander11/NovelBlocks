@@ -285,6 +285,14 @@
 <section id="claude">
   <h2>{{claude_connection}}</h2>
   <p>如果你使用 <strong>Claude Code</strong> 或 <strong>Claude Desktop</strong>，可以把它連接到編輯器，用自己的話詢問關於小說的問題：「第二天有哪些選項？」「給我看這個場景開頭的樣子」「在這個選項裡加一個新選擇」……它使用你自己的 Claude 帳號，在編輯器開啟時運作。</p>
+  <h3>編輯器內的聊天</h3>
+  <p>最方便的方式：點選側邊欄的<strong>與 Claude 聊天</strong>，像對人說話一樣寫給它。它會以一個面板開啟，你可以把它放在任何位置或讓它浮動。不需開啟任何設定或複製指令：聊天會自動連線到你的小說。</p>
+  <ul>
+    <li>它透過 <strong>Claude Code</strong> 使用你自己的 Claude 帳號，不需金鑰或額外付費。如果尚未安裝，面板會提供以官方安裝程式安裝，然後<em>登入</em>（會開啟瀏覽器）。</li>
+    <li>它回答時，你能看到它正在查看什麼（「閱讀場景 start…」）。按停止按鈕可以中止。</li>
+    <li>基於安全考量，聊天中的 Claude 只能使用編輯器的工具：不會自行執行程式或編輯檔案。它做的任何變更都可以在 <em>Claude 的變更</em> 中復原。</li>
+    <li>每個專案都會保存自己的對話，並從上次的地方繼續；<em>新對話</em>會開始另一段對話。</li>
+  </ul>
   <h3>開啟</h3>
   <ol>
     <li>在<strong>{{settings}} → {{claude_connection}}</strong>中勾選「{{claude_enable}}」。預設是關閉的。</li>

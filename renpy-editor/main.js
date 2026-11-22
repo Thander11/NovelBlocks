@@ -9,6 +9,7 @@ const { buildMcpTools, INSTRUCTIONS: MCP_INSTRUCTIONS } = require('./mcp-tools')
 const { createChangeLog } = require('./mcp-changes');
 const { setupUpdates } = require('./updater');
 const { setupAndroid } = require('./android');
+const { setupClaudeChat } = require('./claude-chat');
 const CharactersFile = require('./src/characters-file');
 
 let mainWindow = null;
@@ -123,6 +124,12 @@ app.whenReady().then(() => {
   createMainWindow();
   if (settings.claude.enabled) startClaudeServer();
   setupUpdates({ getWindow: () => mainWindow });
+  // The Claude chat panel: the user's own Claude Code, with only the editor's tools
+  setupClaudeChat({
+    getWindow: () => mainWindow,
+    getProjectRoot: () => currentGamePath ? getProjectRootFromGamePath(currentGamePath) : '',
+    ensureMcp: async () => { if (!claudeState.running) await startClaudeServer(); return { ...claudeStatus(), running: claudeState.running }; }
+  });
   setupAndroid({
     getWindow: () => mainWindow,
     getProjectRoot: () => currentGamePath ? getProjectRootFromGamePath(currentGamePath) : '',

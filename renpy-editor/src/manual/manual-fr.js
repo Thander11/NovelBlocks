@@ -285,6 +285,14 @@
 <section id="claude">
   <h2>{{claude_connection}}</h2>
   <p>Si tu utilises <strong>Claude Code</strong> ou <strong>Claude Desktop</strong>, tu peux le connecter à l'éditeur et lui poser des questions sur ton roman avec tes propres mots : « quels choix y a-t-il au jour 2 ? », « montre-moi le début de cette scène », « ajoute une option à ce choix »… Cela fonctionne avec ton propre compte Claude, tant que l'éditeur est ouvert.</p>
+  <h3>Chat dans l'éditeur</h3>
+  <p>Le plus simple : clique sur <strong>Chat avec Claude</strong> dans la barre latérale et écris-lui comme à une personne. Il s'ouvre comme un panneau de plus, à placer où tu veux ou à laisser flottant. Rien à activer ni de commande à copier : le chat se connecte tout seul à ton visual novel.</p>
+  <ul>
+    <li>Il utilise <strong>Claude Code</strong> avec ton propre compte Claude, sans clés ni frais en plus. S'il manque, le panneau propose de l'installer avec l'installateur officiel puis de <em>se connecter</em> (ton navigateur s'ouvre).</li>
+    <li>Pendant qu'il répond, tu vois ce qu'il consulte (« Lit la scène start… »). Le bouton d'arrêt l'interrompt.</li>
+    <li>Par sécurité, dans le chat Claude ne peut utiliser que les outils de l'éditeur : il n'exécute pas de programmes et ne modifie pas de fichiers de lui-même. Tout ce qu'il change peut être annulé dans <em>Modifications de Claude</em>.</li>
+    <li>Chaque projet garde sa conversation et reprend où tu l'as laissée ; <em>Nouvelle conversation</em> en commence une autre.</li>
+  </ul>
   <h3>L'activer</h3>
   <ol>
     <li>Dans <strong>{{settings}} → {{claude_connection}}</strong>, coche <em>{{claude_enable}}</em>. Elle est désactivée par défaut.</li>

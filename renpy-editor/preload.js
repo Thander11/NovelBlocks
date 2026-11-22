@@ -18,6 +18,15 @@ contextBridge.exposeInMainWorld('api', {
   writeFile: (relativePath, content) => ipcRenderer.invoke('write-file', relativePath, content),
   fileExists: (relativePath) => ipcRenderer.invoke('file-exists', relativePath),
   listRpyFiles: () => ipcRenderer.invoke('list-rpy-files'),
+  // Chat with Claude through the user's Claude Code
+  claudeChatStatus: () => ipcRenderer.invoke('claude-chat-status'),
+  claudeChatSend: (text) => ipcRenderer.invoke('claude-chat-send', text),
+  claudeChatStop: () => ipcRenderer.invoke('claude-chat-stop'),
+  claudeChatNew: () => ipcRenderer.invoke('claude-chat-new'),
+  claudeChatResume: (id) => ipcRenderer.invoke('claude-chat-resume', id),
+  claudeChatInstall: () => ipcRenderer.invoke('claude-chat-install'),
+  claudeChatLogin: () => ipcRenderer.invoke('claude-chat-login'),
+  onClaudeChatEvent: (cb) => ipcRenderer.on('claude-chat-event', (_, msg) => cb(msg)),
   // Checkpoints: test the story from a point, list them, delete them
   checkpointTest: (opts) => ipcRenderer.invoke('checkpoint-test', opts),
   checkpointList: () => ipcRenderer.invoke('checkpoint-list'),

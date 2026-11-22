@@ -17,6 +17,7 @@ const DOCK_PANELS = {
   scene:   { title: 'scene_preview',  icon: 'play',     nodes: ['scene-preview-section'] },
   code:    { title: 'code_preview',   icon: 'code',     nodes: ['code-header', 'code-preview'] },
   manual:  { title: 'manual',         icon: 'book',     nodes: ['manual-screen'] },
+  claude:  { title: 'chat_title',     icon: 'message',  nodes: ['claude-chat'] },
 };
 const DOCK_DEFAULT_OPEN = ['files', 'palette', 'blocks', 'scene', 'code'];
 
