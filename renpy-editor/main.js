@@ -128,6 +128,9 @@ app.whenReady().then(() => {
   setupClaudeChat({
     getWindow: () => mainWindow,
     getProjectRoot: () => currentGamePath ? getProjectRootFromGamePath(currentGamePath) : '',
+    // The editor's tools that change the novel (launching the game doesn't)
+    askTools: () => mcpOptions.tools.filter(t => !(t.annotations && t.annotations.readOnlyHint) && t.name !== 'launch_game').map(t => t.name),
+    toolNames: () => mcpOptions.tools.map(t => t.name),
     ensureMcp: async () => {
       if (!chatMcpServer.running) { try { await chatMcpServer.start(0, chatMcpToken); } catch (e) { return null; } }
       return { running: true, url: `http://127.0.0.1:${chatMcpServer.port}/mcp`, token: chatMcpToken };
@@ -2370,7 +2373,29 @@ const mcpServer = createMcpServer(mcpOptions);
 
 // The chat panel has a connection of its own, on any free port with its own key:
 // it works whether or not the one in Settings is on, and whatever port that one uses
-const chatMcpServer = createMcpServer({ ...mcpOptions, onEvent: () => {} });
+// approve_change: Claude Code asks through it before each change ("Ask first" in
+// the chat), and the answer is the user's click in the chat
+const pendingApprovals = new Map();
+const approveChangeTool = {
+  name: 'approve_change',
+  title: 'Ask the user to approve a change',
+  description: 'Used by NovelBlocks to ask the user before a change to the novel.',
+  inputSchema: { type: 'object', properties: { tool_name: { type: 'string' }, input: { type: 'object' }, tool_use_id: { type: 'string' } } },
+  annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+  handler: ({ tool_name, input }) => new Promise((resolve) => {
+    const id = crypto.randomBytes(6).toString('hex');
+    pendingApprovals.set(id, (allow) => resolve(allow
+      ? { behavior: 'allow', updatedInput: input || {} }
+      : { behavior: 'deny', message: 'The user did not allow this change. Ask what they would like instead.' }));
+    if (mainWindow) mainWindow.webContents.send('claude-chat-permission', { id, tool: tool_name, input: input || {} });
+  })
+};
+ipcMain.handle('claude-chat-permission-answer', (_, id, allow) => {
+  const answer = pendingApprovals.get(id);
+  if (answer) { pendingApprovals.delete(id); answer(!!allow); }
+  return !!answer;
+});
+const chatMcpServer = createMcpServer({ ...mcpOptions, tools: [...mcpOptions.tools, approveChangeTool], onEvent: () => {} });
 const chatMcpToken = crypto.randomBytes(24).toString('base64url');
 
 async function startClaudeServer() {
@@ -2506,6 +2531,7 @@ ipcMain.handle('claude-desktop-add', () => {
 });
 
 ipcMain.handle('claude-list-changes', () => currentGamePath ? claudeChanges.list() : []);
+ipcMain.handle('claude-change-contents', (_, id) => currentGamePath ? claudeChanges.contents(id) : null);
 ipcMain.handle('claude-undo-change', (_, id, force) => {
   try { return claudeChanges.undo(id, force); } catch (e) { return { ok: false, error: e.message }; }
 });

@@ -3,7 +3,8 @@
 // user's own Claude Code (claude-chat.js in main) and are drawn here
 // as a chat in the app's style. Each project keeps its conversations
 // in this computer (localStorage); any of them can be opened again
-// and continued, since Claude Code resumes its session.
+// and continued. Every reply is a session of its own (--fork-session),
+// so a message can be edited or sent again from where it was.
 // ═══════════════════════════════════════════════════════════
 
 let chatState = null;         // { installed, loggedIn, busy } from main
@@ -64,7 +65,7 @@ function openChatConversation(id, quiet) {
   chatMessages = chatConv.messages.slice();
   chatDraft = null;
   chatShowHistory = false;
-  window.api.claudeChatResume(chatConv.session || null);
+  chatEditing = -1;
   if (!quiet) { saveChatHistory(); renderChat(); }
 }
 
@@ -166,17 +167,48 @@ function renderChat() {
       <div class="chat-suggestions">${['chat_suggest_1', 'chat_suggest_2', 'chat_suggest_3'].map(k =>
         `<button class="chat-suggestion" onclick="sendChat(${escHtml(JSON.stringify(t(k)))})">${escHtml(t(k))}</button>`).join('')}</div></div>`;
 
-  const bubble = (m) => {
-    if (m.role === 'user') return `<div class="chat-msg user"><div class="chat-bubble">${escHtml(m.text).replace(/\n/g, '<br>')}</div></div>`;
+  const act = (fn, iconName, key) => `<button class="chat-act" onclick="${fn}" title="${escHtml(t(key))}" aria-label="${escHtml(t(key))}">${icon(iconName, 13)}</button>`;
+  const bubble = (m, i) => {
+    if (m.role === 'user') {
+      if (i === chatEditing) return `<div class="chat-msg user editing"><div class="chat-bubble chat-edit">
+          <textarea id="chat-edit-text" rows="3" onkeydown="onChatEditKey(event, ${i})">${escHtml(m.text)}</textarea>
+          <div class="chat-edit-actions">
+            <button class="btn btn-secondary btn-sm" onclick="chatEditing = -1; renderChat()">${escHtml(t('cancel'))}</button>
+            <button class="btn btn-primary btn-sm" onclick="sendChat(document.getElementById('chat-edit-text').value, ${i})">${escHtml(t('chat_edit_send'))}</button>
+          </div></div></div>`;
+      return `<div class="chat-msg user"><div class="chat-acts">${chatBusy ? '' : act(`editChatMessage(${i})`, 'edit', 'chat_edit')}</div>
+        <div class="chat-bubble">${m.scene ? `<span class="chat-scene-chip">${icon('scenes', 11)}${escHtml(m.scene)}</span>` : ''}${escHtml(m.text).replace(/\n/g, '<br>')}</div></div>`;
+    }
     if (m.role === 'tool') return `<div class="chat-tool">${icon(m.done ? 'check' : 'history', 13)}<span>${escHtml(m.text)}</span></div>`;
-    if (m.role === 'error') return `<div class="chat-msg error"><div class="chat-bubble">${icon('alert', 14)}<span>${escHtml(m.text)}</span></div></div>`;
-    return `<div class="chat-msg assistant"><div class="chat-avatar">${icon('message', 14)}</div><div class="chat-bubble">${chatMarkdown(m.text)}</div></div>`;
+    if (m.role === 'error') return `<div class="chat-msg error"><div class="chat-bubble">${icon('alert', 14)}<span>${escHtml(m.text)}</span>
+        ${m.retry !== false && !chatBusy ? `<button class="btn btn-secondary btn-sm chat-retry" onclick="retryChat()">${escHtml(t('chat_retry'))}</button>` : ''}</div></div>`;
+    if (m.role === 'permission') return `<div class="chat-card permission ${m.state}">
+        <div class="chat-card-title">${icon('alert', 14)}${escHtml(t('chat_permission_title'))}</div>
+        <div class="chat-card-text">${escHtml(m.text)}</div>
+        ${m.detail ? `<pre class="chat-card-detail">${escHtml(m.detail)}</pre>` : ''}
+        ${m.state === 'pending'
+          ? `<div class="chat-card-actions"><button class="btn btn-secondary btn-sm" onclick="answerChatPermission('${m.id}', false)">${escHtml(t('chat_deny'))}</button>
+             <button class="btn btn-primary btn-sm" onclick="answerChatPermission('${m.id}', true)">${escHtml(t('chat_allow'))}</button></div>`
+          : `<div class="chat-card-state">${icon(m.state === 'allowed' ? 'check' : 'close', 12)}${escHtml(t(m.state === 'allowed' ? 'chat_allowed' : 'chat_denied'))}</div>`}
+      </div>`;
+    if (m.role === 'changes') return `<div class="chat-card changes">
+        <div class="chat-card-title">${icon('history', 14)}${escHtml(t('chat_changes_title'))}</div>
+        ${m.items.map(it => `<div class="chat-change${it.undone ? ' undone' : ''}">
+          <div class="chat-change-row"><span class="chat-change-text">${escHtml(it.text)}</span>
+            <button class="btn btn-secondary btn-sm" onclick="toggleChatDiff('${it.id}')">${escHtml(t(chatDiffs[it.id]?.open ? 'chat_hide_changes' : 'chat_view_changes'))}</button>
+            ${it.undone ? `<span class="chat-change-undone">${escHtml(t('chat_undone_badge'))}</span>`
+              : `<button class="btn btn-secondary btn-sm" onclick="undoChatChange('${it.id}')">${icon('undo', 12)}${escHtml(t('chat_undo'))}</button>`}</div>
+          ${chatDiffs[it.id]?.open ? chatDiffs[it.id].html : ''}</div>`).join('')}
+      </div>`;
+    return `<div class="chat-msg assistant"><div class="chat-avatar">${icon('message', 14)}</div><div class="chat-bubble">${chatMarkdown(m.text)}</div>
+      <div class="chat-acts">${act(`copyChatMessage(${i})`, 'copy', 'chat_copy')}</div></div>`;
   };
   const draft = chatDraft !== null
     ? `<div class="chat-msg assistant"><div class="chat-avatar">${icon('message', 14)}</div><div class="chat-bubble">${chatDraft ? chatMarkdown(chatDraft) : '<span class="chat-typing"><i></i><i></i><i></i></span>'}</div></div>`
     : '';
   const stick = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
   box.innerHTML = chatShowHistory && s && s.installed && s.loggedIn ? chatHistoryHtml() : notice || chatMessages.map(bubble).join('') + draft;
+  renderChatOptions();
   document.getElementById('chat-history-btn')?.classList.toggle('active', chatShowHistory);
   if (stick || chatBusy) box.scrollTop = box.scrollHeight;
 
@@ -191,44 +223,207 @@ function renderChat() {
 
 // ── Talking ──
 
+let chatAsk = true;           // "Ask before changing": each change of the novel waits for a yes
+let chatAttach = true;        // the open scene goes with each message
+let chatEditing = -1;         // the user message being edited
+let chatTurnChanges = [];     // what Claude changed during the current reply
+const chatDiffs = {};         // change id → its before/after, once loaded
+try {
+  chatAsk = localStorage.getItem('nbChatAsk') !== '0';
+  chatAttach = localStorage.getItem('nbChatAttach') !== '0';
+} catch (e) { /* defaults */ }
+
 async function refreshChatStatus() {
   chatState = await window.api.claudeChatStatus();
   renderChat();
 }
 
-async function sendChat(text) {
+function setChatAsk(on) {
+  chatAsk = !!on;
+  try { localStorage.setItem('nbChatAsk', chatAsk ? '1' : '0'); } catch (e) { /* only a preference */ }
+}
+
+function toggleChatAttach() {
+  chatAttach = !chatAttach;
+  try { localStorage.setItem('nbChatAttach', chatAttach ? '1' : '0'); } catch (e) { /* only a preference */ }
+  renderChatOptions();
+}
+
+// The scene open in the editor, to go with the message: its label and its code
+function openSceneForChat() {
+  if (!blocks.length) return null;
+  const label = document.getElementById('target-label')?.value || '';
+  const code = codePreviewHasManual ? codePreviewManualText : generateCode(blocks);
+  return { label, file: activeRpyFile, code: code.slice(0, 12000), cut: code.length > 12000, unsaved: hasUnsavedBlocks() };
+}
+
+function sceneContext(scene) {
+  return `[NovelBlocks: the user has this scene open in the editor — ${scene.label ? `label "${scene.label}"` : 'a new scene'} in ${scene.file}${scene.unsaved ? ', with unsaved changes' : ''}. Its blocks as Ren'Py code:\n\`\`\`renpy\n${scene.code}\n\`\`\`${scene.cut ? '\n(Only its beginning: the scene is longer. Read it with the novelblocks tools if you need the rest.)' : ''}]\n\n`;
+}
+
+// Sends a message. from: the index of an earlier message to send again from (edit or retry):
+// the conversation goes back to that point and goes on from there
+async function sendChat(text, from) {
   const input = document.getElementById('chat-input');
-  const message = (text ?? input.value).trim();
+  const message = String(text ?? input.value).trim();
   if (!message || chatBusy) return;
-  chatShowHistory = false;
   if (!gamePath) { notify(t('open_project_first'), 'err'); return; }
-  input.value = '';
-  autosizeChatInput();
-  chatMessages.push({ role: 'user', text: message });
+  chatShowHistory = false;
+  chatEditing = -1;
+  let base = chatConv.session;
+  if (from !== undefined && chatMessages[from]) {
+    base = chatMessages[from].base || null;
+    chatMessages = chatMessages.slice(0, from);
+  }
+  if (text === undefined) { input.value = ''; autosizeChatInput(); }
+  const scene = chatAttach ? openSceneForChat() : null;
+  chatMessages.push({ role: 'user', text: message, base, scene: scene ? (scene.label || t('chat_new_scene')) : null });
   chatDraft = '';
   chatBusy = true;
+  chatTurnChanges = [];
   renderChat();
-  const r = await window.api.claudeChatSend(message);
+  const r = await window.api.claudeChatSend((scene ? sceneContext(scene) : '') + message, { session: base, ask: chatAsk });
   if (!r.ok) {
     chatBusy = false;
     chatDraft = null;
-    chatMessages.push({ role: 'error', text: t('chat_error_' + (r.error || 'launch').replace(/-/g, '_')) });
+    chatMessages.push({ role: 'error', text: t('chat_error_' + (r.error || 'launch').replace(/-/g, '_')), retry: true });
     renderChat();
   }
   saveChatHistory();
 }
 
 function stopChat() {
+  // A change waiting for a yes gets a no
+  for (const m of chatMessages) if (m.role === 'permission' && m.state === 'pending') answerChatPermission(m.id, false);
   window.api.claudeChatStop();
+}
+
+function retryChat() {
+  if (chatBusy) return;
+  for (let i = chatMessages.length - 1; i >= 0; i--) {
+    if (chatMessages[i].role === 'user') { sendChat(chatMessages[i].text, i); return; }
+  }
+}
+
+function editChatMessage(i) {
+  if (chatBusy) return;
+  chatEditing = i;
+  renderChat();
+  const box = document.getElementById('chat-edit-text');
+  if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
+}
+
+function onChatEditKey(e, i) {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendChat(e.target.value, i); }
+  else if (e.key === 'Escape') { e.preventDefault(); chatEditing = -1; renderChat(); }
+}
+
+async function copyChatMessage(i) {
+  try { await navigator.clipboard.writeText(chatMessages[i].text); notify(t('chat_copied'), 'ok'); } catch (e) { /* not copied */ }
 }
 
 // The current conversation stays in the list; a new one starts
 async function newChat() {
   if (chatBusy) return;
   if (chatMessages.length) saveChatHistory();
-  await window.api.claudeChatNew();
   openChatConversation(null);
   document.getElementById('chat-input')?.focus();
+}
+
+// ── Asking before a change ──
+
+function onChatPermission(req) {
+  const input = req.input || {};
+  const detail = input.code || input.content || input.text || input.new_text || '';
+  chatMessages.push({
+    role: 'permission', id: req.id, state: 'pending',
+    text: chatToolLabel(req.tool, input) || req.tool,
+    detail: String(detail).slice(0, 1500)
+  });
+  chatDraft = '';
+  renderChat();
+}
+
+function answerChatPermission(id, allow) {
+  const m = chatMessages.find(x => x.role === 'permission' && x.id === id);
+  if (!m || m.state !== 'pending') return;
+  m.state = allow ? 'allowed' : 'denied';
+  window.api.claudeChatPermissionAnswer(id, allow);
+  renderChat();
+}
+
+// ── What Claude changed, with before/after and undo ──
+
+function onChatChange(entry) {
+  // An undo updates the change wherever it's shown
+  for (const m of chatMessages) {
+    if (m.role !== 'changes') continue;
+    const item = m.items.find(x => x.id === entry.id);
+    if (item) item.undone = !!entry.undone;
+  }
+  if (chatBusy && !entry.undone && !chatTurnChanges.some(x => x.id === entry.id)) {
+    chatTurnChanges.push({ id: entry.id, text: t('claude_tool_' + entry.tool, entry.target || '') });
+  }
+  renderChat();
+}
+
+// Before/after of a file: the lines that changed, with a few around them
+function chatDiffHtml(before, after) {
+  const a = before.split(/\r?\n/), b = after.split(/\r?\n/);
+  let p = 0;
+  while (p < a.length && p < b.length && a[p] === b[p]) p++;
+  let q = 0;
+  while (q < a.length - p && q < b.length - p && a[a.length - 1 - q] === b[b.length - 1 - q]) q++;
+  const removed = a.slice(p, a.length - q), added = b.slice(p, b.length - q);
+  const ctx = 3, max = 300;
+  const line = (cls, s) => `<span class="diff-${cls}">${escHtml(s) || ' '}</span>`;
+  const out = [
+    ...a.slice(Math.max(0, p - ctx), p).map(s => line('ctx', s)),
+    ...removed.slice(0, max).map(s => line('del', s)),
+    ...added.slice(0, max).map(s => line('add', s)),
+    ...b.slice(b.length - q, b.length - q + ctx).map(s => line('ctx', s)),
+  ];
+  const cut = removed.length > max || added.length > max ? `<span class="diff-more">${escHtml(t('chat_diff_cut'))}</span>` : '';
+  return `<pre class="chat-diff">${out.join('')}${cut}</pre>`;
+}
+
+async function toggleChatDiff(id) {
+  if (chatDiffs[id]) { chatDiffs[id].open = !chatDiffs[id].open; renderChat(); return; }
+  const c = await window.api.claudeChangeContents(id);
+  if (!c) return;
+  chatDiffs[id] = { open: true, html: c.files.map(f => `<div class="chat-diff-file">${escHtml(f.path)}${f.before ? '' : ` · ${escHtml(t('chat_new_file'))}`}</div>${chatDiffHtml(f.before, f.after)}`).join('') };
+  renderChat();
+}
+
+async function undoChatChange(id) {
+  let r = await window.api.claudeUndoChange(id, false);
+  if (!r.ok && r.error === 'changed-later') {
+    if (!await showConfirm(t('chat_undo_changed_later', (r.files || []).join(', ')), { type: 'warning' })) return;
+    r = await window.api.claudeUndoChange(id, true);
+  }
+  if (!r.ok) { notify(t('chat_undo_failed'), 'err'); return; }
+  delete chatDiffs[id];
+  notify(t('chat_undone'), 'ok');
+  if (gamePath) loadProjectData().then(() => { renderAssetBrowser(); renderBlocks(); updateCodePreview(); });
+}
+
+// ── Drawing the options under the box ──
+
+function renderChatOptions() {
+  const attach = document.getElementById('chat-attach');
+  if (attach) {
+    // Only the scene's name here (its code is made when a message goes)
+    const has = blocks.length > 0;
+    const label = document.getElementById('target-label')?.value || '';
+    attach.classList.toggle('on', chatAttach && has);
+    attach.setAttribute('aria-pressed', String(chatAttach && has));
+    attach.querySelector('span:last-child').textContent = has
+      ? t(chatAttach ? 'chat_attach_scene' : 'chat_attach_off', label || t('chat_new_scene'))
+      : t('chat_attach_none');
+    attach.title = t('chat_attach_hint');
+  }
+  const ask = document.getElementById('chat-ask');
+  if (ask) ask.checked = chatAsk;
 }
 
 // What Claude Code sends while it works
@@ -263,13 +458,18 @@ function onChatEvent(msg) {
   }
   if (msg.type === 'result') {
     if (msg.is_error && msg.result) chatMessages.push({ role: 'error', text: String(msg.result) });
+    if (msg.session_id) chatConv.session = msg.session_id;
     saveChatHistory(msg.session_id);
     return;
   }
   if (msg.type === 'nb-done') {
     chatBusy = false;
     chatDraft = null;
-    if (msg.code && msg.code !== 0 && msg.error) chatMessages.push({ role: 'error', text: t('chat_error_process', msg.error) });
+    if (msg.code && msg.code !== 0 && msg.error) chatMessages.push({ role: 'error', text: t('chat_error_process', msg.error), retry: true });
+    // What this reply changed, to see it and undo it here
+    if (chatTurnChanges.length) chatMessages.push({ role: 'changes', items: chatTurnChanges });
+    chatTurnChanges = [];
+    for (const m of chatMessages) if (m.role === 'permission' && m.state === 'pending') m.state = 'denied';
     saveChatHistory();
     renderChat();
     // Whatever Claude changed shows in the editor
@@ -295,6 +495,8 @@ function openClaudeChat() {
 }
 
 window.api.onClaudeChatEvent(onChatEvent);
+window.api.onClaudeChatPermission(onChatPermission);
+window.api.onClaudeChange(onChatChange);
 
 let chatProject = null;
 setInterval(() => {
@@ -304,5 +506,7 @@ setInterval(() => {
     loadChatHistory();
     renderChat();
   }
+  // The scene that would go with the message follows the editor
+  renderChatOptions();
 }, 1000);
 refreshChatStatus();

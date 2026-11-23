@@ -293,6 +293,10 @@
     <li>Per sicurezza, nella chat Claude può usare solo gli strumenti dell'editor: non esegue programmi né modifica file da solo. Tutto ciò che cambia si può annullare in <em>Modifiche di Claude</em>.</li>
     <li>Ogni progetto conserva la sua conversazione e riprende da dove l'hai lasciata; <em>Nuova conversazione</em> ne inizia un'altra.</li>
     <li><strong>Conversazioni</strong> mostra quelle precedenti di questo progetto con la data: cliccane una per aprirla e continuare da dove eri rimasto (Claude ricorda cosa vi siete detti), oppure eliminala con il cestino. <em>Nuova conversazione</em> tiene quella attuale nell'elenco e ne inizia un'altra.</li>
+    <li><strong>Scena aperta:</strong> sotto la casella di testo, <em>Con la scena</em> invia anche la scena aperta, così Claude ce l'ha davanti. Cliccalo per toglierla o rimetterla.</li>
+  <li><strong>Chiedi prima di modificare:</strong> con questa casella spuntata, Claude ti chiede nella chat prima di ogni modifica alla novel e ti mostra cosa scriverà. Clicca <em>Consenti</em> o <em>Nega</em>. Leggere non richiede permesso.</li>
+  <li><strong>Modifiche alla tua novel:</strong> dopo ogni risposta che cambia qualcosa compare una scheda con le modifiche. <em>Vedi modifiche</em> mostra il prima e il dopo (in verde le aggiunte, in rosso le rimozioni) e <em>Annulla</em> riporta tutto com'era.</li>
+  <li><strong>Modifica, copia e riprova:</strong> passa il mouse su un tuo messaggio e clicca la matita per cambiarlo e inviarlo di nuovo; la conversazione riprende da quel punto. Sulle risposte di Claude, il pulsante copia le copia, e se qualcosa va storto, <em>Riprova</em> invia di nuovo il tuo ultimo messaggio.</li>
   </ul>
   <h3>Attivarla</h3>
   <ol>

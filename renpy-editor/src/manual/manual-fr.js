@@ -293,6 +293,10 @@
     <li>Par sécurité, dans le chat Claude ne peut utiliser que les outils de l'éditeur : il n'exécute pas de programmes et ne modifie pas de fichiers de lui-même. Tout ce qu'il change peut être annulé dans <em>Modifications de Claude</em>.</li>
     <li>Chaque projet garde sa conversation et reprend où tu l'as laissée ; <em>Nouvelle conversation</em> en commence une autre.</li>
     <li><strong>Conversations</strong> affiche les précédentes de ce projet avec leur date : clique sur l'une pour l'ouvrir et reprendre où tu en étais (Claude se souvient de ce qui a été dit), ou supprime-la avec la corbeille. <em>Nouvelle conversation</em> garde l'actuelle dans la liste et en commence une autre.</li>
+    <li><strong>Scène ouverte :</strong> sous la zone de texte, <em>Avec la scène</em> envoie aussi la scène ouverte, pour que Claude l'ait sous les yeux. Clique dessus pour l'enlever ou la remettre.</li>
+  <li><strong>Demander avant de modifier :</strong> avec cette case cochée, Claude te demande dans le chat avant chaque modification du visual novel et te montre ce qu'il va écrire. Clique sur <em>Autoriser</em> ou <em>Refuser</em>. La lecture ne demande pas d'autorisation.</li>
+  <li><strong>Modifications de ton visual novel :</strong> après chaque réponse qui modifie quelque chose, une carte liste les modifications. <em>Voir les modifications</em> montre l'avant et l'après (ajouts en vert, suppressions en rouge) et <em>Annuler</em> remet tout comme avant.</li>
+  <li><strong>Modifier, copier et réessayer :</strong> survole un de tes messages et clique sur le crayon pour le modifier et le renvoyer ; la conversation reprend à partir de ce point. Sur les réponses de Claude, le bouton copier les copie, et si quelque chose échoue, <em>Réessayer</em> renvoie ton dernier message.</li>
   </ul>
   <h3>L'activer</h3>
   <ol>

@@ -293,6 +293,10 @@
     <li>Aus Sicherheitsgründen kann Claude im Chat nur die Werkzeuge des Editors nutzen: Er führt keine Programme aus und bearbeitet keine Dateien selbst. Alles, was er ändert, lässt sich unter <em>Änderungen von Claude</em> rückgängig machen.</li>
     <li>Jedes Projekt behält sein Gespräch und macht dort weiter, wo du aufgehört hast; <em>Neues Gespräch</em> beginnt ein anderes.</li>
     <li><strong>Gespräche</strong> zeigt die früheren Gespräche dieses Projekts mit Datum: Klicke eines an, um es zu öffnen und weiterzuführen (Claude erinnert sich an das Gesagte), oder lösche es mit dem Papierkorb. <em>Neues Gespräch</em> behält das aktuelle in der Liste und beginnt ein anderes.</li>
+    <li><strong>Geöffnete Szene:</strong> Unter dem Textfeld sendet <em>Mit der Szene</em> auch die geöffnete Szene mit, damit Claude sie vor sich hat. Klicke darauf, um sie zu entfernen oder hinzuzufügen.</li>
+  <li><strong>Vor Änderungen fragen:</strong> Ist dieses Kästchen aktiviert, fragt Claude dich im Chat vor jeder Änderung an der Novel und zeigt, was es schreiben wird. Klicke auf <em>Erlauben</em> oder <em>Ablehnen</em>. Lesen braucht keine Erlaubnis.</li>
+  <li><strong>Änderungen an deiner Novel:</strong> Nach jeder Antwort, die etwas ändert, erscheint eine Karte mit den Änderungen. <em>Änderungen ansehen</em> zeigt vorher und nachher (Hinzugefügtes grün, Entferntes rot) und <em>Rückgängig</em> stellt den alten Stand wieder her.</li>
+  <li><strong>Bearbeiten, kopieren und erneut versuchen:</strong> Fahre über eine deiner Nachrichten und klicke auf den Stift, um sie zu ändern und erneut zu senden; das Gespräch geht von dort aus weiter. Bei Claudes Antworten kopiert der Kopieren-Knopf sie, und wenn etwas fehlschlägt, sendet <em>Erneut versuchen</em> deine letzte Nachricht noch einmal.</li>
   </ul>
   <h3>Aktivieren</h3>
   <ol>

@@ -293,6 +293,10 @@
     <li>For safety, in the chat Claude can only use the editor's tools: it doesn't run programs or edit files on its own. Everything it changes can be undone in <em>Claude's changes</em>.</li>
     <li>Each project keeps its conversation and picks up where you left it; <em>New conversation</em> starts another one.</li>
     <li><strong>Conversations</strong> lists this project's earlier ones with their date: click one to open it and continue where you left it (Claude remembers what was said), or delete it with the bin. <em>New conversation</em> keeps the current one in the list and starts another.</li>
+    <li><strong>Open scene:</strong> under the text box, <em>With the scene</em> also sends the scene you have open, so Claude has it in front of it. Click it to remove or add it.</li>
+  <li><strong>Ask before changing:</strong> with this box ticked, Claude asks you in the chat before each change to the novel and shows what it will write. Click <em>Allow</em> or <em>Deny</em>. Reading needs no permission.</li>
+  <li><strong>Changes to your novel:</strong> after each reply that changes something, a card lists the changes. <em>See changes</em> shows before and after (added in green, removed in red) and <em>Undo</em> puts it back as it was.</li>
+  <li><strong>Edit, copy and retry:</strong> hover one of your messages and click the pencil to change it and send it again; the conversation goes on from that point. On Claude's replies, the copy button copies them, and if something fails, <em>Retry</em> sends your last message again.</li>
   </ul>
   <h3>Turning it on</h3>
   <ol>

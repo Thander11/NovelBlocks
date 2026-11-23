@@ -105,7 +105,24 @@ function createChangeLog({ getGamePath, onChange = () => {} }) {
     return { ok: true, entry };
   }
 
-  return { record, undo, list: () => { try { return load(); } catch (e) { return []; } }, inGame };
+  // A change's files as they were before it and as they are now
+  function contents(id) {
+    const entry = load().find(e => e.id === id);
+    if (!entry) return null;
+    const d = dirs();
+    const read = (fp) => { try { return fs.readFileSync(fp, 'utf-8'); } catch (e) { return ''; } };
+    return {
+      ...entry,
+      files: entry.files.map(f => ({
+        path: f.path,
+        before: f.existed ? read(path.join(d.backups, entry.id, f.path)) : '',
+        after: read(inGame(f.path)),
+        changedLater: hashFile(inGame(f.path)) !== f.after
+      }))
+    };
+  }
+
+  return { record, undo, contents, list: () => { try { return load(); } catch (e) { return []; } }, inGame };
 }
 
 module.exports = { createChangeLog };

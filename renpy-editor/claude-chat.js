@@ -4,10 +4,13 @@
 //
 // Each message runs Claude Code in print mode with stream-json
 // output, so the app draws the conversation itself; --resume keeps
-// it going. Claude only gets the editor's tools (the MCP server,
-// whose changes can all be undone): --restricted removes the tools
-// that run commands, file edits are disallowed, and anything else
-// that would ask for permission is denied (--permission-prompts none).
+// it going, and --fork-session gives every reply a session of its
+// own, so the conversation can go back to any message (to edit it).
+// Claude only gets the editor's tools (the MCP server, whose changes
+// can all be undone): --restricted removes the tools that run
+// commands and file edits are disallowed. The editor's changes either
+// run freely or, with "Ask first", go through approve_change, a tool
+// of the chat's own connection that asks the user in the chat.
 // ═══════════════════════════════════════════════════════════
 
 const { ipcMain, shell } = require('electron');
@@ -21,12 +24,11 @@ const DOCS_URL = 'https://docs.claude.com/en/docs/claude-code/setup';
 const SYSTEM_NOTE = [
   'You are chatting inside NovelBlocks, a visual editor for Ren\'Py visual novels, in a chat panel of the app.',
   'Answer in the language the user writes in. Keep answers clear for people who may not know how to code.',
-  'Use the novelblocks tools to read and change the novel; every change you make with them can be undone by the user.',
+  'Use the novelblocks tools to read and change the novel; every change you make with them can be undone by the user, and the chat already shows each change with buttons to see it and undo it, so there is no need to explain how to undo it.',
 ].join(' ');
 
-function setupClaudeChat({ getWindow, getProjectRoot, ensureMcp }) {
+function setupClaudeChat({ getWindow, getProjectRoot, ensureMcp, askTools, toolNames }) {
   let child = null;
-  let sessionId = null;
 
   const send = (msg) => {
     const win = getWindow();
@@ -55,7 +57,7 @@ function setupClaudeChat({ getWindow, getProjectRoot, ensureMcp }) {
     const out = await run(exe, ['auth', 'status']);
     let auth = {};
     try { auth = JSON.parse(out || '{}'); } catch (e) { /* older versions print text */ }
-    return { installed: true, path: exe, loggedIn: !!auth.loggedIn, busy: !!child, session: sessionId };
+    return { installed: true, path: exe, loggedIn: !!auth.loggedIn, busy: !!child };
   }
 
   // A console window the user follows: the official installer, or the login
@@ -67,7 +69,8 @@ function setupClaudeChat({ getWindow, getProjectRoot, ensureMcp }) {
     }
   }
 
-  async function sendMessage(text) {
+  // session: the reply to go on from (none: a new conversation). ask: changes need the user's yes
+  async function sendMessage(text, { session, ask } = {}) {
     if (child) return { ok: false, error: 'busy' };
     const exe = findClaude();
     if (!exe) return { ok: false, error: 'not-installed' };
@@ -79,12 +82,19 @@ function setupClaudeChat({ getWindow, getProjectRoot, ensureMcp }) {
     const args = [
       '-p', '--output-format', 'stream-json', '--verbose', '--include-partial-messages',
       '--mcp-config', mcpConfig, '--strict-mcp-config',
-      '--allowedTools', 'mcp__novelblocks',
       '--disallowedTools', 'Edit', 'Write', 'MultiEdit', 'NotebookEdit',
-      '--restricted', '--permission-prompts', 'none',
+      '--restricted',
       '--append-system-prompt', SYSTEM_NOTE,
     ];
-    if (sessionId) args.push('--resume', sessionId);
+    const changing = askTools().map(name => 'mcp__novelblocks__' + name);
+    if (ask) {
+      // Reading is free; each change asks through approve_change
+      args.push('--permission-prompts', 'host', '--permission-prompt-tool', 'mcp__novelblocks__approve_change');
+      args.push('--allowedTools', ...allTools().filter(n => !changing.includes(n)));
+    } else {
+      args.push('--allowedTools', 'mcp__novelblocks', '--permission-prompts', 'none');
+    }
+    if (session) args.push('--resume', session, '--fork-session');
     const cwd = getProjectRoot() || os.homedir();
     try {
       child = spawn(exe, args, { cwd, windowsHide: true, shell: /\.cmd$/i.test(exe), stdio: ['pipe', 'pipe', 'pipe'] });
@@ -104,7 +114,6 @@ function setupClaudeChat({ getWindow, getProjectRoot, ensureMcp }) {
         if (!line) continue;
         let msg;
         try { msg = JSON.parse(line); } catch (e) { continue; }
-        if (msg.session_id) sessionId = msg.session_id;
         send(msg);
       }
     });
@@ -121,10 +130,10 @@ function setupClaudeChat({ getWindow, getProjectRoot, ensureMcp }) {
   }
 
   ipcMain.handle('claude-chat-status', () => status());
-  ipcMain.handle('claude-chat-send', (_, text) => sendMessage(String(text || '')));
+  ipcMain.handle('claude-chat-send', (_, text, opts) => sendMessage(String(text || ''), opts || {}));
   ipcMain.handle('claude-chat-stop', () => { if (child) child.kill(); return true; });
-  ipcMain.handle('claude-chat-new', () => { if (!child) sessionId = null; return !child; });
-  ipcMain.handle('claude-chat-resume', (_, id) => { if (!child) sessionId = id || null; return true; });
+  // Every tool of the editor's connection, by Claude Code's name for it
+  const allTools = () => toolNames().map(name => 'mcp__novelblocks__' + name);
   ipcMain.handle('claude-chat-install', () => {
     openConsole(`irm ${INSTALL_SCRIPT} | iex; Write-Host ''; Write-Host 'NovelBlocks: ya puedes cerrar esta ventana / you can close this window.'`);
     return true;

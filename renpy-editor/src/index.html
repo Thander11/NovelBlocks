@@ -298,6 +298,10 @@
         <button id="chat-send" class="btn btn-primary chat-send" onclick="sendChat()" data-i18n-title="chat_send" aria-label="Enviar"><span class="icon" data-icon="arrow-up" data-icon-size="16"></span></button>
         <button id="chat-stop" class="btn btn-secondary chat-send" onclick="stopChat()" data-i18n-title="chat_stop" aria-label="Detener" hidden><span class="icon" data-icon="close" data-icon-size="15"></span></button>
       </div>
+      <div class="chat-options">
+        <button type="button" id="chat-attach" class="chat-option" onclick="toggleChatAttach()" aria-pressed="true"><span class="icon" data-icon="scenes" data-icon-size="12"></span><span></span></button>
+        <label class="chat-option chat-ask" data-i18n-title="chat_ask_hint"><input type="checkbox" id="chat-ask" onchange="setChatAsk(this.checked)"><span data-i18n="chat_ask">Pedir permiso antes de cambiar</span></label>
+      </div>
       <p class="chat-foot" data-i18n="chat_foot">Usa tu cuenta de Claude. Todo lo que cambie en la novela se puede deshacer en Ajustes › Cambios de Claude.</p>
     </section>
     <!-- Main menu and game interface editors, embedded as screens -->

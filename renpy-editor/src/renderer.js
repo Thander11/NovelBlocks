@@ -937,9 +937,11 @@ function renderBlocks() {
   if (typeof noteBlocksChange === 'function') noteBlocksChange();
   const list = document.getElementById('block-list');
   // Selected blocks that no longer exist leave the selection (src/block-select.js)
-  for (const k of [...multiSel]) if (k >= blocks.length) multiSel.delete(k);
-  if (multiSel.size < 2) multiSel.clear();
-  list.classList.toggle('multi', multiSel.size > 1);
+  // (it can load after a first draw at startup)
+  const sel = typeof multiSel !== 'undefined' ? multiSel : new Set();
+  for (const k of [...sel]) if (k >= blocks.length) sel.delete(k);
+  if (sel.size < 2) sel.clear();
+  list.classList.toggle('multi', sel.size > 1);
   if (!blocks.length) {
     list.innerHTML = `<div class="block-list-empty">${t(gamePath ? 'block_list_empty' : 'open_folder_hint')}</div>`;
     updateScenePreview();
@@ -951,7 +953,7 @@ function renderBlocks() {
     `<button class="block-btn${extra}" onclick="event.stopPropagation(); ${fn}" title="${t(key)}">${icon(iconName, 14)}<span>${t(key)}</span></button>`;
   list.innerHTML = multiBarHtml() + blocks.map((b, i) => {
     const meta = blockMeta(b);
-    return blockGapHtml(i) + `<div class="block cat-${meta.cat}${i === selected ? ' preview-selected' : ''}${multiSel.has(i) ? ' multi-selected' : ''}" id="block-${i}" draggable="true" tabindex="0"
+    return blockGapHtml(i) + `<div class="block cat-${meta.cat}${i === selected ? ' preview-selected' : ''}${sel.has(i) ? ' multi-selected' : ''}" id="block-${i}" draggable="true" tabindex="0"
       onclick="onBlockClick(event, ${i})" ondblclick="editBlock(${i})" onkeydown="onBlockKeydown(event, ${i})"
       ondragstart="onBlockDragStart(event,${i})" ondragend="onBlockDragEnd(event)"
       ondragover="onBlockDragOver(event,${i})" ondragleave="onBlockDragLeave(event)"

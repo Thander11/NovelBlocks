@@ -293,6 +293,10 @@
     <li>Por seguridad, en el chat Claude solo puede usar las herramientas del editor: no ejecuta programas ni edita archivos por su cuenta. Todo lo que cambie se puede deshacer en <em>Cambios de Claude</em>.</li>
     <li>Cada proyecto guarda su conversación y sigue donde la dejaste; <em>Nueva conversación</em> empieza otra.</li>
     <li><strong>Conversaciones</strong> muestra las anteriores de este proyecto, con su fecha: pulsa una para abrirla y seguir donde la dejaste (Claude recuerda lo que se habló), o bórrala con la papelera. <em>Nueva conversación</em> guarda la actual en la lista y empieza otra.</li>
+    <li><strong>Escena abierta:</strong> bajo el cuadro de texto, <em>Con la escena</em> envía también la escena que tienes abierta, para que Claude la tenga delante. Púlsalo para quitarla o ponerla.</li>
+  <li><strong>Pedir permiso antes de cambiar:</strong> con esta casilla marcada, Claude te pregunta en el chat antes de cada cambio en la novela y te enseña qué va a escribir. Pulsa <em>Permitir</em> o <em>Denegar</em>. Leer no necesita permiso.</li>
+  <li><strong>Cambios en tu novela:</strong> tras cada respuesta que cambia algo aparece una tarjeta con los cambios. <em>Ver cambios</em> muestra el antes y el después (en verde lo añadido, en rojo lo quitado) y <em>Deshacer</em> lo devuelve a como estaba.</li>
+  <li><strong>Editar, copiar y reintentar:</strong> pasa el ratón por un mensaje tuyo y pulsa el lápiz para cambiarlo y volver a enviarlo; la conversación sigue desde ese punto. En las respuestas de Claude, el botón de copiar las copia, y si algo falla, <em>Reintentar</em> vuelve a enviar tu último mensaje.</li>
   </ul>
   <h3>Activarla</h3>
   <ol>
