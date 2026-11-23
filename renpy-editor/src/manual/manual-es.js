@@ -273,6 +273,7 @@
   <h2>Ajustes del editor</h2>
   <ul>
     <li><strong>Tema:</strong> <em>Oscuro, Claro, OLED</em> o <em>Personalizado</em>. Con el personalizado, <em>Editar colores</em> abre un editor donde eliges los colores de la interfaz y del código; los cambios se ven al momento. <em>Restablecer colores</em> vuelve a los iniciales y <em>Cancelar</em> descarta los cambios.</li>
+    <li><strong>Mis temas:</strong> en el editor de colores, escribe un nombre y pulsa <em>Guardar tema</em> para guardar los colores actuales. Tus temas aparecen en Ajustes, bajo el tema: pulsa uno para cambiar a él al momento. Con la X del editor de colores lo borras.</li>
     <li><strong>Idioma:</strong> español, inglés, alemán, francés, italiano, portugués, ruso, chino simplificado, chino tradicional y japonés.</li>
     <li><strong>Corrector ortográfico:</strong> los idiomas en los que se revisan los textos de la historia.</li>
     <li><strong>Ren'Py:</strong> qué instalación se usa, y el botón para cambiarla o instalar otra.</li>

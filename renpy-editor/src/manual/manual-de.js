@@ -273,6 +273,7 @@
   <h2>{{settings}} des Editors</h2>
   <ul>
     <li><strong>{{theme}}:</strong> <em>{{theme_dark}}, {{theme_light}}, {{theme_oled}}</em> oder <em>{{theme_custom}}</em>. Beim benutzerdefinierten Thema öffnet <em>{{custom_theme_edit}}</em> einen Editor, in dem du die Farben der Oberfläche und des Codes wählst; Änderungen sind sofort sichtbar. <em>{{custom_theme_reset}}</em> stellt die Anfangsfarben her und <em>{{cancel}}</em> verwirft die Änderungen.</li>
+    <li><strong>Meine Themes:</strong> Gib im Farbeditor einen Namen ein und klicke auf <em>Theme speichern</em>, um die aktuellen Farben zu behalten. Deine Themes erscheinen in den Einstellungen unter dem Theme: Klicke auf eines, um sofort zu wechseln. Mit dem X im Farbeditor löschst du es.</li>
     <li><strong>{{language}}:</strong> Spanisch, Englisch, Deutsch, Französisch, Italienisch, Portugiesisch, Russisch, vereinfachtes und traditionelles Chinesisch sowie Japanisch.</li>
     <li><strong>{{spellcheck}}:</strong> die Sprachen, in denen die Texte der Geschichte geprüft werden.</li>
     <li><strong>Ren'Py:</strong> welche Installation verwendet wird, und der Knopf, um sie zu ändern oder eine andere zu installieren.</li>

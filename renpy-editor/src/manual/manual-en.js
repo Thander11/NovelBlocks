@@ -273,6 +273,7 @@
   <h2>Editor settings</h2>
   <ul>
     <li><strong>Theme:</strong> <em>Dark, Light, OLED</em> or <em>Custom</em>. With the custom one, <em>Edit colors</em> opens an editor where you choose the colors of the interface and the code; changes show at once. <em>Reset colors</em> goes back to the initial ones and <em>Cancel</em> drops the changes.</li>
+    <li><strong>My themes:</strong> in the color editor, type a name and click <em>Save theme</em> to keep the current colors. Your themes show in Settings, under the theme: click one to switch to it at once. The X in the color editor deletes it.</li>
     <li><strong>Language:</strong> Spanish, English, German, French, Italian, Portuguese, Russian, Simplified Chinese, Traditional Chinese and Japanese.</li>
     <li><strong>Spell checker:</strong> the languages the story's texts are checked in.</li>
     <li><strong>Ren'Py:</strong> which installation is used, and the button to change it or install another one.</li>

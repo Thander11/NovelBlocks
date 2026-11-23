@@ -86,6 +86,7 @@ function toggleSettings() {
 
 let customTheme = { ...CUSTOM_THEME_DEFAULT };
 let customThemeSaveTimer = null;
+let savedThemes = [];         // the user's own themes: [{ name, colors }] (settings.savedThemes)
 
 async function changeTheme(theme) {
   applyTheme({ theme, customTheme });
@@ -94,11 +95,87 @@ async function changeTheme(theme) {
   if (theme === 'custom') openCustomThemeEditor();
 }
 
-// Settings panel: just a button to open the color editor when the custom theme is selected
+// Settings panel: the saved themes, to switch with a click, and the button to open
+// the color editor when the custom theme is selected
 function renderCustomThemeEditor(theme) {
   const el = document.getElementById('custom-theme-editor');
-  el.innerHTML = theme !== 'custom' ? '' : `
-    <button class="btn btn-secondary btn-sm" onclick="openCustomThemeEditor()">${t('custom_theme_edit')}</button>`;
+  el.innerHTML = (savedThemes.length ? `<div class="saved-themes-label">${escHtml(t('saved_themes'))}</div>${savedThemesHtml(false)}` : '') +
+    (theme !== 'custom' ? '' : `<button class="btn btn-secondary btn-sm" onclick="openCustomThemeEditor()">${t('custom_theme_edit')}</button>`);
+}
+
+// ── Saved themes ──
+
+const sameThemeColors = (a, b) => [...CUSTOM_THEME_KEYS, ...CUSTOM_THEME_CODE_KEYS].every(k => resolveCustomTheme(a)[k] === resolveCustomTheme(b)[k]);
+
+// One chip per theme, with its colors; editable: with a button to delete it (in the color editor)
+function savedThemesHtml(editable) {
+  const current = document.getElementById('setting-theme')?.value === 'custom';
+  return `<div class="saved-themes">${savedThemes.map((th, i) => {
+    const c = resolveCustomTheme(th.colors);
+    const on = current && sameThemeColors(th.colors, customTheme);
+    return `<span class="saved-theme${on ? ' on' : ''}">
+      <button type="button" class="saved-theme-use" onclick="useSavedTheme(${i})" title="${escHtml(t('saved_theme_use', th.name))}" aria-pressed="${on}">
+        <span class="saved-theme-swatch" style="background:${c.bg};border-color:${c.border}"><i style="background:${c.surface2}"></i><i style="background:${c.accent}"></i></span>
+        <span class="saved-theme-name">${escHtml(th.name)}</span>
+      </button>${editable ? `<button type="button" class="saved-theme-delete" onclick="deleteSavedTheme(${i})" title="${escHtml(t('btn_delete'))}" aria-label="${escHtml(t('btn_delete'))} ${escHtml(th.name)}">${icon('close', 11)}</button>` : ''}
+    </span>`;
+  }).join('')}</div>`;
+}
+
+// The themes part of the color editor: the list and "Save as theme"
+function renderSavedThemesSection() {
+  const el = document.getElementById('ct-saved');
+  if (!el) return;
+  el.innerHTML = `
+    ${savedThemes.length ? savedThemesHtml(true) : `<div class="settings-hint">${escHtml(t('saved_themes_empty'))}</div>`}
+    <div class="saved-theme-new">
+      <input class="form-input" id="ct-theme-name" maxlength="40" placeholder="${escHtml(t('saved_theme_name'))}" aria-label="${escHtml(t('saved_theme_name'))}"
+        onkeydown="if (event.key === 'Enter') { event.preventDefault(); saveCurrentTheme(); }">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="saveCurrentTheme()">${icon('save', 13)}<span>${escHtml(t('saved_theme_save'))}</span></button>
+    </div>`;
+}
+
+async function storeSavedThemes() {
+  await window.api.saveSettings({ savedThemes: savedThemes.map(th => ({ name: th.name, colors: { ...th.colors } })) });
+}
+
+// The colors on screen become a saved theme (one with the same name is replaced, after asking)
+async function saveCurrentTheme() {
+  const input = document.getElementById('ct-theme-name');
+  const name = (input?.value || '').trim();
+  if (!name) { input?.focus(); notify(t('saved_theme_need_name'), 'err'); return; }
+  const at = savedThemes.findIndex(th => th.name.toLowerCase() === name.toLowerCase());
+  if (at >= 0 && !await showConfirm(t('saved_theme_replace', savedThemes[at].name))) return;
+  const entry = { name, colors: { ...customTheme } };
+  if (at >= 0) savedThemes[at] = entry; else savedThemes.push(entry);
+  await storeSavedThemes();
+  notify(t('saved_theme_saved', name), 'ok');
+  renderSavedThemesSection();
+  renderCustomThemeEditor(document.getElementById('setting-theme').value);
+}
+
+// A saved theme becomes the custom theme (and the color editor shows its colors)
+async function useSavedTheme(i) {
+  const th = savedThemes[i];
+  if (!th) return;
+  customTheme = { ...CUSTOM_THEME_DEFAULT, ...th.colors };
+  document.getElementById('setting-theme').value = 'custom';
+  applyTheme({ theme: 'custom', customTheme });
+  syncCustomThemeInputs();
+  const name = document.getElementById('ct-theme-name');
+  if (name) name.value = th.name;
+  await window.api.saveSettings({ theme: 'custom', customTheme: { ...customTheme } });
+  renderSavedThemesSection();
+  renderCustomThemeEditor('custom');
+}
+
+async function deleteSavedTheme(i) {
+  const th = savedThemes[i];
+  if (!th || !await showConfirm(t('saved_theme_confirm_delete', th.name), { danger: true })) return;
+  savedThemes.splice(i, 1);
+  await storeSavedThemes();
+  renderSavedThemesSection();
+  renderCustomThemeEditor(document.getElementById('setting-theme').value);
 }
 
 // Separate dialog with the color pickers: the native color popup doesn't cover other settings
@@ -132,17 +209,21 @@ function openCustomThemeEditor() {
   const c = resolveCustomTheme(customTheme);
   document.getElementById('theme-body').innerHTML = `
     <div class="settings-hint">${t('custom_theme_hint')}</div>
+    <div class="custom-theme-section">${t('saved_themes')}</div>
+    <div id="ct-saved"></div>
     <div class="custom-theme-section">${t('custom_theme_section_ui')}</div>
     ${CUSTOM_THEME_KEYS.map(k => customThemeRow(k, c[k])).join('')}
     <div class="custom-theme-section">${t('custom_theme_section_code')}</div>
     <pre id="ct-code-sample">${highlightRenpyCode(CUSTOM_THEME_CODE_SAMPLE)}</pre>
     ${CUSTOM_THEME_CODE_KEYS.map(k => customThemeRow(k, c[k])).join('')}`;
+  renderSavedThemesSection();
   document.getElementById('theme-overlay').classList.add('open');
   document.addEventListener('keydown', onCustomThemeEditorKey, true);
 }
 
 function closeCustomThemeEditor() {
   document.getElementById('theme-overlay').classList.remove('open');
+  renderCustomThemeEditor(document.getElementById('setting-theme').value);
   document.removeEventListener('keydown', onCustomThemeEditorKey, true);
 }
 
@@ -4866,6 +4947,7 @@ function savePanelSize(r, v) {
   // Load settings
   const s = await window.api.getSettings();
   customTheme = { ...CUSTOM_THEME_DEFAULT, ...(s.customTheme || {}) };
+  savedThemes = Array.isArray(s.savedThemes) ? s.savedThemes.filter(th => th && th.name && th.colors) : [];
   if (s.theme) {
     applyTheme(s);
     document.getElementById('setting-theme').value = s.theme;

@@ -273,6 +273,7 @@
   <h2>エディターの{{settings}}</h2>
   <ul>
     <li><strong>{{theme}}：</strong><em>{{theme_dark}}、{{theme_light}}、{{theme_oled}}</em>、<em>{{theme_custom}}</em>。カスタムでは<em>{{custom_theme_edit}}</em>で、インターフェースとコードの色を選ぶエディターが開き、変更はすぐに反映されます。<em>{{custom_theme_reset}}</em>で最初の色に戻し、<em>{{cancel}}</em>で変更を取り消します。</li>
+    <li><strong>マイテーマ：</strong>色の編集画面で名前を入力して<em>テーマを保存</em>を押すと、今の色を保存できます。保存したテーマは設定のテーマの下に表示され、クリックするとすぐに切り替わります。色の編集画面の X で削除できます。</li>
     <li><strong>{{language}}：</strong>スペイン語、英語、ドイツ語、フランス語、イタリア語、ポルトガル語、ロシア語、簡体字中国語、繁体字中国語、日本語。</li>
     <li><strong>{{spellcheck}}：</strong>物語の文章をチェックする言語。</li>
     <li><strong>Ren'Py：</strong>使用中のインストールと、変更や別のインストールのためのボタン。</li>

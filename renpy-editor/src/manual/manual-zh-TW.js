@@ -273,6 +273,7 @@
   <h2>編輯器{{settings}}</h2>
   <ul>
     <li><strong>{{theme}}：</strong><em>{{theme_dark}}、{{theme_light}}、{{theme_oled}}</em>或<em>{{theme_custom}}</em>。選擇自訂時，<em>{{custom_theme_edit}}</em>會開啟一個編輯器，讓你選擇介面和程式碼的顏色，修改會立即生效。<em>{{custom_theme_reset}}</em>恢復初始顏色，<em>{{cancel}}</em>捨棄修改。</li>
+    <li><strong>我的主題：</strong>在顏色編輯器中輸入名稱並點選<em>儲存主題</em>，即可儲存目前的顏色。你的主題會顯示在設定中的主題下方：點選即可立即切換。在顏色編輯器中點 X 可刪除。</li>
     <li><strong>{{language}}：</strong>西班牙文、英文、德文、法文、義大利文、葡萄牙文、俄文、簡體中文、繁體中文和日文。</li>
     <li><strong>{{spellcheck}}：</strong>用來檢查故事文字的語言。</li>
     <li><strong>Ren'Py：</strong>目前使用的安裝，以及更換或另外安裝的按鈕。</li>
