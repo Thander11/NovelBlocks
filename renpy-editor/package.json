@@ -41,6 +41,7 @@
       "mcp-bridge.js",
       "updater.js",
       "claude-chat.js",
+      "acp-agents.js",
       "report.config.json",
       "src/**/*",
       "package.json",

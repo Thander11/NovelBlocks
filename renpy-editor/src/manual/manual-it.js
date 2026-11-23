@@ -297,6 +297,8 @@
   <li><strong>Chiedi prima di modificare:</strong> con questa casella spuntata, Claude ti chiede nella chat prima di ogni modifica alla novel e ti mostra cosa scriverà. Clicca <em>Consenti</em> o <em>Nega</em>. Leggere non richiede permesso.</li>
   <li><strong>Modifiche alla tua novel:</strong> dopo ogni risposta che cambia qualcosa compare una scheda con le modifiche. <em>Vedi modifiche</em> mostra il prima e il dopo (in verde le aggiunte, in rosso le rimozioni) e <em>Annulla</em> riporta tutto com'era.</li>
   <li><strong>Modifica, copia e riprova:</strong> passa il mouse su un tuo messaggio e clicca la matita per cambiarlo e inviarlo di nuovo; la conversazione riprende da quel punto. Sulle risposte di Claude, il pulsante copia le copia, e se qualcosa va storto, <em>Riprova</em> invia di nuovo il tuo ultimo messaggio.</li>
+    <li><strong>Agente IA:</strong> in cima alla chat scegli con chi parlare: <em>Claude</em> (con il tuo abbonamento Claude), <em>Gemini</em> (gratis con il tuo account Google), <em>OpenCode</em> (gratis, senza account, con i suoi modelli gratuiti) o <em>Codex</em> (con il tuo abbonamento ChatGPT). Ogni conversazione resta con l'agente con cui è iniziata. Se manca l'installazione o l'accesso, la chat te lo indica con un pulsante; Gemini, OpenCode e Codex richiedono Node.js per installarsi.</li>
+  <li>Con qualsiasi agente, la novel si cambia solo con gli strumenti dell'editor: l'agente non esegue comandi né scrive file da solo, e tutto si può annullare.</li>
   </ul>
   <h3>Attivarla</h3>
   <ol>

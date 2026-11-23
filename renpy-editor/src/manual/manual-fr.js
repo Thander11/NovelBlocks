@@ -297,6 +297,8 @@
   <li><strong>Demander avant de modifier :</strong> avec cette case cochée, Claude te demande dans le chat avant chaque modification du visual novel et te montre ce qu'il va écrire. Clique sur <em>Autoriser</em> ou <em>Refuser</em>. La lecture ne demande pas d'autorisation.</li>
   <li><strong>Modifications de ton visual novel :</strong> après chaque réponse qui modifie quelque chose, une carte liste les modifications. <em>Voir les modifications</em> montre l'avant et l'après (ajouts en vert, suppressions en rouge) et <em>Annuler</em> remet tout comme avant.</li>
   <li><strong>Modifier, copier et réessayer :</strong> survole un de tes messages et clique sur le crayon pour le modifier et le renvoyer ; la conversation reprend à partir de ce point. Sur les réponses de Claude, le bouton copier les copie, et si quelque chose échoue, <em>Réessayer</em> renvoie ton dernier message.</li>
+    <li><strong>Agent IA :</strong> en haut du chat, tu choisis à qui parler : <em>Claude</em> (avec ton abonnement Claude), <em>Gemini</em> (gratuit avec ton compte Google), <em>OpenCode</em> (gratuit, sans compte, avec ses modèles gratuits) ou <em>Codex</em> (avec ton abonnement ChatGPT). Chaque conversation reste avec l'agent avec lequel elle a commencé. S'il faut l'installer ou se connecter, le chat te l'indique avec un bouton ; Gemini, OpenCode et Codex ont besoin de Node.js pour s'installer.</li>
+  <li>Avec n'importe quel agent, le visual novel ne se modifie qu'avec les outils de l'éditeur : l'agent n'exécute pas de commandes et n'écrit pas de fichiers lui-même, et tout peut être annulé.</li>
   </ul>
   <h3>L'activer</h3>
   <ol>

@@ -288,7 +288,13 @@
     <!-- Chat with Claude (a dockable panel, see src/claude-chat.js) -->
     <section id="claude-chat" aria-labelledby="chat-heading">
       <div class="chat-head">
-        <span id="chat-heading" class="chat-head-title" data-i18n="chat_title">Chat con Claude</span>
+        <span id="chat-heading" class="chat-head-title" data-i18n="chat_title">Chat con IA</span>
+        <select id="chat-agent" class="chat-agent" onchange="setChatAgent(this.value)" data-i18n-aria="chat_agent">
+          <option value="claude">Claude</option>
+          <option value="gemini">Gemini</option>
+          <option value="opencode">OpenCode</option>
+          <option value="codex">Codex (ChatGPT)</option>
+        </select>
         <button class="btn btn-secondary btn-sm" id="chat-history-btn" onclick="toggleChatHistory()"><span class="icon" data-icon="history" data-icon-size="13"></span><span data-i18n="chat_history">Conversaciones</span></button>
         <button class="btn btn-secondary btn-sm" onclick="newChat()"><span class="icon" data-icon="plus" data-icon-size="13"></span><span data-i18n="chat_new">Nueva conversación</span></button>
       </div>

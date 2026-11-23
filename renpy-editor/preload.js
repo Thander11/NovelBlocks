@@ -19,14 +19,15 @@ contextBridge.exposeInMainWorld('api', {
   fileExists: (relativePath) => ipcRenderer.invoke('file-exists', relativePath),
   listRpyFiles: () => ipcRenderer.invoke('list-rpy-files'),
   // Chat with Claude through the user's Claude Code
-  claudeChatStatus: () => ipcRenderer.invoke('claude-chat-status'),
+  claudeChatStatus: (agent) => ipcRenderer.invoke('claude-chat-status', agent),
   claudeChatSend: (text, opts) => ipcRenderer.invoke('claude-chat-send', text, opts),
+  claudeChatReset: () => ipcRenderer.invoke('claude-chat-reset'),
   claudeChatPermissionAnswer: (id, allow) => ipcRenderer.invoke('claude-chat-permission-answer', id, allow),
   onClaudeChatPermission: (cb) => ipcRenderer.on('claude-chat-permission', (_, req) => cb(req)),
   claudeChangeContents: (id) => ipcRenderer.invoke('claude-change-contents', id),
   claudeChatStop: () => ipcRenderer.invoke('claude-chat-stop'),
-  claudeChatInstall: () => ipcRenderer.invoke('claude-chat-install'),
-  claudeChatLogin: () => ipcRenderer.invoke('claude-chat-login'),
+  claudeChatInstall: (agent) => ipcRenderer.invoke('claude-chat-install', agent),
+  claudeChatLogin: (agent) => ipcRenderer.invoke('claude-chat-login', agent),
   onClaudeChatEvent: (cb) => ipcRenderer.on('claude-chat-event', (_, msg) => cb(msg)),
   // Checkpoints: test the story from a point, list them, delete them
   checkpointTest: (opts) => ipcRenderer.invoke('checkpoint-test', opts),

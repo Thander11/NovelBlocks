@@ -297,6 +297,8 @@
   <li><strong>Ask before changing:</strong> with this box ticked, Claude asks you in the chat before each change to the novel and shows what it will write. Click <em>Allow</em> or <em>Deny</em>. Reading needs no permission.</li>
   <li><strong>Changes to your novel:</strong> after each reply that changes something, a card lists the changes. <em>See changes</em> shows before and after (added in green, removed in red) and <em>Undo</em> puts it back as it was.</li>
   <li><strong>Edit, copy and retry:</strong> hover one of your messages and click the pencil to change it and send it again; the conversation goes on from that point. On Claude's replies, the copy button copies them, and if something fails, <em>Retry</em> sends your last message again.</li>
+    <li><strong>AI agent:</strong> at the top of the chat you choose who to talk to: <em>Claude</em> (with your Claude subscription), <em>Gemini</em> (free with your Google account), <em>OpenCode</em> (free, no account, with its free models) or <em>Codex</em> (with your ChatGPT subscription). Each conversation stays with the agent it started with. If it still needs installing or signing in, the chat tells you with a button; Gemini, OpenCode and Codex need Node.js to be installed.</li>
+  <li>With any agent, the novel is only changed through the editor's tools: the agent doesn't run commands or write files on its own, and everything it changes can be undone.</li>
   </ul>
   <h3>Turning it on</h3>
   <ol>

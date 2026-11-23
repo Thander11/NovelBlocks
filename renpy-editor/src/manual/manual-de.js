@@ -297,6 +297,8 @@
   <li><strong>Vor Änderungen fragen:</strong> Ist dieses Kästchen aktiviert, fragt Claude dich im Chat vor jeder Änderung an der Novel und zeigt, was es schreiben wird. Klicke auf <em>Erlauben</em> oder <em>Ablehnen</em>. Lesen braucht keine Erlaubnis.</li>
   <li><strong>Änderungen an deiner Novel:</strong> Nach jeder Antwort, die etwas ändert, erscheint eine Karte mit den Änderungen. <em>Änderungen ansehen</em> zeigt vorher und nachher (Hinzugefügtes grün, Entferntes rot) und <em>Rückgängig</em> stellt den alten Stand wieder her.</li>
   <li><strong>Bearbeiten, kopieren und erneut versuchen:</strong> Fahre über eine deiner Nachrichten und klicke auf den Stift, um sie zu ändern und erneut zu senden; das Gespräch geht von dort aus weiter. Bei Claudes Antworten kopiert der Kopieren-Knopf sie, und wenn etwas fehlschlägt, sendet <em>Erneut versuchen</em> deine letzte Nachricht noch einmal.</li>
+    <li><strong>KI-Agent:</strong> Oben im Chat wählst du, mit wem du sprichst: <em>Claude</em> (mit deinem Claude-Abo), <em>Gemini</em> (kostenlos mit deinem Google-Konto), <em>OpenCode</em> (kostenlos, ohne Konto, mit seinen Gratis-Modellen) oder <em>Codex</em> (mit deinem ChatGPT-Abo). Jedes Gespräch bleibt beim Agenten, mit dem es begonnen hat. Fehlt die Installation oder Anmeldung, zeigt der Chat einen Knopf dafür; Gemini, OpenCode und Codex brauchen Node.js zur Installation.</li>
+  <li>Mit jedem Agenten wird die Novel nur über die Werkzeuge des Editors geändert: Der Agent führt keine Befehle aus und schreibt keine Dateien selbst, und alles lässt sich rückgängig machen.</li>
   </ul>
   <h3>Aktivieren</h3>
   <ol>

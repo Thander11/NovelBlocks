@@ -1726,7 +1726,8 @@ body:has(#settings-panel.open)::before {
 #dock-store #claude-chat, #main:not(.docked) > #claude-chat { display: none; }
 .chat-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--border); }
 .chat-head-title { font-size: 12.5px; font-weight: 700; margin-right: auto; }
-.dock-panel .chat-head-title { visibility: hidden; }
+.dock-panel .chat-head-title { display: none; }
+.chat-head { flex-wrap: wrap; }
 .chat-head .btn { display: inline-flex; align-items: center; gap: 5px; }
 #chat-messages { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 14px 6px; display: flex; flex-direction: column; gap: 10px; }
 .chat-msg { display: flex; gap: 8px; max-width: 100%; }
@@ -1824,3 +1825,6 @@ body:has(#settings-panel.open)::before {
 .chat-option.on { border-color: var(--accent); color: var(--text); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .chat-option:hover, .chat-option:focus-visible { border-color: var(--accent); }
 .chat-ask input { accent-color: var(--accent); margin: 0; }
+.chat-agent { max-width: 150px; height: 28px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
+.chat-agent:hover, .chat-agent:focus-visible { border-color: var(--accent); }
+.dock-panel .chat-agent { margin-right: auto; }

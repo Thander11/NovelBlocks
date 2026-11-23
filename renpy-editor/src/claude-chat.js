@@ -1,6 +1,7 @@
 // ═══════════════════════════════════════════════════════════
-// NovelBlocks — The Claude chat panel. The messages come from the
-// user's own Claude Code (claude-chat.js in main) and are drawn here
+// NovelBlocks — The AI chat panel. The messages come from the
+// user's own agent — Claude Code, Gemini CLI, OpenCode or Codex
+// (claude-chat.js and acp-agents.js in main) — and are drawn here
 // as a chat in the app's style. Each project keeps its conversations
 // in this computer (localStorage); any of them can be opened again
 // and continued. Every reply is a session of its own (--fork-session),
@@ -12,6 +13,16 @@ let chatMessages = [];        // [{ role: 'user'|'assistant'|'tool'|'error', tex
 let chatDraft = null;         // the reply being written right now
 let chatBusy = false;
 
+// The agents the chat can use, each with the user's own install and account
+const CHAT_AGENTS = { claude: 'Claude', gemini: 'Gemini', opencode: 'OpenCode', codex: 'Codex' };
+let chatAgent = 'claude';     // the one new conversations use
+try { if (CHAT_AGENTS[localStorage.getItem('nbChatAgent')]) chatAgent = localStorage.getItem('nbChatAgent'); } catch (e) { /* default */ }
+const currentAgent = () => (chatConv && CHAT_AGENTS[chatConv.agent]) ? chatConv.agent : chatAgent;
+const agentName = () => CHAT_AGENTS[currentAgent()];
+// The program each one is, for installing it
+const CHAT_PROGRAMS = { claude: 'Claude Code', gemini: 'Gemini CLI', opencode: 'OpenCode', codex: 'Codex' };
+const agentProgram = () => CHAT_PROGRAMS[currentAgent()];
+
 // ── The project's conversations ──
 // { current: id, list: [{ id, title, session, messages, updated }] }
 
@@ -21,7 +32,7 @@ let chatConv = null;          // the open conversation
 let chatShowHistory = false;  // the list of conversations instead of the messages
 
 const chatKey = () => 'nbChats:' + (gamePath || '');
-const newChatConversation = () => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: '', session: null, messages: [], updated: Date.now() });
+const newChatConversation = () => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: '', agent: chatAgent, session: null, messages: [], updated: Date.now() });
 
 function loadChatHistory() {
   try {
@@ -67,6 +78,18 @@ function openChatConversation(id, quiet) {
   chatShowHistory = false;
   chatEditing = -1;
   if (!quiet) { saveChatHistory(); renderChat(); }
+  // Each conversation goes on with the agent it was started with
+  if (chatState && chatState.agent !== currentAgent()) refreshChatStatus();
+}
+
+// Another agent: an empty conversation takes it, one with messages stays with its own
+function setChatAgent(id) {
+  if (!CHAT_AGENTS[id] || chatBusy) { renderChatOptions(); return; }
+  chatAgent = id;
+  try { localStorage.setItem('nbChatAgent', id); } catch (e) { /* only a preference */ }
+  if (chatConv && chatMessages.length && chatConv.agent !== id) openChatConversation(null);
+  else if (chatConv) chatConv.agent = id;
+  refreshChatStatus();
 }
 
 async function deleteChatConversation(id) {
@@ -96,7 +119,7 @@ function chatHistoryHtml() {
       <li class="chat-history-item${c === chatConv ? ' current' : ''}">
         <button class="chat-history-open" onclick="openChatConversation('${c.id}')">
           <span class="chat-history-name">${escHtml(c.title || t('chat_untitled'))}</span>
-          <span class="chat-history-meta">${escHtml(when(c.updated))} · ${escHtml(chatQuestionCount(c))}</span>
+          <span class="chat-history-meta">${escHtml(CHAT_AGENTS[c.agent] || 'Claude')} · ${escHtml(when(c.updated))} · ${escHtml(chatQuestionCount(c))}</span>
         </button>
         <button class="chat-history-delete" onclick="deleteChatConversation('${c.id}')" title="${escHtml(t('btn_delete'))}" aria-label="${escHtml(t('btn_delete'))}">${icon('trash', 14)}</button>
       </li>`).join('')}</ul>`;
@@ -134,6 +157,8 @@ function chatMarkdown(text) {
 
 // "mcp__novelblocks__read_label" → the editor's own words for it
 function chatToolLabel(name, input) {
+  // Something of the agent's own (another agent's tools): its own title
+  if (name === 'nb-other') return input && input.title ? t('chat_tool_generic', input.title) : null;
   if (!/^mcp__novelblocks__/.test(name || '')) return null;
   const tool = name.replace(/^mcp__novelblocks__/, '');
   const target = input && (input.label || input.name || input.variable || input.file || input.image || '');
@@ -145,24 +170,33 @@ function renderChat() {
   const box = document.getElementById('chat-messages');
   if (!box) return;
   const s = chatState;
+  const agent = currentAgent(), name = agentName(), program = agentProgram();
+  const agentKey = (k) => agent === 'claude' ? k : k + '_' + agent;
   let notice = '';
-  if (!s) notice = `<div class="chat-empty">…</div>`;
-  else if (!s.installed) notice = `<div class="chat-setup">
-      <div class="chat-setup-title">${icon('message', 18)}${escHtml(t('chat_needs_install_title'))}</div>
-      <p>${escHtml(t('chat_needs_install'))}</p>
+  if (!s || s.agent !== agent) notice = `<div class="chat-empty">…</div>`;
+  else if (!s.installed && s.node === false) notice = `<div class="chat-setup">
+      <div class="chat-setup-title">${icon('message', 18)}${escHtml(t('chat_needs_install_title', program))}</div>
+      <p>${escHtml(t('chat_needs_node', program))}</p>
       <div class="chat-setup-actions">
-        <button class="btn btn-primary btn-sm" onclick="window.api.claudeChatInstall()">${escHtml(t('chat_install'))}</button>
+        <button class="btn btn-primary btn-sm" onclick="window.api.claudeChatInstall('${agent}')">${escHtml(t('chat_get_node'))}</button>
+        <button class="btn btn-secondary btn-sm" onclick="refreshChatStatus()">${escHtml(t('chat_check_again'))}</button>
+      </div></div>`;
+  else if (!s.installed) notice = `<div class="chat-setup">
+      <div class="chat-setup-title">${icon('message', 18)}${escHtml(t('chat_needs_install_title', program))}</div>
+      <p>${escHtml(t(agentKey('chat_needs_install')))}</p>
+      <div class="chat-setup-actions">
+        <button class="btn btn-primary btn-sm" onclick="window.api.claudeChatInstall('${agent}')">${escHtml(t('chat_install', program))}</button>
         <button class="btn btn-secondary btn-sm" onclick="refreshChatStatus()">${escHtml(t('chat_check_again'))}</button>
       </div></div>`;
   else if (!s.loggedIn) notice = `<div class="chat-setup">
-      <div class="chat-setup-title">${icon('message', 18)}${escHtml(t('chat_needs_login_title'))}</div>
-      <p>${escHtml(t('chat_needs_login'))}</p>
+      <div class="chat-setup-title">${icon('message', 18)}${escHtml(t('chat_needs_login_title', name))}</div>
+      <p>${escHtml(t(agentKey('chat_needs_login')))}</p>
       <div class="chat-setup-actions">
-        <button class="btn btn-primary btn-sm" onclick="window.api.claudeChatLogin()">${escHtml(t('chat_login'))}</button>
+        <button class="btn btn-primary btn-sm" onclick="window.api.claudeChatLogin('${agent}')">${escHtml(t('chat_login'))}</button>
         <button class="btn btn-secondary btn-sm" onclick="refreshChatStatus()">${escHtml(t('chat_check_again'))}</button>
       </div></div>`;
   else if (!chatMessages.length && !chatDraft) notice = `<div class="chat-empty">
-      <div class="chat-empty-title">${escHtml(t('chat_welcome_title'))}</div>
+      <div class="chat-empty-title">${escHtml(t('chat_welcome_title', name))}</div>
       <p>${escHtml(t('chat_welcome'))}</p>
       <div class="chat-suggestions">${['chat_suggest_1', 'chat_suggest_2', 'chat_suggest_3'].map(k =>
         `<button class="chat-suggestion" onclick="sendChat(${escHtml(JSON.stringify(t(k)))})">${escHtml(t(k))}</button>`).join('')}</div></div>`;
@@ -183,7 +217,7 @@ function renderChat() {
     if (m.role === 'error') return `<div class="chat-msg error"><div class="chat-bubble">${icon('alert', 14)}<span>${escHtml(m.text)}</span>
         ${m.retry !== false && !chatBusy ? `<button class="btn btn-secondary btn-sm chat-retry" onclick="retryChat()">${escHtml(t('chat_retry'))}</button>` : ''}</div></div>`;
     if (m.role === 'permission') return `<div class="chat-card permission ${m.state}">
-        <div class="chat-card-title">${icon('alert', 14)}${escHtml(t('chat_permission_title'))}</div>
+        <div class="chat-card-title">${icon('alert', 14)}${escHtml(t('chat_permission_title', name))}</div>
         <div class="chat-card-text">${escHtml(m.text)}</div>
         ${m.detail ? `<pre class="chat-card-detail">${escHtml(m.detail)}</pre>` : ''}
         ${m.state === 'pending'
@@ -207,15 +241,15 @@ function renderChat() {
     ? `<div class="chat-msg assistant"><div class="chat-avatar">${icon('message', 14)}</div><div class="chat-bubble">${chatDraft ? chatMarkdown(chatDraft) : '<span class="chat-typing"><i></i><i></i><i></i></span>'}</div></div>`
     : '';
   const stick = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
-  box.innerHTML = chatShowHistory && s && s.installed && s.loggedIn ? chatHistoryHtml() : notice || chatMessages.map(bubble).join('') + draft;
+  box.innerHTML = chatShowHistory ? chatHistoryHtml() : notice || chatMessages.map(bubble).join('') + draft;
   renderChatOptions();
   document.getElementById('chat-history-btn')?.classList.toggle('active', chatShowHistory);
   if (stick || chatBusy) box.scrollTop = box.scrollHeight;
 
-  const ready = s && s.installed && s.loggedIn;
+  const ready = s && s.agent === agent && s.installed && s.loggedIn;
   const input = document.getElementById('chat-input');
   input.disabled = !ready || !gamePath;
-  input.placeholder = t(gamePath ? 'chat_placeholder' : 'open_project_first');
+  input.placeholder = gamePath ? t('chat_placeholder', name) : t('open_project_first');
   document.getElementById('chat-send').hidden = chatBusy;
   document.getElementById('chat-stop').hidden = !chatBusy;
   document.getElementById('chat-send').disabled = !ready || !gamePath;
@@ -234,7 +268,10 @@ try {
 } catch (e) { /* defaults */ }
 
 async function refreshChatStatus() {
-  chatState = await window.api.claudeChatStatus();
+  const agent = currentAgent();
+  const s = await window.api.claudeChatStatus(agent);
+  if (agent !== currentAgent()) return;   // another agent was chosen meanwhile
+  chatState = { ...s, agent };
   renderChat();
 }
 
@@ -270,11 +307,16 @@ async function sendChat(text, from) {
   if (!gamePath) { notify(t('open_project_first'), 'err'); return; }
   chatShowHistory = false;
   chatEditing = -1;
+  const agent = currentAgent();
+  chatConv.agent = agent;
   let base = chatConv.session;
   if (from !== undefined && chatMessages[from]) {
-    base = chatMessages[from].base || null;
+    // Claude Code goes back to that reply's session; the other agents start a new
+    // one that is told what was said before that message
+    base = agent === 'claude' ? chatMessages[from].base || null : null;
     chatMessages = chatMessages.slice(0, from);
   }
+  const history = chatMessages.filter(m => (m.role === 'user' || m.role === 'assistant') && m.text).map(m => ({ role: m.role, text: m.text }));
   if (text === undefined) { input.value = ''; autosizeChatInput(); }
   const scene = chatAttach ? openSceneForChat() : null;
   chatMessages.push({ role: 'user', text: message, base, scene: scene ? (scene.label || t('chat_new_scene')) : null });
@@ -282,11 +324,11 @@ async function sendChat(text, from) {
   chatBusy = true;
   chatTurnChanges = [];
   renderChat();
-  const r = await window.api.claudeChatSend((scene ? sceneContext(scene) : '') + message, { session: base, ask: chatAsk });
+  const r = await window.api.claudeChatSend((scene ? sceneContext(scene) : '') + message, { agent, session: base, ask: chatAsk, history });
   if (!r.ok) {
     chatBusy = false;
     chatDraft = null;
-    chatMessages.push({ role: 'error', text: t('chat_error_' + (r.error || 'launch').replace(/-/g, '_')), retry: true });
+    chatMessages.push({ role: 'error', text: t('chat_error_' + (r.error || 'launch').replace(/-/g, '_'), r.error === 'busy' ? agentName() : agentProgram()), retry: true });
     renderChat();
   }
   saveChatHistory();
@@ -424,6 +466,12 @@ function renderChatOptions() {
   }
   const ask = document.getElementById('chat-ask');
   if (ask) ask.checked = chatAsk;
+  const pick = document.getElementById('chat-agent');
+  if (pick) {
+    if (pick.value !== currentAgent()) pick.value = currentAgent();
+    pick.disabled = chatBusy;
+    pick.title = t('chat_agent_' + currentAgent());
+  }
 }
 
 // What Claude Code sends while it works
@@ -465,7 +513,12 @@ function onChatEvent(msg) {
   if (msg.type === 'nb-done') {
     chatBusy = false;
     chatDraft = null;
-    if (msg.code && msg.code !== 0 && msg.error) chatMessages.push({ role: 'error', text: t('chat_error_process', msg.error), retry: true });
+    if (msg.kind === 'login') {
+      // The sign-in screen comes back, with its button
+      chatMessages.push({ role: 'error', text: t('chat_error_login', agentName()), retry: true });
+      if (chatState) chatState.loggedIn = false;
+    }
+    else if (msg.code && msg.code !== 0 && msg.error) chatMessages.push({ role: 'error', text: t('chat_error_process', agentProgram(), msg.error), retry: true });
     // What this reply changed, to see it and undo it here
     if (chatTurnChanges.length) chatMessages.push({ role: 'changes', items: chatTurnChanges });
     chatTurnChanges = [];
@@ -503,6 +556,7 @@ setInterval(() => {
   // A different project: its own conversation
   if (gamePath !== chatProject) {
     chatProject = gamePath;
+    window.api.claudeChatReset();
     loadChatHistory();
     renderChat();
   }

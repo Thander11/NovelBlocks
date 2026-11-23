@@ -124,16 +124,15 @@ app.whenReady().then(() => {
   createMainWindow();
   if (settings.claude.enabled) startClaudeServer();
   setupUpdates({ getWindow: () => mainWindow });
-  // The Claude chat panel: the user's own Claude Code, with only the editor's tools
-  setupClaudeChat({
+  // The AI chat panel: the user's own agent (Claude Code, Gemini…), with only the editor's tools
+  chatAgents = setupClaudeChat({
     getWindow: () => mainWindow,
     getProjectRoot: () => currentGamePath ? getProjectRootFromGamePath(currentGamePath) : '',
-    // The editor's tools that change the novel (launching the game doesn't)
-    askTools: () => mcpOptions.tools.filter(t => !(t.annotations && t.annotations.readOnlyHint) && t.name !== 'launch_game').map(t => t.name),
-    toolNames: () => mcpOptions.tools.map(t => t.name),
+    setAskChanges: (on) => { chatAskChanges = on; },
+    cancelApprovals: () => cancelChatApprovals(),
     ensureMcp: async () => {
       if (!chatMcpServer.running) { try { await chatMcpServer.start(0, chatMcpToken); } catch (e) { return null; } }
-      return { running: true, url: `http://127.0.0.1:${chatMcpServer.port}/mcp`, token: chatMcpToken };
+      return { running: true, url: `http://127.0.0.1:${chatMcpServer.port}/mcp`, token: chatMcpToken, toolNames: chatTools.map(t => t.name) };
     }
   });
   setupAndroid({
@@ -2373,30 +2372,41 @@ const mcpServer = createMcpServer(mcpOptions);
 
 // The chat panel has a connection of its own, on any free port with its own key:
 // it works whether or not the one in Settings is on, and whatever port that one uses
-// approve_change: Claude Code asks through it before each change ("Ask first" in
-// the chat), and the answer is the user's click in the chat
+// "Ask first" in the chat: the editor's tools that change the novel wait for the
+// user's Allow/Deny in the chat before doing it. It's the editor that asks, so it
+// works the same with any agent (Claude Code, Gemini, OpenCode, Codex).
 const pendingApprovals = new Map();
-const approveChangeTool = {
-  name: 'approve_change',
-  title: 'Ask the user to approve a change',
-  description: 'Used by NovelBlocks to ask the user before a change to the novel.',
-  inputSchema: { type: 'object', properties: { tool_name: { type: 'string' }, input: { type: 'object' }, tool_use_id: { type: 'string' } } },
-  annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
-  handler: ({ tool_name, input }) => new Promise((resolve) => {
+let chatAskChanges = false;
+const changesNovel = (t) => !(t.annotations && t.annotations.readOnlyHint) && t.name !== 'launch_game';
+function askChatApproval(tool, input) {
+  return new Promise((resolve) => {
     const id = crypto.randomBytes(6).toString('hex');
-    pendingApprovals.set(id, (allow) => resolve(allow
-      ? { behavior: 'allow', updatedInput: input || {} }
-      : { behavior: 'deny', message: 'The user did not allow this change. Ask what they would like instead.' }));
-    if (mainWindow) mainWindow.webContents.send('claude-chat-permission', { id, tool: tool_name, input: input || {} });
-  })
-};
+    pendingApprovals.set(id, resolve);
+    if (mainWindow) mainWindow.webContents.send('claude-chat-permission', { id, tool: 'mcp__novelblocks__' + tool, input: input || {} });
+    else { pendingApprovals.delete(id); resolve(false); }
+  });
+}
+function cancelChatApprovals() {
+  for (const answer of pendingApprovals.values()) answer(false);
+  pendingApprovals.clear();
+}
 ipcMain.handle('claude-chat-permission-answer', (_, id, allow) => {
   const answer = pendingApprovals.get(id);
   if (answer) { pendingApprovals.delete(id); answer(!!allow); }
   return !!answer;
 });
-const chatMcpServer = createMcpServer({ ...mcpOptions, tools: [...mcpOptions.tools, approveChangeTool], onEvent: () => {} });
+const chatTools = mcpOptions.tools.map(tool => !changesNovel(tool) ? tool : {
+  ...tool,
+  handler: async (args) => {
+    if (chatAskChanges && !await askChatApproval(tool.name, args)) {
+      throw new Error('The user did not allow this change. Ask what they would like instead.');
+    }
+    return tool.handler(args);
+  }
+});
+const chatMcpServer = createMcpServer({ ...mcpOptions, tools: chatTools, onEvent: () => {} });
 const chatMcpToken = crypto.randomBytes(24).toString('base64url');
+let chatAgents = null;
 
 async function startClaudeServer() {
   if (!settings.claude.token) {
@@ -2560,4 +2570,4 @@ ipcMain.handle('claude-set-port', async (_, port) => {
   return claudeStatus();
 });
 
-app.on('will-quit', () => { mcpServer.stop(); chatMcpServer.stop(); });
+app.on('will-quit', () => { mcpServer.stop(); chatMcpServer.stop(); if (chatAgents) chatAgents.close(); });
