@@ -78,10 +78,10 @@ function createDockActions(group) {
   };
 }
 
-function floatPanel(panel) {
+function floatPanel(panel, size = {}) {
   const box = document.getElementById('main').getBoundingClientRect();
-  const w = Math.min(520, box.width - 80), h = Math.min(420, box.height - 80);
-  dock.addFloatingGroup(panel, { x: Math.max(20, (box.width - w) / 2), y: 40, width: w, height: h });
+  const w = Math.min(size.width || 520, box.width - 80), h = Math.min(size.height || 420, box.height - 80);
+  dock.addFloatingGroup(panel, { x: Math.max(20, (box.width - w) / 2), y: size.y || 40, width: w, height: h });
 }
 
 // The scene preview keeps the game's proportions inside its panel
@@ -138,6 +138,8 @@ function showDockPanel(id, where) {
   if (!panel) {
     const ref = dock.getPanel('blocks') || dock.panels[0];
     panel = addDockPanel(id, ref ? { position: { referencePanel: ref.id, direction: where || 'within' } } : {});
+    // The manual opens as a window of its own, over the rest
+    if (id === 'manual') floatPanel(panel, { width: 820, height: Math.round(innerHeight * 0.8), y: 30 });
   }
   panel.api.setActive();
   return panel;
@@ -153,7 +155,8 @@ function setDockPanelVisible(id, visible) {
 function renderDockMenu() {
   const menu = document.getElementById('panel-menu');
   if (!menu || !dock) return;
-  menu.innerHTML = Object.keys(DOCK_PANELS).map(id => `
+  // The manual isn't one of them: it opens with its button and closes as a window
+  menu.innerHTML = Object.keys(DOCK_PANELS).filter(id => id !== 'manual').map(id => `
     <label class="panel-menu-item"><input type="checkbox" ${dock.getPanel(id) ? 'checked' : ''} onchange="setDockPanelVisible('${id}', this.checked)">
       <span>${escHtml(t(DOCK_PANELS[id].title))}</span></label>`).join('') + `
     <button type="button" class="panel-menu-reset" onclick="resetDockLayout()">${icon('undo', 13)}<span>${escHtml(t('dock_reset'))}</span></button>
@@ -193,6 +196,9 @@ function initDock(saved) {
     try { dock.fromJSON(saved); restored = dockLayoutIsValid(); } catch (e) { restored = false; }
   }
   if (!restored) defaultDockLayout();
+  // The manual never opens by itself at the start
+  dock.getPanel('manual')?.api.close();
+  if (!dock.panels.length) defaultDockLayout();
   retitleDockPanels();
   dock.onDidLayoutChange(() => { saveDockLayout(); renderDockMenu(); });
 }
