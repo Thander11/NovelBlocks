@@ -2275,6 +2275,11 @@ async function downloadFile(url, dest, algo, signal) {
 }
 
 async function extractZip(zipPath, destDir) {
+  if (/\.tar\.bz2$/i.test(zipPath)) {
+    const r = await runProcess('tar', ['-xjf', zipPath, '-C', destDir], { timeout: 30 * 60 * 1000 });
+    if (r.code !== 0) throw new Error(r.error || 'tar failed');
+    return;
+  }
   if (process.platform === 'win32') {
     // bsdtar shipped with Windows 10+ extracts zip files; PowerShell as fallback
     const tarExe = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
@@ -2317,7 +2322,8 @@ ipcMain.handle('install-renpy', async (_, opts = {}) => {
     const exe = path.join(installDir, sdkName, RENPY_EXE_NAME);
 
     if (!isValidRenpyExecutable(exe)) {
-      const fileName = `${sdkName}.zip`;
+      // Linux: the .tar.bz2 (tar is always there, unzip often isn't); elsewhere the .zip
+      const fileName = process.platform === 'linux' && process.arch === 'x64' ? `${sdkName}.tar.bz2` : `${sdkName}.zip`;
       const checksum = await fetchRenpyChecksum(version, fileName, signal);
       zipPath = path.join(app.getPath('temp'), `novelblocks-${Date.now()}-${fileName}`);
       sendRenpyProgress({ phase: 'download', received: 0, total: 0, version });
@@ -2542,9 +2548,16 @@ function claudeDesktopConfigPath() {
 }
 
 function claudeDesktopEntry() {
+  let bridge = path.join(__dirname.replace(/app\.asar$/, 'app.asar.unpacked'), 'mcp-bridge.js');
+  // An AppImage runs from a different temporary folder each time: Claude Desktop gets
+  // the AppImage file itself, and a copy of the bridge that stays where it is
+  if (process.env.APPIMAGE) {
+    const copy = path.join(app.getPath('userData'), 'mcp-bridge.js');
+    try { fs.copyFileSync(bridge, copy); bridge = copy; } catch (e) { /* the one inside */ }
+  }
   return {
-    command: process.execPath,
-    args: [path.join(__dirname.replace(/app\.asar$/, 'app.asar.unpacked'), 'mcp-bridge.js'), settingsPath],
+    command: process.env.APPIMAGE || process.execPath,
+    args: [bridge, settingsPath],
     env: { ELECTRON_RUN_AS_NODE: '1' }
   };
 }

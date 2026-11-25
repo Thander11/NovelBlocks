@@ -25,7 +25,12 @@ function stripLeadingEmoji(s) {
 // A language's texts without their emoji: worked out once, not on every t()
 function parseTranslations(raw) {
   const dict = JSON.parse(raw);
-  for (const key in dict) dict[key] = stripLeadingEmoji(dict[key]);
+  // On Linux and macOS Ren'Py's program is renpy.sh
+  const sh = typeof navigator !== 'undefined' && !/Windows/i.test(navigator.userAgent);
+  for (const key in dict) {
+    dict[key] = stripLeadingEmoji(dict[key]);
+    if (sh) dict[key] = dict[key].replace(/renpy\.exe/g, 'renpy.sh');
+  }
   return dict;
 }
 

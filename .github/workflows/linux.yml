@@ -1,0 +1,40 @@
+# NovelBlocks on Linux: starts the editor without a screen (smoke test)
+# and builds the AppImage, downloadable from the run's page.
+# It only runs when launched by hand from the Actions tab.
+name: Linux build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: renpy-editor
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: renpy-editor/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Libraries Electron needs without a desktop
+        run: sudo apt-get update && sudo apt-get install -y xvfb libnss3 libatk-bridge2.0-0 libgtk-3-0 libgbm1 libasound2
+
+      - name: Smoke test (the editor starts and works)
+        run: xvfb-run -a npx electron tests/smoke.js
+
+      - name: Build the AppImage
+        run: npx electron-builder --linux AppImage --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NovelBlocks-linux
+          path: renpy-editor/dist/*.AppImage
+          if-no-files-found: error

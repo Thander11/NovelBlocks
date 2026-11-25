@@ -7,6 +7,7 @@
     "start": "electron .",
     "dev": "electron . --dev",
     "dist": "electron-builder --win --publish never",
+    "dist:linux": "electron-builder --linux --publish never",
     "release": "electron-builder --win --publish always"
   },
   "devDependencies": {
@@ -42,6 +43,7 @@
       "updater.js",
       "claude-chat.js",
       "acp-agents.js",
+      "console-window.js",
       "report.config.json",
       "src/**/*",
       "package.json",

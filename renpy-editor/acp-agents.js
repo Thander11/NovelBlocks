@@ -16,37 +16,23 @@ const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
+const { findProgram, programPath, quotePs, quoteSh } = require('./console-window');
 
 const home = os.homedir();
-const win = process.platform === 'win32';
 const readJson = (fp) => { try { return JSON.parse(fs.readFileSync(fp, 'utf8')); } catch (e) { return null; } };
-
-// The programs of each agent: where npm and their installers leave them, or on the PATH
-function findProgram(names, extra = []) {
-  const exts = win ? ['.cmd', '.exe', ''] : [''];
-  const dirs = [...extra, path.join(process.env.APPDATA || '', 'npm'), ...(process.env.PATH || '').split(path.delimiter)];
-  for (const dir of dirs) {
-    if (!dir) continue;
-    for (const name of names) {
-      for (const ext of exts) {
-        const fp = path.join(dir, name + ext);
-        if (ext === '' && win) continue;
-        if (fs.existsSync(fp)) return fp;
-      }
-    }
-  }
-  return '';
-}
+// The same command for PowerShell (Windows) and for a Unix shell
+const run = (exe, ...args) => ({ win: `& ${quotePs(exe)} ${args.join(' ')}`.trim(), sh: `${quoteSh(exe)} ${args.join(' ')}`.trim() });
+const both = (cmd) => ({ win: cmd, sh: cmd });
 
 const AGENTS = {
   gemini: {
     name: 'Gemini',
     find: () => findProgram(['gemini']),
     args: ['--acp', '--skip-trust'],
-    install: 'npm install -g @google/gemini-cli',
+    install: both('npm install -g @google/gemini-cli'),
     needsNode: true,
     // A first run of Gemini CLI asks how to sign in and keeps it
-    login: (exe) => `& '${exe.replace(/'/g, "''")}'`,
+    login: (exe) => run(exe),
     loggedIn: () => !!(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY ||
       (readJson(path.join(home, '.gemini', 'settings.json')) || {}).security?.auth?.selectedType),
   },
@@ -54,10 +40,10 @@ const AGENTS = {
     name: 'OpenCode',
     find: () => findProgram(['opencode'], [path.join(home, '.opencode', 'bin')]),
     args: ['acp'],
-    install: 'npm install -g opencode-ai',
+    install: both('npm install -g opencode-ai'),
     needsNode: true,
     // It works without an account (its free models); signing in adds others
-    login: (exe) => `& '${exe.replace(/'/g, "''")}' auth login`,
+    login: (exe) => run(exe, 'auth', 'login'),
     loggedIn: () => true,
     // No edits or commands of its own; the editor's tools do the changes
     env: () => ({
@@ -69,9 +55,9 @@ const AGENTS = {
     name: 'Codex',
     find: () => findProgram(['codex-acp']),
     args: [],
-    install: 'npm install -g @openai/codex @zed-industries/codex-acp',
+    install: both('npm install -g @openai/codex @zed-industries/codex-acp'),
     needsNode: true,
-    login: () => 'codex login',
+    login: (exe) => run(path.join(path.dirname(exe), process.platform === 'win32' ? 'codex.cmd' : 'codex'), 'login'),
     loggedIn: () => !!(process.env.OPENAI_API_KEY || fs.existsSync(path.join(process.env.CODEX_HOME || path.join(home, '.codex'), 'auth.json'))),
   },
 };
@@ -81,9 +67,10 @@ const hasNode = () => !!findProgram(['npm']);
 // One running agent: its process, its JSON-RPC and the sessions it has open
 function createAcpConnection(agent, cwd) {
   const exe = agent.find();
+  // Its own folder first on the PATH: npm's scripts look for "node" next to them
   const child = spawn(exe, agent.args, {
     cwd, windowsHide: true, shell: /\.cmd$/i.test(exe), stdio: ['pipe', 'pipe', 'pipe'],
-    env: { ...process.env, ...(agent.env ? agent.env() : {}) }
+    env: { ...process.env, PATH: programPath(path.dirname(exe)), ...(agent.env ? agent.env() : {}) }
   });
   let nextId = 0, buffer = '', errText = '', closed = false;
   const waiting = new Map();

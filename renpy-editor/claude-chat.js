@@ -20,8 +20,10 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const { AGENTS, hasNode, createAcpChat } = require('./acp-agents');
+const { openConsole, findProgram, programPath, quotePs, quoteSh } = require('./console-window');
 
-const INSTALL_SCRIPT = 'https://claude.ai/install.ps1';
+// Claude Code's official installers
+const INSTALL = { win: 'irm https://claude.ai/install.ps1 | iex', sh: 'curl -fsSL https://claude.ai/install.sh | bash' };
 const DOCS_URL = 'https://docs.claude.com/en/docs/claude-code/setup';
 const NODE_URL = 'https://nodejs.org/';
 const SYSTEM_NOTE = [
@@ -47,17 +49,11 @@ function setupClaudeChat({ getWindow, getProjectRoot, ensureMcp, setAskChanges, 
   // Claude Code where its installers leave it, or on the PATH
   function findClaude() {
     const home = os.homedir();
-    const candidates = process.platform === 'win32'
-      ? [path.join(home, '.local', 'bin', 'claude.exe'), path.join(process.env.APPDATA || '', 'npm', 'claude.cmd'), path.join(home, '.claude', 'local', 'claude.exe')]
-      : [path.join(home, '.local', 'bin', 'claude'), path.join(home, '.claude', 'local', 'claude'), '/usr/local/bin/claude', '/opt/homebrew/bin/claude'];
-    for (const dir of (process.env.PATH || '').split(path.delimiter)) {
-      for (const name of process.platform === 'win32' ? ['claude.exe', 'claude.cmd'] : ['claude']) candidates.push(path.join(dir, name));
-    }
-    return candidates.find(p => p && fs.existsSync(p)) || '';
+    return findProgram(['claude'], [path.join(home, '.local', 'bin'), path.join(home, '.claude', 'local')]);
   }
 
   const run = (file, args) => new Promise((resolve) => {
-    execFile(file, args, { timeout: 20000, windowsHide: true, shell: /\.cmd$/i.test(file) }, (err, stdout) => resolve(err ? null : String(stdout)));
+    execFile(file, args, { timeout: 20000, windowsHide: true, shell: /\.cmd$/i.test(file), env: { ...process.env, PATH: programPath(path.dirname(file)) } }, (err, stdout) => resolve(err ? null : String(stdout)));
   });
 
   const busy = () => !!child || acp.busy();
@@ -78,15 +74,8 @@ function setupClaudeChat({ getWindow, getProjectRoot, ensureMcp, setAskChanges, 
     return { installed: true, path: exe, loggedIn: !!auth.loggedIn, busy: busy() };
   }
 
-  // A console window the user follows: the official installer, or the login
-  function openConsole(command) {
-    if (process.platform === 'win32') {
-      spawn('cmd.exe', ['/c', 'start', '""', 'powershell.exe', '-NoExit', '-ExecutionPolicy', 'Bypass', '-Command', command], { detached: true, stdio: 'ignore', windowsHide: false }).unref();
-    } else {
-      shell.openExternal(DOCS_URL);
-    }
-  }
-  const closeNote = `; Write-Host ''; Write-Host 'NovelBlocks: ya puedes cerrar esta ventana / you can close this window.'`;
+  // A console window the user follows (the official installer, or the login); without one, the docs
+  const console_ = (command) => { if (!openConsole(command)) shell.openExternal(DOCS_URL); };
 
   // session: the reply to go on from (none: a new conversation). ask: changes need the user's yes
   async function sendMessage(text, { agent = 'claude', session, ask, history } = {}) {
@@ -113,7 +102,7 @@ function setupClaudeChat({ getWindow, getProjectRoot, ensureMcp, setAskChanges, 
     ];
     if (session) args.push('--resume', session, '--fork-session');
     try {
-      child = spawn(exe, args, { cwd, windowsHide: true, shell: /\.cmd$/i.test(exe), stdio: ['pipe', 'pipe', 'pipe'] });
+      child = spawn(exe, args, { cwd, windowsHide: true, shell: /\.cmd$/i.test(exe), stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, PATH: programPath(path.dirname(exe)) } });
     } catch (e) {
       child = null;
       return { ok: false, error: 'launch', detail: e.message };
@@ -157,16 +146,16 @@ function setupClaudeChat({ getWindow, getProjectRoot, ensureMcp, setAskChanges, 
   });
   ipcMain.handle('claude-chat-install', (_, agentId) => {
     const agent = agentId && agentId !== 'claude' ? AGENTS[agentId] : null;
-    if (!agent) { openConsole(`irm ${INSTALL_SCRIPT} | iex${closeNote}`); return true; }
+    if (!agent) { console_(INSTALL); return true; }
     if (agent.needsNode && !hasNode()) { shell.openExternal(NODE_URL); return true; }
-    openConsole(`${agent.install}${closeNote}`);
+    console_(agent.install);
     return true;
   });
   ipcMain.handle('claude-chat-login', (_, agentId) => {
     const agent = agentId && agentId !== 'claude' ? AGENTS[agentId] : null;
     const exe = agent ? agent.find() : findClaude();
     if (!exe) return false;
-    openConsole(agent ? agent.login(exe) : `& '${exe.replace(/'/g, "''")}' auth login`);
+    console_(agent ? agent.login(exe) : { win: `& ${quotePs(exe)} auth login`, sh: `${quoteSh(exe)} auth login` });
     return true;
   });
   // A different project: the agent starts again there
