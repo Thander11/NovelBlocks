@@ -77,10 +77,11 @@ function openDialog({
 }
 
 // Async confirm(): resolves true when accepted
-async function showConfirm(message, { title = '', okText, cancelText, danger = false, type } = {}) {
+async function showConfirm(message, { title = '', okText, cancelText, danger = false, type, detail } = {}) {
   const response = await showDialog({
     title,
     message,
+    detail,
     type: type || (danger ? 'warning' : 'question'),
     buttons: [okText || dialogText(danger ? 'btn_delete' : 'dialog_ok', danger ? 'Delete' : 'OK'), cancelText || dialogText('cancel', 'Cancel')],
     defaultId: 0,

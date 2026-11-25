@@ -329,10 +329,11 @@
     <li><strong>Sincronizar:</strong> el botón de al lado de la rama hace lo que toque: <em>Publicar</em>, <em>Subir</em> tus commits, <em>Traer</em> los de GitHub o <em>Buscar cambios</em>.</li>
     <li><strong>Conflictos:</strong> si al fusionar un archivo cambió en las dos ramas, elige qué versión se queda y pulsa <em>Terminar la fusión</em>.</li>
     <li><strong>Fusionar:</strong> pulsa el botón de fusionar de la barra del panel (o <em>Fusionar otra rama en…</em> dentro del menú de ramas) y elige la rama cuyos commits quieres añadir a la actual, también las que solo están en GitHub.</li>
+    <li><strong>.gitignore:</strong> al crear el repositorio, el editor pregunta si quieres un <code>.gitignore</code> para Ren'Py (para no subir los archivos que Ren'Py genera solo, las partidas guardadas, los registros ni las compilaciones), o si ya tienes uno o lo harás tú. Si a tu <code>.gitignore</code> le faltan reglas, o hay archivos excluidos que siguen guardados en Git (como los <code>.rpyc</code>), el panel te lo dice y lo arregla con un botón.</li>
   </ul>
   <h3>Subir tu novela a GitHub por primera vez</h3>
   <ol>
-    <li>Si el proyecto aún no usa Git, pulsa <em>Crear repositorio</em> (se añade un <code>.gitignore</code> para que no se suban los archivos que Ren'Py genera solo) y haz tu primer commit.</li>
+    <li>Si el proyecto aún no usa Git, pulsa <em>Crear repositorio</em> y haz tu primer commit.</li>
     <li>Pulsa <em>Crear repositorio en GitHub</em>, créalo vacío y copia su dirección.</li>
     <li>Pégala en el panel y pulsa <em>Conectar y subir</em>.</li>
   </ol>

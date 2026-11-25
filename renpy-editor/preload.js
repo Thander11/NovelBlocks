@@ -2,7 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 const GIT_CALLS = ['status', 'diff', 'commit', 'log', 'commit-files', 'branches', 'checkout', 'delete-branch', 'merge', 'merge-abort',
   'resolve', 'sync', 'undo-commit', 'discard', 'stash-pop', 'stash-drop', 'init', 'set-remote', 'set-identity', 'clone',
-  'open-download', 'open-new-repo', 'open-url'];
+  'open-download', 'open-new-repo', 'open-url', 'gitignore', 'untrack-ignored', 'gitignore-rules'];
 
 contextBridge.exposeInMainWorld('api', {
   // Project

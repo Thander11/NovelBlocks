@@ -329,10 +329,11 @@
     <li><strong>Synchroniser :</strong> le bouton à côté de la branche fait ce qu'il faut : <em>Publier</em>, <em>Envoyer</em> tes commits, <em>Récupérer</em> ceux de GitHub ou <em>Chercher des changements</em>.</li>
     <li><strong>Conflits :</strong> si un fichier a changé dans les deux branches lors d'une fusion, choisis la version qui reste et clique sur <em>Terminer la fusion</em>.</li>
     <li><strong>Fusionner :</strong> clique sur le bouton de fusion dans la barre du panneau (ou <em>Fusionner une autre branche dans…</em> dans le menu des branches) et choisis la branche dont tu veux ajouter les commits à l'actuelle, y compris celles qui ne sont que sur GitHub.</li>
+    <li><strong>.gitignore :</strong> en créant le dépôt, l'éditeur demande si tu veux un <code>.gitignore</code> pour Ren'Py (pour ne pas envoyer les fichiers que Ren'Py crée seul, les sauvegardes, les journaux ni les compilations), ou si tu en as déjà un ou l'écriras toi-même. S'il manque des règles à ton <code>.gitignore</code>, ou si des fichiers exclus sont encore gardés dans Git (comme les <code>.rpyc</code>), le panneau te le signale et le corrige d'un clic.</li>
   </ul>
   <h3>Mettre ton visual novel sur GitHub pour la première fois</h3>
   <ol>
-    <li>Si le projet n'utilise pas encore Git, clique sur <em>Créer le dépôt</em> (un <code>.gitignore</code> écarte les fichiers que Ren'Py génère seul) et fais ton premier commit.</li>
+    <li>Si le projet n'utilise pas encore Git, clique sur <em>Créer le dépôt</em> et fais ton premier commit.</li>
     <li>Clique sur <em>Créer le dépôt sur GitHub</em>, crée-le vide et copie son adresse.</li>
     <li>Colle-la dans le panneau et clique sur <em>Relier et envoyer</em>.</li>
   </ol>

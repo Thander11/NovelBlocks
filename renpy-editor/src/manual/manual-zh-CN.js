@@ -329,10 +329,11 @@
     <li><strong>同步：</strong>分支旁边的按钮会执行需要的操作：<em>发布</em>、<em>推送</em>你的提交、<em>拉取</em> GitHub 的提交或<em>检查更新</em>。</li>
     <li><strong>冲突：</strong>合并时如果某个文件在两个分支中都被修改，请选择保留哪个版本，然后点击<em>完成合并</em>。</li>
     <li><strong>合并：</strong>点击面板栏中的合并按钮（或分支菜单中的<em>将其他分支合并到…</em>），选择要把哪个分支的提交加入当前分支，也包括仅在 GitHub 上的分支。</li>
+    <li><strong>.gitignore：</strong>创建仓库时，编辑器会询问你是否需要为 Ren'Py 创建 <code>.gitignore</code>（避免推送 Ren'Py 自动生成的文件、存档、日志和构建），或者你已有一个或会自己写。如果你的 <code>.gitignore</code> 缺少规则，或被排除的文件仍保存在 Git 中（如 <code>.rpyc</code>），面板会提示你并一键修复。</li>
   </ul>
   <h3>第一次把小说放到 GitHub</h3>
   <ol>
-    <li>如果项目还没有使用 Git，点击<em>创建仓库</em>（会添加 <code>.gitignore</code>，排除 Ren'Py 自动生成的文件），然后进行第一次提交。</li>
+    <li>如果项目还没有使用 Git，点击<em>创建仓库</em>，然后进行第一次提交。</li>
     <li>点击<em>在 GitHub 上创建仓库</em>，创建一个空仓库并复制它的地址。</li>
     <li>把地址粘贴到面板中，点击<em>连接并推送</em>。</li>
   </ol>

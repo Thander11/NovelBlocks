@@ -329,10 +329,11 @@
     <li><strong>Synchronisieren:</strong> Der Knopf neben dem Branch macht das Passende: <em>Veröffentlichen</em>, deine Commits <em>hochladen</em>, die von GitHub <em>holen</em> oder <em>nach Änderungen suchen</em>.</li>
     <li><strong>Konflikte:</strong> Wurde eine Datei beim Zusammenführen in beiden Branches geändert, wähle die Version, die bleibt, und klicke auf <em>Zusammenführung abschließen</em>.</li>
     <li><strong>Zusammenführen:</strong> Klicke auf den Zusammenführen-Knopf in der Leiste des Panels (oder <em>Einen anderen Branch in … zusammenführen</em> im Branch-Menü) und wähle den Branch, dessen Commits zum aktuellen hinzukommen sollen, auch solche, die nur auf GitHub sind.</li>
+    <li><strong>.gitignore:</strong> Beim Erstellen des Repositorys fragt der Editor, ob du eine <code>.gitignore</code> für Ren'Py möchtest (damit die von Ren'Py erzeugten Dateien, Spielstände, Protokolle und Builds nicht hochgeladen werden) oder ob du schon eine hast oder sie selbst schreibst. Fehlen deiner <code>.gitignore</code> Regeln oder sind ausgeschlossene Dateien noch in Git (wie <code>.rpyc</code>), sagt dir das Panel Bescheid und behebt es per Knopfdruck.</li>
   </ul>
   <h3>Deine Novel zum ersten Mal auf GitHub hochladen</h3>
   <ol>
-    <li>Nutzt das Projekt Git noch nicht, klicke auf <em>Repository erstellen</em> (eine <code>.gitignore</code> lässt die Dateien weg, die Ren'Py selbst erzeugt) und mach deinen ersten Commit.</li>
+    <li>Nutzt das Projekt Git noch nicht, klicke auf <em>Repository erstellen</em> und mach deinen ersten Commit.</li>
     <li>Klicke auf <em>Repository auf GitHub erstellen</em>, erstelle es leer und kopiere seine Adresse.</li>
     <li>Füge sie im Panel ein und klicke auf <em>Verbinden und hochladen</em>.</li>
   </ol>

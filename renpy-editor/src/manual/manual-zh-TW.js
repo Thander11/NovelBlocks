@@ -329,10 +329,11 @@
     <li><strong>同步：</strong>分支旁邊的按鈕會執行需要的操作：<em>發佈</em>、<em>推送</em>你的提交、<em>拉取</em> GitHub 的提交或<em>檢查更新</em>。</li>
     <li><strong>衝突：</strong>合併時如果某個檔案在兩個分支中都被修改，請選擇保留哪個版本，然後點選<em>完成合併</em>。</li>
     <li><strong>合併：</strong>點選面板列中的合併按鈕（或分支選單中的<em>將其他分支合併到…</em>），選擇要把哪個分支的提交加入目前分支，也包括僅在 GitHub 上的分支。</li>
+    <li><strong>.gitignore：</strong>建立儲存庫時，編輯器會詢問你是否需要為 Ren'Py 建立 <code>.gitignore</code>（避免推送 Ren'Py 自動產生的檔案、存檔、記錄和建置），或者你已有一個或會自己寫。如果你的 <code>.gitignore</code> 缺少規則，或被排除的檔案仍儲存在 Git 中（如 <code>.rpyc</code>），面板會提示你並一鍵修復。</li>
   </ul>
   <h3>第一次把小說放到 GitHub</h3>
   <ol>
-    <li>如果專案還沒有使用 Git，點選<em>建立儲存庫</em>（會加入 <code>.gitignore</code>，排除 Ren'Py 自動產生的檔案），然後進行第一次提交。</li>
+    <li>如果專案還沒有使用 Git，點選<em>建立儲存庫</em>，然後進行第一次提交。</li>
     <li>點選<em>在 GitHub 上建立儲存庫</em>，建立一個空的儲存庫並複製它的網址。</li>
     <li>把網址貼到面板中，點選<em>連接並推送</em>。</li>
   </ol>

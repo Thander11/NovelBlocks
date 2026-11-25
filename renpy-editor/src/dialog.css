@@ -64,6 +64,7 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.app-dialog-detail { max-height: 280px; overflow-y: auto; }
 .app-dialog-detail:empty { display: none; }
 .app-dialog-buttons {
   display: flex;

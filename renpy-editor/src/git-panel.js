@@ -180,6 +180,16 @@ function gitBannersHtml() {
   if (s.stash) out.push(`<div class="git-banner"><div>${icon('history', 14)} ${escHtml(t('git_stash_here', s.branch))}</div>
       <div class="git-inline"><button class="btn btn-primary btn-sm" onclick="gitStashPop()">${escHtml(t('git_stash_restore'))}</button>
       <button class="btn btn-secondary btn-sm" onclick="gitStashDrop()">${escHtml(t('git_stash_drop'))}</button></div></div>`);
+  const ig = s.ignore;
+  if (ig && ig.missing.length && !gitSkipped('rules')) out.push(`<div class="git-banner">
+      <div>${icon('info', 14)} ${escHtml(t(ig.exists ? 'git_ignore_banner_missing' : 'git_ignore_banner_none', ig.missing.length))}</div>
+      <div class="git-inline"><button class="btn btn-primary btn-sm" onclick="gitWriteGitignore()">${escHtml(t(ig.exists ? 'git_ignore_add' : 'git_ignore_create'))}</button>
+      <button class="btn btn-secondary btn-sm" onclick="gitShowIgnoreRules()">${escHtml(t('git_ignore_see'))}</button>
+      <button class="btn btn-secondary btn-sm" onclick="gitSkip('rules')">${escHtml(t('git_ignore_no_thanks'))}</button></div></div>`);
+  if (ig && ig.tracked && !gitSkipped('tracked') && !s.merging) out.push(`<div class="git-banner">
+      <div>${icon('info', 14)} ${escHtml(t('git_ignore_tracked', ig.tracked, ig.trackedSample[0] || ''))}</div>
+      <div class="git-inline"><button class="btn btn-primary btn-sm" onclick="gitUntrackIgnored()">${escHtml(t('git_ignore_untrack'))}</button>
+      <button class="btn btn-secondary btn-sm" onclick="gitSkip('tracked')">${escHtml(t('git_ignore_no_thanks'))}</button></div></div>`);
   if (!s.remote) out.push(`<form class="git-banner" onsubmit="event.preventDefault(); gitConnectRemote()">
       <div>${escHtml(t('git_remote_hint'))}</div>
       <div class="git-inline"><button type="button" class="btn btn-secondary btn-sm" onclick="window.api.git('open-new-repo', ${escHtml(JSON.stringify(s.name))})">${icon('external', 13)}${escHtml(t('git_create_on_github'))}</button></div>
@@ -517,6 +527,69 @@ async function gitInit() {
   const r = await window.api.git('init');
   if (!r.ok) { gitError(r); return; }
   notify(t('git_repo_created'), 'ok');
+  await gitRefresh();
+  // Right away: a .gitignore for Ren'Py, or not (the user may have one or want to write it)
+  await gitOfferGitignore();
+}
+
+// ── The .gitignore ──
+
+const GIT_IGNORE_GROUPS = ['renpy', 'saves', 'logs', 'builds', 'novelblocks', 'system'];
+const gitIgnoreComments = () => Object.fromEntries(GIT_IGNORE_GROUPS.map(g => [g, t('git_ignore_group_' + g)]));
+const gitSkipKey = (kind) => `nbGitIgnoreSkip:${gitState && gitState.root}:${kind}`;
+const gitSkipped = (kind) => { try { return localStorage.getItem(gitSkipKey(kind)) === '1'; } catch (e) { return false; } };
+function gitSkip(kind) {
+  try { localStorage.setItem(gitSkipKey(kind), '1'); } catch (e) { /* only a preference */ }
+  renderGit();
+}
+
+// The missing rules, each group with what it is for
+async function gitIgnoreDetail(missing) {
+  const groups = await window.api.git('gitignore-rules');
+  return groups.map(g => {
+    const mine = g.rules.filter(r => missing.includes(r));
+    return mine.length ? `# ${t('git_ignore_group_' + g.group)}\n${mine.join('\n')}` : '';
+  }).filter(Boolean).join('\n\n');
+}
+
+// Asks whether to create the .gitignore (or add what it lacks); "no" isn't asked again here
+async function gitOfferGitignore() {
+  const ig = gitState && gitState.ignore;
+  if (!ig || !ig.missing.length) return;
+  const choice = await showDialog({
+    title: '.gitignore',
+    message: t(ig.exists ? 'git_ignore_ask_add' : 'git_ignore_ask_new', ig.missing.length),
+    detail: await gitIgnoreDetail(ig.missing),
+    type: 'question',
+    buttons: [t(ig.exists ? 'git_ignore_keep' : 'git_ignore_no_new'), t(ig.exists ? 'git_ignore_add' : 'git_ignore_create')],
+    defaultId: 1, cancelId: 0
+  });
+  if (choice !== 1) { gitSkip('rules'); return; }
+  await gitWriteGitignore();
+}
+
+async function gitWriteGitignore() {
+  const r = await window.api.git('gitignore', gitIgnoreComments(), t('git_ignore_added_by'));
+  if (!r.ok) { gitError(r); return; }
+  notify(t('git_ignore_done', r.added), 'ok');
+  await gitRefresh();
+}
+
+async function gitShowIgnoreRules() {
+  const ig = gitState.ignore;
+  const choice = await showDialog({ title: '.gitignore', message: t('git_ignore_rules_title'), detail: await gitIgnoreDetail(ig.missing),
+    type: 'info', buttons: [t('cancel'), t(ig.exists ? 'git_ignore_add' : 'git_ignore_create')], defaultId: 1, cancelId: 0 });
+  if (choice === 1) gitWriteGitignore();
+}
+
+// Files the .gitignore excludes but Git still keeps (committed before the rule)
+async function gitUntrackIgnored() {
+  const ig = gitState.ignore;
+  if (!await showConfirm(t('git_ignore_untrack_confirm', ig.tracked), { detail: ig.trackedSample.join('\n') + (ig.tracked > ig.trackedSample.length ? '\n…' : '') })) return;
+  const r = await window.api.git('untrack-ignored');
+  if (!r.ok) { gitError(r); return; }
+  notify(t('git_ignore_untracked', r.count), 'ok');
+  gitTab = 'changes';
   await gitRefresh();
 }
 

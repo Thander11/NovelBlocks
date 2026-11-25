@@ -329,10 +329,11 @@
     <li><strong>Sincronizar:</strong> o botão ao lado do branch faz o que for preciso: <em>Publicar</em>, <em>Enviar</em> seus commits, <em>Trazer</em> os do GitHub ou <em>Buscar alterações</em>.</li>
     <li><strong>Conflitos:</strong> se ao mesclar um arquivo mudou nos dois branches, escolha qual versão fica e clique em <em>Terminar a mesclagem</em>.</li>
     <li><strong>Mesclar:</strong> clique no botão de mesclar na barra do painel (ou em <em>Mesclar outro branch em…</em> no menu de branches) e escolha o branch cujos commits você quer adicionar ao atual, inclusive os que só estão no GitHub.</li>
+    <li><strong>.gitignore:</strong> ao criar o repositório, o editor pergunta se você quer um <code>.gitignore</code> para o Ren'Py (para não enviar os arquivos que o Ren'Py gera sozinho, os jogos salvos, os registros nem os builds), ou se já tem um ou vai escrevê-lo. Se faltarem regras no seu <code>.gitignore</code>, ou se arquivos excluídos continuarem guardados no Git (como os <code>.rpyc</code>), o painel avisa e corrige com um botão.</li>
   </ul>
   <h3>Colocar sua novel no GitHub pela primeira vez</h3>
   <ol>
-    <li>Se o projeto ainda não usa o Git, clique em <em>Criar repositório</em> (um <code>.gitignore</code> deixa de fora os arquivos que o Ren'Py gera sozinho) e faça seu primeiro commit.</li>
+    <li>Se o projeto ainda não usa o Git, clique em <em>Criar repositório</em> e faça seu primeiro commit.</li>
     <li>Clique em <em>Criar repositório no GitHub</em>, crie-o vazio e copie o endereço.</li>
     <li>Cole-o no painel e clique em <em>Conectar e enviar</em>.</li>
   </ol>

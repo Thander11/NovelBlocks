@@ -329,10 +329,11 @@
     <li><strong>Sync:</strong> the button next to the branch does what's needed: <em>Publish</em>, <em>Push</em> your commits, <em>Pull</em> GitHub's or <em>Fetch</em>.</li>
     <li><strong>Conflicts:</strong> if a file changed on both branches when merging, choose which version stays and click <em>Finish merge</em>.</li>
     <li><strong>Merge:</strong> click the merge button in the panel's bar (or <em>Merge another branch into…</em> in the branch menu) and choose the branch whose commits you want to add to the current one, also those only on GitHub.</li>
+    <li><strong>.gitignore:</strong> when creating the repository, the editor asks whether you want a <code>.gitignore</code> for Ren'Py (so the files Ren'Py makes by itself, saved games, logs and builds aren't pushed), or whether you have one or will write it. If your <code>.gitignore</code> lacks rules, or excluded files are still kept in Git (like <code>.rpyc</code>), the panel tells you and fixes it with a button.</li>
   </ul>
   <h3>Putting your novel on GitHub for the first time</h3>
   <ol>
-    <li>If the project doesn't use Git yet, click <em>Create repository</em> (a <code>.gitignore</code> keeps out the files Ren'Py makes by itself) and make your first commit.</li>
+    <li>If the project doesn't use Git yet, click <em>Create repository</em> and make your first commit.</li>
     <li>Click <em>Create repository on GitHub</em>, create it empty and copy its address.</li>
     <li>Paste it in the panel and click <em>Connect and push</em>.</li>
   </ol>

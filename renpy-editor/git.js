@@ -19,24 +19,25 @@ const MAX_DIFF = 400 * 1024;
 const MAX_FILES = 3000;
 const STASH_TAG = 'novelblocks-changes';
 
-// What a Ren'Py project shouldn't keep in Git: files Ren'Py makes by itself
-const RENPY_GITIGNORE = `# Ren'Py: files it makes by itself
-*.rpyc
-*.rpymc
-*.rpyb
-game/cache/
-game/saves/
-log.txt
-traceback.txt
-errors.txt
-files.txt
-tmp/
-*-dists/
+// What a Ren'Py project shouldn't keep in Git, in groups. Each rule has a path
+// it must ignore: Git itself says whether the user's .gitignore already covers it
+// (written their way or not)
+const GITIGNORE_RULES = [
+  { group: 'renpy', rules: [['*.rpyc', 'game/script.rpyc'], ['*.rpymc', 'game/screens.rpymc'], ['*.rpyb', 'game/cache/bytecode.rpyb'], ['game/cache/', 'game/cache/shaders.txt']] },
+  { group: 'saves', rules: [['game/saves/', 'game/saves/1-1-LT1.save']] },
+  { group: 'logs', rules: [['log.txt', 'log.txt'], ['traceback.txt', 'traceback.txt'], ['errors.txt', 'errors.txt'], ['files.txt', 'files.txt'], ['lint.txt', 'lint.txt']] },
+  { group: 'builds', rules: [['*-dists/', 'novela-1.0-dists/novela-1.0-pc.zip'], ['tmp/', 'tmp/build.txt']] },
+  { group: 'novelblocks', rules: [['game/_novelblocks/', 'game/_novelblocks/warp.rpy'], ['.renpy-editor/', '.renpy-editor/changes.json']] },
+  { group: 'system', rules: [['.DS_Store', '.DS_Store'], ['Thumbs.db', 'game/images/Thumbs.db'], ['desktop.ini', 'desktop.ini']] },
+];
 
-# NovelBlocks: temporary files and backups of Claude's changes
-game/_novelblocks/
-.renpy-editor/
-`;
+// The text of a .gitignore with these rules; comments: { group: 'text' } in the user's language
+function gitignoreText(rules, comments) {
+  return GITIGNORE_RULES.map(g => {
+    const mine = g.rules.filter(([p]) => rules.includes(p)).map(([p]) => p);
+    return mine.length ? `# ${(comments && comments[g.group]) || g.group}\n${mine.join('\n')}\n` : '';
+  }).filter(Boolean).join('\n');
+}
 
 function setupGit({ getWindow, getProjectRoot, onFilesChanged }) {
   const send = (channel, data) => { const w = getWindow(); if (w && !w.isDestroyed()) w.webContents.send(channel, data); };
@@ -156,7 +157,22 @@ function setupGit({ getWindow, getProjectRoot, onFilesChanged }) {
       .filter(([, s]) => s.endsWith(`${STASH_TAG}:${st.branch}`)).map(([ref]) => ref)[0] || '' : '';
     const ident = await git(['config', 'user.email'], { cwd: root });
     st.identity = ok(ident) && !!ident.stdout.trim();
+    st.ignore = await gitignoreState(root);
     return st;
+  }
+
+  // The .gitignore: is there one, which recommended rules it lacks, and how many files
+  // it excludes are still kept in Git (committed before the rule was there)
+  async function gitignoreState(root) {
+    const file = path.join(root, '.gitignore');
+    const exists = fs.existsSync(file);
+    const all = GITIGNORE_RULES.flatMap(g => g.rules);
+    const check = await git(['check-ignore', '--no-index', '--stdin'], { cwd: root, input: all.map(([, sample]) => sample).join('\n') + '\n' });
+    const covered = new Set(check.stdout.split(/\r?\n/).map(l => l.trim()).filter(Boolean));
+    const missing = all.filter(([, sample]) => !covered.has(sample)).map(([p]) => p);
+    const tracked = await git(['ls-files', '-ci', '--exclude-standard', '-z'], { cwd: root });
+    const trackedFiles = ok(tracked) ? tracked.stdout.split('\0').filter(Boolean) : [];
+    return { exists, missing, tracked: trackedFiles.length, trackedSample: trackedFiles.slice(0, 8) };
   }
 
   // ── What changed in a file: the diff, or both images for a picture ──
@@ -224,10 +240,26 @@ function setupGit({ getWindow, getProjectRoot, onFilesChanged }) {
         return ok(r) ? { ok: true } : fail(r);
       }
       if (!paths || !paths.length) return { ok: false, error: 'no-files' };
-      const list = paths.join('\0') + '\0';
-      const add = await git(['add', '-A', '--pathspec-from-file=-', '--pathspec-file-nul'], { cwd: root, input: list });
-      if (!ok(add)) return fail(add);
-      const r = await git(['commit', '-F', msgFile, '--pathspec-from-file=-', '--pathspec-file-nul'], { cwd: root, input: list });
+      // The index gets exactly the chosen files, then a plain commit: files the user
+      // stopped tracking stay removed (adding them again would fail: they're ignored now)
+      const st = await status();
+      const chosen = new Set(paths);
+      const files = st.files || [];
+      const nul = (list) => list.join('\0') + '\0';
+      const stagedOut = files.filter(f => !chosen.has(f.path) && f.xy && f.xy[0] !== '.').map(f => f.path);
+      if (stagedOut.length) {
+        const out = st.empty
+          ? await git(['rm', '--cached', '-q', '--ignore-unmatch', '--pathspec-from-file=-', '--pathspec-file-nul'], { cwd: root, input: nul(stagedOut) })
+          : await git(['restore', '--staged', '--pathspec-from-file=-', '--pathspec-file-nul'], { cwd: root, input: nul(stagedOut) });
+        if (!ok(out)) return fail(out);
+      }
+      const toAdd = files.filter(f => chosen.has(f.path) && !(f.xy && f.xy[0] === 'D'))
+        .flatMap(f => f.kind === 'renamed' && f.orig ? [f.path, f.orig] : [f.path]);
+      if (toAdd.length) {
+        const add = await git(['add', '-A', '--pathspec-from-file=-', '--pathspec-file-nul'], { cwd: root, input: nul(toAdd) });
+        if (!ok(add)) return fail(add);
+      }
+      const r = await git(['commit', '-F', msgFile], { cwd: root });
       return ok(r) ? { ok: true } : fail(r);
     } finally {
       fs.rm(msgFile, { force: true }, () => {});
@@ -412,10 +444,37 @@ function setupGit({ getWindow, getProjectRoot, onFilesChanged }) {
       let r = await git(['init', '-b', 'main'], { cwd: root });
       if (!ok(r)) r = await git(['init'], { cwd: root });
       if (!ok(r)) return fail(r);
-      const ignore = path.join(root, '.gitignore');
-      if (!fs.existsSync(ignore)) fs.writeFileSync(ignore, RENPY_GITIGNORE);
       return { ok: true };
     },
+    // The recommended rules: a new .gitignore, or the missing ones added at the end of the user's
+    'git-gitignore': async (_, comments, intro) => {
+      const root = (await repoRoot()) || getProjectRoot();
+      if (!root) return { ok: false, error: 'no-project' };
+      const file = path.join(root, '.gitignore');
+      const st = await gitignoreState(root);
+      if (!st.missing.length) return { ok: true, added: 0 };
+      const block = gitignoreText(st.missing, comments);
+      if (!fs.existsSync(file)) fs.writeFileSync(file, block);
+      else {
+        const old = fs.readFileSync(file, 'utf8');
+        const eol = old.includes('\r\n') ? '\r\n' : '\n';
+        const text = (old.length && !/\n$/.test(old) ? eol : '') + eol + (intro ? `# ${intro}` + eol : '') + block.replace(/\n/g, eol);
+        fs.appendFileSync(file, text);
+      }
+      return { ok: true, added: st.missing.length };
+    },
+    // Files the .gitignore excludes stop being kept in Git; they stay on disk
+    'git-untrack-ignored': async () => {
+      const root = await repoRoot();
+      if (!root) return { ok: false, error: 'no-repo' };
+      const list = await git(['ls-files', '-ci', '--exclude-standard', '-z'], { cwd: root });
+      if (!ok(list)) return fail(list);
+      const files = list.stdout.split('\0').filter(Boolean);
+      if (!files.length) return { ok: true, count: 0 };
+      const r = await git(['rm', '--cached', '-q', '--pathspec-from-file=-', '--pathspec-file-nul'], { cwd: root, input: files.join('\0') + '\0' });
+      return ok(r) ? { ok: true, count: files.length } : fail(r);
+    },
+    'git-gitignore-rules': () => GITIGNORE_RULES.map(g => ({ group: g.group, rules: g.rules.map(([p]) => p) })),
     'git-set-remote': async (_, url) => {
       const u = String(url || '').trim();
       if (!/^(https:\/\/|git@|ssh:\/\/)\S+$/.test(u)) return { ok: false, error: 'bad-url' };
@@ -439,4 +498,4 @@ function setupGit({ getWindow, getProjectRoot, onFilesChanged }) {
   for (const [channel, fn] of Object.entries(handlers)) ipcMain.handle(channel, fn);
 }
 
-module.exports = { setupGit, RENPY_GITIGNORE };
+module.exports = { setupGit, GITIGNORE_RULES };

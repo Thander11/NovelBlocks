@@ -329,10 +329,11 @@
     <li><strong>Sincronizza:</strong> il pulsante accanto al branch fa ciò che serve: <em>Pubblica</em>, <em>Carica</em> i tuoi commit, <em>Scarica</em> quelli di GitHub o <em>Cerca modifiche</em>.</li>
     <li><strong>Conflitti:</strong> se durante un'unione un file è cambiato in entrambi i branch, scegli quale versione resta e clicca <em>Concludi l'unione</em>.</li>
     <li><strong>Unire:</strong> clicca il pulsante di unione nella barra del pannello (o <em>Unisci un altro branch in…</em> nel menu dei branch) e scegli il branch i cui commit vuoi aggiungere a quello attuale, anche quelli solo su GitHub.</li>
+    <li><strong>.gitignore:</strong> quando crei il repository, l'editor chiede se vuoi un <code>.gitignore</code> per Ren'Py (per non caricare i file che Ren'Py crea da solo, i salvataggi, i registri né le build), oppure se ne hai già uno o lo scriverai tu. Se al tuo <code>.gitignore</code> mancano regole, o file esclusi sono ancora conservati in Git (come i <code>.rpyc</code>), il pannello te lo dice e lo sistema con un pulsante.</li>
   </ul>
   <h3>Caricare la tua novel su GitHub per la prima volta</h3>
   <ol>
-    <li>Se il progetto non usa ancora Git, clicca <em>Crea repository</em> (un <code>.gitignore</code> esclude i file che Ren'Py genera da solo) e fai il primo commit.</li>
+    <li>Se il progetto non usa ancora Git, clicca <em>Crea repository</em> e fai il primo commit.</li>
     <li>Clicca <em>Crea repository su GitHub</em>, crealo vuoto e copia il suo indirizzo.</li>
     <li>Incollalo nel pannello e clicca <em>Collega e carica</em>.</li>
   </ol>
