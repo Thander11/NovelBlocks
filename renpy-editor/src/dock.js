@@ -18,6 +18,7 @@ const DOCK_PANELS = {
   code:    { title: 'code_preview',   icon: 'code',     nodes: ['code-header', 'code-preview'] },
   manual:  { title: 'manual',         icon: 'book',     nodes: ['manual-screen'] },
   claude:  { title: 'chat_title',     icon: 'message',  nodes: ['claude-chat'] },
+  git:     { title: 'git_title',      icon: 'git-branch', nodes: ['git-panel'] },
 };
 const DOCK_DEFAULT_OPEN = ['files', 'palette', 'blocks', 'scene', 'code'];
 

@@ -319,6 +319,25 @@
   <p>Prima di ogni modifica, l'editor salva una copia dei file coinvolti e la annota in <strong>{{claude_changes}}</strong> (nella stessa sezione delle {{settings}}). Da lì puoi <strong>annullare</strong> qualsiasi modifica; se il file è stato modificato dopo, ti avvisa prima. A ogni modifica di Claude appare un avviso, e se modifica il label che hai aperto, l'editor lo ricarica (o ti chiede quale versione tenere se avevi modifiche non salvate).</p>
 </section>
 
+<section id="git">
+  <h2>Git e GitHub</h2>
+  <p>Con <strong>Git e GitHub</strong> (nella barra laterale) conservi le versioni della tua novel e la carichi su GitHub, come con GitHub Desktop. Usa il Git installato sul tuo computer; la prima volta che carichi, Git apre una finestra per accedere a GitHub. L'editor non vede mai la tua password.</p>
+  <ul>
+    <li><strong>Modifiche:</strong> i file cambiati dall'ultimo commit. Cliccane uno per vedere cosa è cambiato (in verde le aggiunte, in rosso le rimozioni; per le immagini, prima e dopo). Seleziona quelli da salvare, scrivi un riepilogo e clicca <em>Commit</em>. Con il tasto destro puoi scartare le modifiche di un file.</li>
+    <li><strong>Cronologia:</strong> tutti i commit, con ciò che è cambiato in ciascuno. L'ultimo, finché non è su GitHub, si può <em>annullare</em>: le sue modifiche tornano nell'elenco.</li>
+    <li><strong>Branch:</strong> clicca il branch attuale per passare a un altro, crearne uno nuovo (scrivi il nome e clicca <em>Nuovo branch</em>), unirne un altro in quello attuale o eliminarlo. Se hai modifiche quando cambi branch, scegli se portarle con te o lasciarle nel branch dove eri.</li>
+    <li><strong>Sincronizza:</strong> il pulsante accanto al branch fa ciò che serve: <em>Pubblica</em>, <em>Carica</em> i tuoi commit, <em>Scarica</em> quelli di GitHub o <em>Cerca modifiche</em>.</li>
+    <li><strong>Conflitti:</strong> se durante un'unione un file è cambiato in entrambi i branch, scegli quale versione resta e clicca <em>Concludi l'unione</em>.</li>
+  </ul>
+  <h3>Caricare la tua novel su GitHub per la prima volta</h3>
+  <ol>
+    <li>Se il progetto non usa ancora Git, clicca <em>Crea repository</em> (un <code>.gitignore</code> esclude i file che Ren'Py genera da solo) e fai il primo commit.</li>
+    <li>Clicca <em>Crea repository su GitHub</em>, crealo vuoto e copia il suo indirizzo.</li>
+    <li>Incollalo nel pannello e clicca <em>Collega e carica</em>.</li>
+  </ol>
+  <p>Puoi anche <em>Clonare</em> un repository da GitHub: viene scaricato e aperto nell'editor. Quando cambi branch o scarichi modifiche, l'editor rilegge i file; se la scena aperta ha modifiche non salvate, ti avvisa prima.</p>
+</section>
+
 <section id="files">
   <h2>File creati dall'editor</h2>
   <table>

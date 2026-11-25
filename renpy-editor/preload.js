@@ -1,5 +1,9 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
+const GIT_CALLS = ['status', 'diff', 'commit', 'log', 'commit-files', 'branches', 'checkout', 'delete-branch', 'merge', 'merge-abort',
+  'resolve', 'sync', 'undo-commit', 'discard', 'stash-pop', 'stash-drop', 'init', 'set-remote', 'set-identity', 'clone',
+  'open-download', 'open-new-repo', 'open-url'];
+
 contextBridge.exposeInMainWorld('api', {
   // Project
   selectProjectFolder: () => ipcRenderer.invoke('select-project-folder'),
@@ -116,6 +120,11 @@ contextBridge.exposeInMainWorld('api', {
   onReloadData: (cb) => ipcRenderer.on('reload-data', cb),
   onSettingsChanged: (cb) => ipcRenderer.on('settings-changed', (_, s) => cb(s)),
   onFileChanged: (cb) => ipcRenderer.on('file-changed', (_, filename) => cb(filename)),
+  openProjectPath: (folder) => ipcRenderer.invoke('open-project-path', folder),
+  // Git and GitHub (git.js): git(name, ...args) calls 'git-<name>'
+  git: (name, ...args) => GIT_CALLS.includes(name) ? ipcRenderer.invoke('git-' + name, ...args) : Promise.reject(new Error('unknown git call')),
+  onGitProgress: (cb) => ipcRenderer.on('git-progress', (_, p) => cb(p)),
+  onGitFilesChanged: (cb) => ipcRenderer.on('git-files-changed', () => cb()),
   onProjectCreationProgress: (cb) => ipcRenderer.on('project-creation-progress', (_, step) => cb(step)),
   onRenpyInstallProgress: (cb) => ipcRenderer.on('renpy-install-progress', (_, data) => cb(data)),
   // Themed dialogs requested by the main process: cb(opts) resolves with the pressed button index

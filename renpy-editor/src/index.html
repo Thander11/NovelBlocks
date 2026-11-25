@@ -32,6 +32,7 @@
     <button class="sb-item" onclick="openBuildDialog()"><span class="icon" data-icon="package" data-icon-size="18"></span><span data-i18n="build_game">Compilar juego</span></button>
     <div class="sb-bottom">
       <button class="btn btn-primary sb-play" onclick="launchProjectFromEditor()"><span class="icon" data-icon="play" data-icon-size="13"></span><span data-i18n="launch_project">Iniciar juego</span></button>
+      <button class="sb-item" onclick="openGitPanel()"><span class="icon" data-icon="git-branch" data-icon-size="18"></span><span data-i18n="git_title">Git y GitHub</span></button>
       <button class="sb-item" onclick="openClaudeChat()"><span class="icon" data-icon="message" data-icon-size="18"></span><span data-i18n="chat_title">Chat con Claude</span></button>
       <button class="sb-item" onclick="openCheckpointList()"><span class="icon" data-icon="flag" data-icon-size="18"></span><span data-i18n="checkpoint_list_title">Checkpoints</span></button>
       <button class="sb-item" onclick="openReport()"><span class="icon" data-icon="message" data-icon-size="18"></span><span data-i18n="report_button">Reportar o sugerir</span></button>
@@ -287,6 +288,8 @@
       </div>
     </section>
     <!-- Chat with Claude (a dockable panel, see src/claude-chat.js) -->
+    <!-- Git and GitHub (a dockable panel, see src/git-panel.js) -->
+    <section id="git-panel" aria-label="Git"></section>
     <section id="claude-chat" aria-labelledby="chat-heading">
       <div class="chat-head">
         <span id="chat-heading" class="chat-head-title" data-i18n="chat_title">Chat con IA</span>
@@ -482,6 +485,7 @@
   <script src="block-shortcuts.js"></script>
   <script src="dock.js"></script>
   <script src="claude-chat.js"></script>
+  <script src="git-panel.js"></script>
   <script src="updates.js"></script>
   <script src="credits.js"></script>
   <script src="checkpoints.js"></script>

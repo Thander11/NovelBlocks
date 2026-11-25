@@ -44,6 +44,7 @@
       "claude-chat.js",
       "acp-agents.js",
       "console-window.js",
+      "git.js",
       "report.config.json",
       "src/**/*",
       "package.json",

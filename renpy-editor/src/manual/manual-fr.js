@@ -319,6 +319,25 @@
   <p>Avant chaque modification, l'éditeur garde une copie des fichiers concernés et la note dans <strong>{{claude_changes}}</strong> (dans la même section des {{settings}}). De là, tu peux <strong>annuler</strong> n'importe quelle modification ; si le fichier a été modifié ensuite, il te prévient d'abord. Une notification apparaît à chaque modification de Claude, et s'il modifie le label ouvert, l'éditeur le recharge (ou te demande quelle version garder si tu avais des modifications non enregistrées).</p>
 </section>
 
+<section id="git">
+  <h2>Git et GitHub</h2>
+  <p>Avec <strong>Git et GitHub</strong> (dans la barre latérale), tu gardes des versions de ton visual novel et tu le mets sur GitHub, comme avec GitHub Desktop. Il utilise le Git installé sur ton ordinateur ; la première fois que tu envoies, Git ouvre une fenêtre pour te connecter à GitHub. L'éditeur ne voit jamais ton mot de passe.</p>
+  <ul>
+    <li><strong>Changements :</strong> les fichiers modifiés depuis le dernier commit. Clique sur l'un d'eux pour voir ce qui a changé (ajouts en vert, suppressions en rouge ; pour les images, avant et après). Coche ceux à garder, écris un résumé et clique sur <em>Commit</em>. Un clic droit permet de jeter les changements d'un fichier.</li>
+    <li><strong>Historique :</strong> tous les commits, avec ce qui a changé dans chacun. Le dernier, tant qu'il n'est pas sur GitHub, peut être <em>annulé</em> : ses changements reviennent dans la liste.</li>
+    <li><strong>Branches :</strong> clique sur la branche actuelle pour en changer, en créer une (écris son nom et clique sur <em>Nouvelle branche</em>), en fusionner une autre dans l'actuelle ou la supprimer. Si tu as des changements en changeant de branche, tu choisis de les emmener ou de les laisser sur la branche où tu étais.</li>
+    <li><strong>Synchroniser :</strong> le bouton à côté de la branche fait ce qu'il faut : <em>Publier</em>, <em>Envoyer</em> tes commits, <em>Récupérer</em> ceux de GitHub ou <em>Chercher des changements</em>.</li>
+    <li><strong>Conflits :</strong> si un fichier a changé dans les deux branches lors d'une fusion, choisis la version qui reste et clique sur <em>Terminer la fusion</em>.</li>
+  </ul>
+  <h3>Mettre ton visual novel sur GitHub pour la première fois</h3>
+  <ol>
+    <li>Si le projet n'utilise pas encore Git, clique sur <em>Créer le dépôt</em> (un <code>.gitignore</code> écarte les fichiers que Ren'Py génère seul) et fais ton premier commit.</li>
+    <li>Clique sur <em>Créer le dépôt sur GitHub</em>, crée-le vide et copie son adresse.</li>
+    <li>Colle-la dans le panneau et clique sur <em>Relier et envoyer</em>.</li>
+  </ol>
+  <p>Tu peux aussi <em>Cloner</em> un dépôt GitHub : il est téléchargé et ouvert dans l'éditeur. Quand tu changes de branche ou récupères des changements, l'éditeur relit les fichiers ; si la scène ouverte a des changements non enregistrés, il te prévient avant.</p>
+</section>
+
 <section id="files">
   <h2>Fichiers créés par l'éditeur</h2>
   <table>

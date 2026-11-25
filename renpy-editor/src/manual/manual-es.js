@@ -319,6 +319,25 @@
   <p>Antes de cada cambio, el editor guarda una copia de los archivos afectados y lo apunta en <strong>Cambios de Claude</strong> (en la misma sección de Ajustes). Desde ahí puedes <strong>deshacer</strong> cualquier cambio; si el archivo se modificó después, te avisa antes. Cada vez que Claude cambia algo aparece un aviso, y si cambia el label que tienes abierto, el editor lo recarga (o te pregunta qué versión quieres si tenías cambios sin guardar).</p>
 </section>
 
+<section id="git">
+  <h2>Git y GitHub</h2>
+  <p>Con <strong>Git y GitHub</strong> (en la barra lateral) guardas versiones de tu novela y la subes a GitHub, como con GitHub Desktop. Usa el Git instalado en tu equipo; la primera vez que subas algo, Git abrirá una ventana para iniciar sesión en GitHub. El editor nunca ve tu contraseña.</p>
+  <ul>
+    <li><strong>Cambios:</strong> la lista de archivos que han cambiado desde el último commit. Pulsa uno para ver qué cambió (en verde lo añadido, en rojo lo quitado; en las imágenes, el antes y el después). Marca los que quieras guardar, escribe un resumen y pulsa <em>Commit</em>. Con clic derecho puedes descartar los cambios de un archivo.</li>
+    <li><strong>Historial:</strong> todos los commits, con lo que cambió en cada uno. El último, mientras no esté en GitHub, se puede <em>Deshacer</em>: sus cambios vuelven a la lista.</li>
+    <li><strong>Ramas:</strong> pulsa la rama actual para cambiar a otra, crear una nueva (escribe su nombre y pulsa <em>Nueva rama</em>), fusionar otra en la actual o borrarla. Si tienes cambios al cambiar de rama, eliges llevártelos o dejarlos guardados en la rama donde estabas.</li>
+    <li><strong>Sincronizar:</strong> el botón de al lado de la rama hace lo que toque: <em>Publicar</em>, <em>Subir</em> tus commits, <em>Traer</em> los de GitHub o <em>Buscar cambios</em>.</li>
+    <li><strong>Conflictos:</strong> si al fusionar un archivo cambió en las dos ramas, elige qué versión se queda y pulsa <em>Terminar la fusión</em>.</li>
+  </ul>
+  <h3>Subir tu novela a GitHub por primera vez</h3>
+  <ol>
+    <li>Si el proyecto aún no usa Git, pulsa <em>Crear repositorio</em> (se añade un <code>.gitignore</code> para que no se suban los archivos que Ren'Py genera solo) y haz tu primer commit.</li>
+    <li>Pulsa <em>Crear repositorio en GitHub</em>, créalo vacío y copia su dirección.</li>
+    <li>Pégala en el panel y pulsa <em>Conectar y subir</em>.</li>
+  </ol>
+  <p>También puedes <em>Clonar</em> un repositorio de GitHub: se descarga y se abre en el editor. Al cambiar de rama o traer cambios, el editor vuelve a leer los archivos; si la escena abierta tiene cambios sin guardar, te avisa antes.</p>
+</section>
+
 <section id="files">
   <h2>Qué archivos crea el editor</h2>
   <table>

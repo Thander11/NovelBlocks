@@ -45,6 +45,8 @@ electron.app.whenReady().then(async () => {
       const st = await js(`window.api.claudeChatStatus('${agent}')`).catch(e => ({ error: String(e) }));
       check(`chat status: ${agent}`, st && 'installed' in st, JSON.stringify(st));
     }
+    const git = await js("window.api.git('status')").catch(e => ({ error: String(e) }));
+    check('git status answers', git && 'project' in git, JSON.stringify(git));
     await js('openManual()').catch(e => errors.push('openManual: ' + e));
     await wait(1500);
     check('manual opens', await js(`!!dock.getPanel('manual')`).catch(() => false));

@@ -10,6 +10,7 @@ const { createChangeLog } = require('./mcp-changes');
 const { setupUpdates } = require('./updater');
 const { setupAndroid } = require('./android');
 const { setupClaudeChat } = require('./claude-chat');
+const { setupGit } = require('./git');
 const CharactersFile = require('./src/characters-file');
 
 let mainWindow = null;
@@ -134,6 +135,12 @@ app.whenReady().then(() => {
       if (!chatMcpServer.running) { try { await chatMcpServer.start(0, chatMcpToken); } catch (e) { return null; } }
       return { running: true, url: `http://127.0.0.1:${chatMcpServer.port}/mcp`, token: chatMcpToken, toolNames: chatTools.map(t => t.name) };
     }
+  });
+  // Git and GitHub for the open project (src/git-panel.js)
+  setupGit({
+    getWindow: () => mainWindow,
+    getProjectRoot: () => currentGamePath ? getProjectRootFromGamePath(currentGamePath) : '',
+    onFilesChanged: () => { if (mainWindow) mainWindow.webContents.send('git-files-changed'); }
   });
   setupAndroid({
     getWindow: () => mainWindow,
@@ -700,7 +707,14 @@ ipcMain.handle('select-project-folder', async () => {
     defaultPath: settings.lastProjectPath || undefined
   });
   if (result.canceled || !result.filePaths.length) return null;
-  let selectedPath = result.filePaths[0];
+  return openProjectAt(result.filePaths[0]);
+});
+
+// ── A project by its folder (e.g. one just cloned from GitHub) ──
+ipcMain.handle('open-project-path', (_, folder) => folder && fs.existsSync(folder) ? openProjectAt(folder) : null);
+
+async function openProjectAt(folder) {
+  let selectedPath = folder;
 
   // Try to find game/ subfolder
   const gameSub = path.join(selectedPath, 'game');
@@ -721,7 +735,7 @@ ipcMain.handle('select-project-folder', async () => {
   startFileWatcher(currentGamePath);
 
   return currentGamePath;
-});
+}
 
 // ── Re-select current project folder (no dialog) ──
 ipcMain.handle('reselect-project-folder', async () => {

@@ -319,6 +319,25 @@
   <p>Vor jeder Änderung sichert der Editor die betroffenen Dateien und vermerkt sie unter <strong>{{claude_changes}}</strong> (im selben Bereich der {{settings}}). Dort kannst du jede Änderung <strong>rückgängig machen</strong>; wurde die Datei danach bearbeitet, warnt er dich vorher. Bei jeder Änderung durch Claude erscheint ein Hinweis, und ändert Claude das geöffnete label, lädt der Editor es neu (oder fragt, welche Version du willst, falls du ungespeicherte Änderungen hattest).</p>
 </section>
 
+<section id="git">
+  <h2>Git und GitHub</h2>
+  <p>Mit <strong>Git und GitHub</strong> (in der Seitenleiste) speicherst du Versionen deiner Novel und lädst sie auf GitHub hoch, wie mit GitHub Desktop. Es nutzt das auf deinem Computer installierte Git; beim ersten Hochladen öffnet Git ein Fenster zur Anmeldung bei GitHub. Der Editor sieht dein Passwort nie.</p>
+  <ul>
+    <li><strong>Änderungen:</strong> die seit dem letzten Commit geänderten Dateien. Klicke eine an, um zu sehen, was sich geändert hat (Hinzugefügtes grün, Entferntes rot; bei Bildern vorher und nachher). Markiere die gewünschten, schreibe eine Zusammenfassung und klicke auf <em>Commit</em>. Mit Rechtsklick verwirfst du die Änderungen einer Datei.</li>
+    <li><strong>Verlauf:</strong> alle Commits mit ihren Änderungen. Den letzten kannst du, solange er nicht auf GitHub ist, <em>rückgängig</em> machen: Seine Änderungen kommen zurück in die Liste.</li>
+    <li><strong>Branches:</strong> Klicke auf den aktuellen Branch, um zu wechseln, einen neuen zu erstellen (Namen eingeben und <em>Neuer Branch</em> klicken), einen anderen in den aktuellen zusammenzuführen oder ihn zu löschen. Hast du beim Wechseln Änderungen, wählst du, ob sie mitkommen oder auf dem bisherigen Branch bleiben.</li>
+    <li><strong>Synchronisieren:</strong> Der Knopf neben dem Branch macht das Passende: <em>Veröffentlichen</em>, deine Commits <em>hochladen</em>, die von GitHub <em>holen</em> oder <em>nach Änderungen suchen</em>.</li>
+    <li><strong>Konflikte:</strong> Wurde eine Datei beim Zusammenführen in beiden Branches geändert, wähle die Version, die bleibt, und klicke auf <em>Zusammenführung abschließen</em>.</li>
+  </ul>
+  <h3>Deine Novel zum ersten Mal auf GitHub hochladen</h3>
+  <ol>
+    <li>Nutzt das Projekt Git noch nicht, klicke auf <em>Repository erstellen</em> (eine <code>.gitignore</code> lässt die Dateien weg, die Ren'Py selbst erzeugt) und mach deinen ersten Commit.</li>
+    <li>Klicke auf <em>Repository auf GitHub erstellen</em>, erstelle es leer und kopiere seine Adresse.</li>
+    <li>Füge sie im Panel ein und klicke auf <em>Verbinden und hochladen</em>.</li>
+  </ol>
+  <p>Du kannst auch ein Repository von GitHub <em>klonen</em>: Es wird heruntergeladen und im Editor geöffnet. Beim Wechseln des Branches oder Holen von Änderungen liest der Editor die Dateien neu ein; hat die geöffnete Szene ungespeicherte Änderungen, warnt er dich vorher.</p>
+</section>
+
 <section id="files">
   <h2>Dateien, die der Editor anlegt</h2>
   <table>

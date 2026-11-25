@@ -319,6 +319,25 @@
   <p>Before every change, the editor keeps a copy of the affected files and logs it in <strong>Claude's changes</strong> (in the same Settings section). From there you can <strong>undo</strong> any change; if the file was edited afterwards, it warns you first. A notice appears every time Claude changes something, and if it changes the label you have open, the editor reloads it (or asks which version you want if you had unsaved changes).</p>
 </section>
 
+<section id="git">
+  <h2>Git and GitHub</h2>
+  <p>With <strong>Git and GitHub</strong> (in the sidebar) you keep versions of your novel and put it on GitHub, as with GitHub Desktop. It uses the Git installed on your computer; the first time you push, Git opens a window to sign in to GitHub. The editor never sees your password.</p>
+  <ul>
+    <li><strong>Changes:</strong> the files changed since the last commit. Click one to see what changed (added in green, removed in red; for pictures, before and after). Check the ones to keep, write a summary and click <em>Commit</em>. Right-click a file to discard its changes.</li>
+    <li><strong>History:</strong> every commit, with what changed in each. The last one, while it isn't on GitHub, can be <em>Undone</em>: its changes go back to the list.</li>
+    <li><strong>Branches:</strong> click the current branch to switch to another, create a new one (type its name and click <em>New branch</em>), merge another into the current one or delete it. If you have changes when switching, you choose to bring them or leave them on the branch you were on.</li>
+    <li><strong>Sync:</strong> the button next to the branch does what's needed: <em>Publish</em>, <em>Push</em> your commits, <em>Pull</em> GitHub's or <em>Fetch</em>.</li>
+    <li><strong>Conflicts:</strong> if a file changed on both branches when merging, choose which version stays and click <em>Finish merge</em>.</li>
+  </ul>
+  <h3>Putting your novel on GitHub for the first time</h3>
+  <ol>
+    <li>If the project doesn't use Git yet, click <em>Create repository</em> (a <code>.gitignore</code> keeps out the files Ren'Py makes by itself) and make your first commit.</li>
+    <li>Click <em>Create repository on GitHub</em>, create it empty and copy its address.</li>
+    <li>Paste it in the panel and click <em>Connect and push</em>.</li>
+  </ol>
+  <p>You can also <em>Clone</em> a repository from GitHub: it's downloaded and opened in the editor. When you switch branch or pull, the editor reads the files again; if the open scene has unsaved changes, it warns you first.</p>
+</section>
+
 <section id="files">
   <h2>Files the editor creates</h2>
   <table>
