@@ -4501,19 +4501,34 @@ async function launchProjectFromEditor() {
 // ═══════════════════════════════════════════════════════════════════
 let renpyInstalling = false;
 let renpyExecutablePath = '';
+let renpyInfo = null;         // { path, version, tested, testedVersion } of the Ren'Py in use
+
+function setRenpyInfo(info) {
+  renpyInfo = info && info.path ? info : null;
+  renpyExecutablePath = renpyInfo ? renpyInfo.path : '';
+  updateRenpyPathLabel();
+}
 
 function updateRenpyPathLabel() {
   const el = document.getElementById('setting-renpy-path');
   if (!el) return;
   el.textContent = renpyExecutablePath || t('renpy_not_installed_short');
   el.title = renpyExecutablePath || '';
+  // Its version, and a warning when it isn't the one NovelBlocks was tested with
+  const v = document.getElementById('setting-renpy-version');
+  if (!v) return;
+  if (!renpyInfo) { v.innerHTML = ''; v.className = 'renpy-version'; return; }
+  const ok = renpyInfo.tested;
+  v.className = 'renpy-version ' + (ok ? 'ok' : 'warn');
+  v.innerHTML = `${icon(ok ? 'check' : 'alert', 13)}<span>${escHtml(ok
+    ? t('renpy_version_tested', renpyInfo.version)
+    : t(renpyInfo.version ? 'renpy_version_untested' : 'renpy_version_unknown', renpyInfo.version, renpyInfo.testedVersion))}</span>`;
 }
 
 // On startup: if Ren'Py isn't found, explain that it's needed and offer to install it
 async function checkRenpyInstallation() {
   const st = await window.api.checkRenpy();
-  renpyExecutablePath = st.installed ? st.path : '';
-  updateRenpyPathLabel();
+  setRenpyInfo(st.installed ? st : null);
   if (st.installed) {
     if (st.detected) notify(t('renpy_detected', st.path), 'ok');
     return true;
@@ -4522,15 +4537,33 @@ async function checkRenpyInstallation() {
   return false;
 }
 
-function openRenpyDialog() {
+async function openRenpyDialog() {
+  const found = await window.api.listRenpyInstalls();
+  const tested = found.testedVersion;
+  // The SDKs on this computer: one click switches to another (e.g. back to the tested one)
+  const installs = found.list.length ? `
+    <div class="renpy-installs-title">${escHtml(t('renpy_installed_list'))}</div>
+    <ul class="renpy-installs">${found.list.map(r => {
+      const current = r.path.toLowerCase() === (found.current || '').toLowerCase();
+      return `<li class="renpy-install${current ? ' current' : ''}">
+        <span class="renpy-install-version">${escHtml(r.version ? 'Ren\'Py ' + r.version : t('renpy_version_unknown_short'))}</span>
+        ${r.tested ? `<span class="renpy-badge ok">${escHtml(t('renpy_badge_tested'))}</span>` : `<span class="renpy-badge">${escHtml(t('renpy_badge_untested'))}</span>`}
+        <span class="renpy-install-path" title="${escHtml(r.path)}">${escHtml(r.path)}</span>
+        ${current ? `<span class="renpy-install-current">${escHtml(t('renpy_in_use'))}</span>`
+          : `<button class="btn btn-secondary btn-sm" onclick="useRenpyInstall(${escHtml(JSON.stringify(r.path))})">${escHtml(t('renpy_use'))}</button>`}
+      </li>`;
+    }).join('')}</ul>` : '';
+  document.getElementById('renpy-title').textContent = t(renpyExecutablePath ? 'renpy_versions_title' : 'renpy_required_title');
   document.getElementById('renpy-body').innerHTML = `
-    <p class="renpy-msg">${t('renpy_missing_message')}</p>
+    <p class="renpy-msg">${t(renpyExecutablePath ? 'renpy_choose_message' : 'renpy_missing_message')}</p>
+    ${installs}
     <div class="renpy-actions">
-      <button class="btn btn-primary" onclick="installRenpyAutomatically()">${icon('export', 15)}${t('renpy_install_auto')}</button>
+      <button class="btn btn-primary" onclick="installRenpyAutomatically()">${icon('export', 15)}${t('renpy_install_tested', tested)}</button>
+      <button class="btn btn-secondary" onclick="installRenpyAutomatically(true)">${icon('export', 15)}${t('renpy_install_latest')}</button>
       <button class="btn btn-secondary" onclick="window.api.openRenpyWebsite()">🌐 ${t('renpy_go_website')}</button>
       <button class="btn btn-secondary" onclick="selectRenpyExecutableManually()">${icon('folder-open', 15)}${t('renpy_select_existing')}</button>
     </div>
-    <div class="np-hint">${t('renpy_install_hint')}</div>
+    <div class="np-hint">${t('renpy_install_hint_tested', tested)}</div>
     <div id="renpy-progress" class="renpy-progress" style="display:none;">
       <div class="renpy-progress-text" id="renpy-progress-text"></div>
       <div class="renpy-bar"><div id="renpy-bar-fill"></div></div>
@@ -4580,14 +4613,13 @@ function onRenpyInstallProgress(p) {
   }
 }
 
-async function installRenpyAutomatically() {
+async function installRenpyAutomatically(latest = false) {
   if (renpyInstalling) return;
   setRenpyDialogBusy(true);
-  const res = await window.api.installRenpy();
+  const res = await window.api.installRenpy({ latest });
   setRenpyDialogBusy(false);
   if (res?.ok) {
-    renpyExecutablePath = res.path;
-    updateRenpyPathLabel();
+    setRenpyInfo(res);
     notify(t('renpy_installed', res.version || ''), 'ok');
     document.getElementById('renpy-overlay').classList.remove('open');
     return;
@@ -4604,11 +4636,19 @@ async function installRenpyAutomatically() {
 }
 
 async function selectRenpyExecutableManually() {
-  const exe = await window.api.selectRenpyExecutable();
-  if (!exe) return;
-  renpyExecutablePath = exe;
-  updateRenpyPathLabel();
+  const info = await window.api.selectRenpyExecutable();
+  if (!info) return;
+  setRenpyInfo(info);
   notify(t('renpy_path_saved'), 'ok');
+  document.getElementById('renpy-overlay').classList.remove('open');
+}
+
+// Another SDK of this computer becomes the one the editor uses
+async function useRenpyInstall(exe) {
+  const info = await window.api.useRenpyExecutable(exe);
+  if (!info) return;
+  setRenpyInfo(info);
+  notify(t('renpy_switched', info.version || exe), 'ok');
   document.getElementById('renpy-overlay').classList.remove('open');
 }
 

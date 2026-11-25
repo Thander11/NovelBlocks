@@ -18,7 +18,8 @@
   <h3>需要准备什么</h3>
   <p>要<strong>测试游戏</strong>、<strong>新建项目</strong>和<strong>构建</strong>，电脑上需要有 Ren'Py（SDK）。如果编辑器找不到它，会提供三个选项：</p>
   <ul>
-    <li><strong>{{renpy_install_auto}}：</strong>从 renpy.org 下载最新版本（约 160 MB），检查文件是否完好，并安装到你选择的文件夹。</li>
+    <li><strong>下载并安装 Ren'Py 8.3.4（推荐）：</strong>从 renpy.org 下载与 NovelBlocks 一起测试过的版本（约 155 MB），检查文件是否完好，并安装到你选择的文件夹。也可以安装最新版本，尽管它未经测试。</li>
+    <li><strong>版本：</strong>在<em>设置 → Ren'Py</em> 中可以看到编辑器使用的版本以及是否为测试过的版本。如果新版本的 Ren'Py 出现问题，打开<em>更改或安装</em>：其中列出了电脑上的 Ren'Py，点击<em>使用</em>即可回到 8.3.4。安装其他版本绝不会删除已有的版本。</li>
     <li><strong>{{renpy_go_website}}</strong>，自己下载。</li>
     <li><strong>{{renpy_select_existing}}：</strong>选择你安装的 <code>renpy.exe</code> 文件。</li>
   </ul>

@@ -1844,3 +1844,19 @@ body:has(#settings-panel.open)::before {
 .saved-theme-new { display: flex; gap: 6px; align-items: center; }
 .saved-theme-new .form-input { flex: 1; min-width: 0; padding: 5px 8px; }
 .saved-theme-new .btn { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+
+/* ── Ren'Py versions ── */
+.renpy-version { display: flex; align-items: flex-start; gap: 5px; margin: 4px 0 6px; font-size: 11.5px; line-height: 1.4; }
+.renpy-version:empty { display: none; }
+.renpy-version .icon { flex-shrink: 0; margin-top: 1px; }
+.renpy-version.ok { color: var(--green); }
+.renpy-version.warn { color: var(--orange, var(--red)); }
+.renpy-installs-title { margin: 4px 0 6px; font-size: 12px; font-weight: 700; }
+.renpy-installs { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.renpy-install { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 12.5px; }
+.renpy-install.current { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.renpy-install-version { font-weight: 700; white-space: nowrap; }
+.renpy-install-path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-size: 11px; color: var(--text3); }
+.renpy-install-current { font-size: 11.5px; font-weight: 600; color: var(--accent); }
+.renpy-badge { padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; color: var(--text3); border: 1px solid var(--border); white-space: nowrap; }
+.renpy-badge.ok { color: var(--green); border-color: color-mix(in srgb, var(--green) 50%, transparent); }

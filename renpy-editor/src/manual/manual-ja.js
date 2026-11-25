@@ -18,7 +18,8 @@
   <h3>必要なもの</h3>
   <p><strong>ゲームのテスト</strong>、<strong>新しいプロジェクトの作成</strong>、<strong>ビルド</strong>には、パソコンに Ren'Py（SDK）が必要です。エディターが見つけられない場合は、次の 3 つから選べます。</p>
   <ul>
-    <li><strong>{{renpy_install_auto}}：</strong>renpy.org から最新版（約 160 MB）をダウンロードし、ファイルが壊れていないか確認してから、選んだフォルダーにインストールします。</li>
+    <li><strong>Ren'Py 8.3.4 をダウンロードしてインストール（推奨）：</strong>NovelBlocks で動作確認済みのバージョン（約 155 MB）を renpy.org からダウンロードし、ファイルが壊れていないか確認して、選んだフォルダーにインストールします。未確認ですが最新版をインストールすることもできます。</li>
+    <li><strong>バージョン：</strong><em>設定 → Ren'Py</em> で、エディターが使っているバージョンと、それが動作確認済みかどうかがわかります。新しい Ren'Py で問題が起きたら<em>変更またはインストール</em>を開いてください。このコンピューターの Ren'Py が一覧表示され、<em>使う</em>で 8.3.4 に戻せます。別のバージョンをインストールしても既存のものは消えません。</li>
     <li><strong>{{renpy_go_website}}</strong>：自分でダウンロードします。</li>
     <li><strong>{{renpy_select_existing}}：</strong>インストール済みの <code>renpy.exe</code> を選びます。</li>
   </ul>

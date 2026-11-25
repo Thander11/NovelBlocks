@@ -2081,6 +2081,9 @@ ipcMain.handle('create-renpy-project', async (_, opts) => {
 const RENPY_WEBSITE = 'https://www.renpy.org/latest.html';
 const RENPY_DL_BASE = 'https://www.renpy.org/dl';
 const RENPY_FALLBACK_VERSION = '8.5.3';
+// The Ren'Py version NovelBlocks has been tested with: the one it installs by default and
+// the one to go back to if a newer Ren'Py changes something the editor relies on
+const RENPY_TESTED_VERSION = '8.3.4';
 const RENPY_EXE_NAME = process.platform === 'win32' ? 'renpy.exe' : 'renpy.sh';
 let renpyInstallAbort = null;
 
@@ -2102,8 +2105,32 @@ function compareVersions(a, b) {
   return 0;
 }
 
-// Look for "renpy-<version>-sdk" folders in the usual places; returns the newest executable
+// The SDK's real version, from renpy/vc_version.py (its folder's name can say otherwise)
+function readRenpyVersion(exe) {
+  try {
+    const text = fs.readFileSync(path.join(path.dirname(exe), 'renpy', 'vc_version.py'), 'utf8');
+    const m = /^version\s*=\s*['"](\d+(?:\.\d+)*)['"]/m.exec(text);
+    if (m) return m[1].split('.').slice(0, 3).join('.');
+  } catch (e) { /* older SDKs: the folder's name */ }
+  const m = /renpy-(\d+(?:\.\d+)*)-sdk/i.exec(path.dirname(exe));
+  return m ? m[1] : '';
+}
+
+// What the editor says about a Ren'Py: its version and whether it's the tested one
+function renpyInfo(exe) {
+  const version = readRenpyVersion(exe);
+  return { path: exe, version, tested: version === RENPY_TESTED_VERSION, testedVersion: RENPY_TESTED_VERSION };
+}
+
+// Look for "renpy-<version>-sdk" folders in the usual places; returns the tested
+// version's executable if it's there, otherwise the newest one
 function findInstalledRenpy() {
+  const all = findAllInstalledRenpy();
+  return (all.find(r => r.tested) || all[0])?.path || null;
+}
+
+// Every SDK found, newest first, with its real version
+function findAllInstalledRenpy() {
   const home = app.getPath('home');
   const roots = [
     settings.renpyInstallDir,
@@ -2130,22 +2157,40 @@ function findInstalledRenpy() {
       if (isValidRenpyExecutable(exe)) found.push({ version: m[1], exe });
     }
   }
-  found.sort((a, b) => compareVersions(b.version, a.version));
-  return found[0]?.exe || null;
+  // The configured one counts too, wherever it is
+  if (isValidRenpyExecutable(settings.renpyExecutablePath)) found.push({ exe: settings.renpyExecutablePath });
+  const seen = new Set();
+  const list = found.map(f => renpyInfo(f.exe)).filter(r => {
+    const key = path.resolve(r.path).toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  list.sort((a, b) => compareVersions(b.version || '0', a.version || '0'));
+  return list;
 }
 
 // ── Is Ren'Py available? Uses the saved path or searches the usual folders ──
 ipcMain.handle('check-renpy', () => {
   if (isValidRenpyExecutable(settings.renpyExecutablePath)) {
-    return { installed: true, path: settings.renpyExecutablePath };
+    return { installed: true, ...renpyInfo(settings.renpyExecutablePath) };
   }
   const exe = findInstalledRenpy();
   if (exe) {
     settings.renpyExecutablePath = exe;
     saveSettings();
-    return { installed: true, path: exe, detected: true };
+    return { installed: true, ...renpyInfo(exe), detected: true };
   }
-  return { installed: false };
+  return { installed: false, testedVersion: RENPY_TESTED_VERSION };
+});
+
+// The SDKs on this computer, to switch between them (e.g. back to the tested one)
+ipcMain.handle('list-renpy-installs', () => ({ current: settings.renpyExecutablePath || '', testedVersion: RENPY_TESTED_VERSION, list: findAllInstalledRenpy() }));
+ipcMain.handle('use-renpy-executable', (_, exe) => {
+  if (!isValidRenpyExecutable(exe)) return null;
+  settings.renpyExecutablePath = exe;
+  saveSettings();
+  return renpyInfo(exe);
 });
 
 ipcMain.handle('open-renpy-website', () => shell.openExternal(RENPY_WEBSITE));
@@ -2162,7 +2207,7 @@ ipcMain.handle('select-renpy-executable', async () => {
   if (result.canceled || !result.filePaths.length) return null;
   settings.renpyExecutablePath = result.filePaths[0];
   saveSettings();
-  return settings.renpyExecutablePath;
+  return renpyInfo(settings.renpyExecutablePath);
 });
 
 function sendRenpyProgress(data) {
@@ -2248,8 +2293,9 @@ async function extractZip(zipPath, destDir) {
   }
 }
 
-// ── Download the latest Ren'Py SDK and install it in a folder chosen by the user ──
-ipcMain.handle('install-renpy', async () => {
+// ── Download a Ren'Py SDK and install it in a folder chosen by the user: the tested
+// version by default, or the latest one (opts.latest). Other SDKs there are left as they are ──
+ipcMain.handle('install-renpy', async (_, opts = {}) => {
   const pick = await dialog.showOpenDialog(mainWindow, {
     title: mt('renpy_install_folder_title'),
     buttonLabel: mt('renpy_install_folder_button'),
@@ -2266,7 +2312,7 @@ ipcMain.handle('install-renpy', async () => {
   try {
     fs.mkdirSync(installDir, { recursive: true });
     sendRenpyProgress({ phase: 'resolve' });
-    const version = await resolveLatestRenpyVersion(signal);
+    const version = opts.latest ? await resolveLatestRenpyVersion(signal) : RENPY_TESTED_VERSION;
     const sdkName = `renpy-${version}-sdk`;
     const exe = path.join(installDir, sdkName, RENPY_EXE_NAME);
 
@@ -2288,7 +2334,7 @@ ipcMain.handle('install-renpy', async () => {
     settings.renpyInstallDir = installDir;
     saveSettings();
     sendRenpyProgress({ phase: 'done' });
-    return { ok: true, path: exe, version };
+    return { ok: true, ...renpyInfo(exe), version };
   } catch (e) {
     if (signal.aborted) return { ok: false, error: 'aborted' };
     return { ok: false, error: 'failed', message: e.message };

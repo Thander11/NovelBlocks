@@ -18,7 +18,8 @@
   <h3>Cosa ti serve</h3>
   <p>Per <strong>provare il gioco</strong>, <strong>creare nuovi progetti</strong> e <strong>compilare</strong> serve Ren'Py (l'SDK) sul computer. Se l'editor non lo trova, offre tre possibilità:</p>
   <ul>
-    <li><strong>{{renpy_install_auto}}:</strong> scarica l'ultima versione da renpy.org (circa 160 MB), controlla che il file non sia danneggiato e la installa nella cartella che scegli.</li>
+    <li><strong>Scarica e installa Ren'Py 8.3.4 (consigliata):</strong> scarica da renpy.org la versione testata con NovelBlocks (circa 155 MB), controlla che il file non sia danneggiato e la installa nella cartella che scegli. Puoi anche installare l'ultima versione, anche se non è testata.</li>
+    <li><strong>Versioni:</strong> in <em>Impostazioni → Ren'Py</em> vedi quale versione usa l'editor e se è quella testata. Se una nuova versione di Ren'Py dà problemi, apri <em>Cambia o installa</em>: lì trovi i Ren'Py del computer e con <em>Usa</em> torni alla 8.3.4. Installare un'altra versione non elimina mai quelle che hai.</li>
     <li><strong>{{renpy_go_website}}</strong> per scaricarlo tu.</li>
     <li><strong>{{renpy_select_existing}}:</strong> scegli il file <code>renpy.exe</code> della tua installazione.</li>
   </ul>
