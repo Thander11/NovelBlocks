@@ -328,6 +328,7 @@
     <li><strong>Branches:</strong> Klicke auf den aktuellen Branch, um zu wechseln, einen neuen zu erstellen (Namen eingeben und <em>Neuer Branch</em> klicken), einen anderen in den aktuellen zusammenzuführen oder ihn zu löschen. Hast du beim Wechseln Änderungen, wählst du, ob sie mitkommen oder auf dem bisherigen Branch bleiben.</li>
     <li><strong>Synchronisieren:</strong> Der Knopf neben dem Branch macht das Passende: <em>Veröffentlichen</em>, deine Commits <em>hochladen</em>, die von GitHub <em>holen</em> oder <em>nach Änderungen suchen</em>.</li>
     <li><strong>Konflikte:</strong> Wurde eine Datei beim Zusammenführen in beiden Branches geändert, wähle die Version, die bleibt, und klicke auf <em>Zusammenführung abschließen</em>.</li>
+    <li><strong>Zusammenführen:</strong> Klicke auf den Zusammenführen-Knopf in der Leiste des Panels (oder <em>Einen anderen Branch in … zusammenführen</em> im Branch-Menü) und wähle den Branch, dessen Commits zum aktuellen hinzukommen sollen, auch solche, die nur auf GitHub sind.</li>
   </ul>
   <h3>Deine Novel zum ersten Mal auf GitHub hochladen</h3>
   <ol>

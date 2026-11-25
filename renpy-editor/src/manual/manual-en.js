@@ -328,6 +328,7 @@
     <li><strong>Branches:</strong> click the current branch to switch to another, create a new one (type its name and click <em>New branch</em>), merge another into the current one or delete it. If you have changes when switching, you choose to bring them or leave them on the branch you were on.</li>
     <li><strong>Sync:</strong> the button next to the branch does what's needed: <em>Publish</em>, <em>Push</em> your commits, <em>Pull</em> GitHub's or <em>Fetch</em>.</li>
     <li><strong>Conflicts:</strong> if a file changed on both branches when merging, choose which version stays and click <em>Finish merge</em>.</li>
+    <li><strong>Merge:</strong> click the merge button in the panel's bar (or <em>Merge another branch into…</em> in the branch menu) and choose the branch whose commits you want to add to the current one, also those only on GitHub.</li>
   </ul>
   <h3>Putting your novel on GitHub for the first time</h3>
   <ol>

@@ -328,6 +328,7 @@
     <li><strong>Branches :</strong> clique sur la branche actuelle pour en changer, en créer une (écris son nom et clique sur <em>Nouvelle branche</em>), en fusionner une autre dans l'actuelle ou la supprimer. Si tu as des changements en changeant de branche, tu choisis de les emmener ou de les laisser sur la branche où tu étais.</li>
     <li><strong>Synchroniser :</strong> le bouton à côté de la branche fait ce qu'il faut : <em>Publier</em>, <em>Envoyer</em> tes commits, <em>Récupérer</em> ceux de GitHub ou <em>Chercher des changements</em>.</li>
     <li><strong>Conflits :</strong> si un fichier a changé dans les deux branches lors d'une fusion, choisis la version qui reste et clique sur <em>Terminer la fusion</em>.</li>
+    <li><strong>Fusionner :</strong> clique sur le bouton de fusion dans la barre du panneau (ou <em>Fusionner une autre branche dans…</em> dans le menu des branches) et choisis la branche dont tu veux ajouter les commits à l'actuelle, y compris celles qui ne sont que sur GitHub.</li>
   </ul>
   <h3>Mettre ton visual novel sur GitHub pour la première fois</h3>
   <ol>

@@ -17,6 +17,7 @@ let gitDiff = null;             // the diff shown
 let gitBusy = '';               // what is running: 'fetch', 'push', 'commit'…
 let gitProgress = null;
 let gitBranchMenu = false;
+let gitMergeMode = false;       // the branch menu, choosing a branch to merge into the current one
 let gitBranchFilter = '';
 let gitBranchList = null;
 let gitLoading = false;
@@ -157,6 +158,7 @@ function gitBarHtml() {
         <span class="git-bar-text"><small>${escHtml(busy ? t('git_working') : s.remote ? 'GitHub' : t('git_not_published'))}</small><b>${escHtml(sync.label)}</b></span>
       </button>
       ${s.github ? `<button class="git-icon-btn" onclick="window.api.git('open-url', ${escHtml(JSON.stringify(s.github))})" title="${escHtml(t('git_open_github'))}" aria-label="${escHtml(t('git_open_github'))}">${icon('external', 15)}</button>` : ''}
+      <button class="git-icon-btn" onclick="toggleGitBranchMenu(true, true)" ${s.merging || s.detached ? 'disabled' : ''} title="${escHtml(t('git_merge_open', s.branch))}" aria-label="${escHtml(t('git_merge_open', s.branch))}">${icon('git-merge', 15)}</button>
       <button class="git-icon-btn" onclick="gitRefresh()" title="${escHtml(t('git_refresh'))}" aria-label="${escHtml(t('git_refresh'))}">${icon('sync', 15)}</button>
     </div>
     ${busy && gitProgress ? gitProgressHtml() : ''}`;
@@ -286,7 +288,23 @@ function gitBranchMenuHtml() {
         <button class="git-branch-act" onclick="gitDeleteBranch(${escHtml(JSON.stringify(b.name))})" title="${escHtml(t('git_delete_branch', b.name))}">${icon('trash', 13)}</button>` : ''}
     </li>`;
   const local = list.local.filter(match), remote = list.remote.filter(match);
+  // Merging: which branch comes into the current one (GitHub Desktop's "Merge into…")
+  if (gitMergeMode) {
+    const pick = (b, full) => `<li class="git-branch"><button class="git-branch-main" onclick="gitMerge(${escHtml(JSON.stringify(full || b.name))})">
+        ${icon('git-merge', 13)}<span>${escHtml(b.name)}</span><small>${full ? 'GitHub' : escHtml(gitTimeAgo(b.time))}</small></button></li>`;
+    const others = local.filter(b => b.name !== s.branch);
+    return `<div class="git-branch-menu" role="dialog" aria-label="${escHtml(t('git_merge_pick_title', s.branch))}">
+        <div class="git-merge-head"><button class="git-branch-act" onclick="gitMergeMode = false; renderGit()" title="${escHtml(t('git_back'))}" aria-label="${escHtml(t('git_back'))}">${icon('arrow-left', 14)}</button>
+          <b>${escHtml(t('git_merge_pick_title', s.branch))}</b></div>
+        <p class="git-merge-hint">${escHtml(t('git_merge_pick_hint', s.branch))}</p>
+        <input class="form-input" id="git-branch-filter" placeholder="${escHtml(t('git_branch_search'))}" value="${escHtml(gitBranchFilter)}" oninput="gitBranchFilter = this.value; renderGit()" onkeydown="if (event.key === 'Escape') toggleGitBranchMenu(false)">
+        <div class="git-branch-group">${escHtml(t('git_branches_local'))}</div>
+        <ul>${others.map(b => pick(b)).join('') || `<li class="git-branch-none">—</li>`}</ul>
+        ${remote.length ? `<div class="git-branch-group">${escHtml(t('git_branches_remote'))}</div><ul>${remote.map(b => pick(b, b.full)).join('')}</ul>` : ''}
+      </div>`;
+  }
   return `<div class="git-branch-menu" role="dialog" aria-label="${escHtml(t('git_branches'))}">
+      <button class="btn btn-secondary btn-sm git-merge-open" onclick="gitMergeMode = true; gitBranchFilter = ''; renderGit()" ${s.merging ? 'disabled' : ''}>${icon('git-merge', 14)}${escHtml(t('git_merge_open', s.branch))}</button>
       <form class="git-inline" onsubmit="event.preventDefault(); gitNewBranch()">
         <input class="form-input" id="git-branch-filter" placeholder="${escHtml(t('git_branch_filter'))}" value="${escHtml(gitBranchFilter)}" oninput="gitBranchFilter = this.value; renderGit()" onkeydown="if (event.key === 'Escape') toggleGitBranchMenu(false)">
         <button class="btn btn-primary btn-sm" type="submit" title="${escHtml(t('git_new_branch_hint'))}">${icon('plus', 13)}${escHtml(t('git_new_branch'))}</button>
@@ -411,8 +429,9 @@ async function gitSyncAction(act) {
   await gitRefresh();
 }
 
-async function toggleGitBranchMenu(show = !gitBranchMenu) {
+async function toggleGitBranchMenu(show = !gitBranchMenu, merge = false) {
   gitBranchMenu = show;
+  gitMergeMode = merge;
   gitBranchFilter = '';
   if (show) { gitBranchList = null; renderGit(); gitBranchList = await window.api.git('branches'); }
   renderGit();
@@ -446,7 +465,7 @@ async function gitNewBranch() {
 async function gitMerge(name) {
   if (!await showConfirm(t('git_merge_confirm', name, gitState.branch))) return;
   if (!await gitGuardUnsaved()) return;
-  gitBranchMenu = false;
+  gitBranchMenu = false; gitMergeMode = false;
   const r = await window.api.git('merge', name);
   if (!r.ok && r.error !== 'conflict') gitError(r);
   else if (!r.ok) notify(t('git_merge_conflicts'), 'err');
@@ -574,7 +593,7 @@ window.api.onGitFilesChanged(() => { reloadAfterGit().catch(() => {}); });
 
 // Closing the branch menu from outside it
 document.addEventListener('mousedown', (e) => {
-  if (gitBranchMenu && !e.target.closest('.git-branch-menu') && !e.target.closest('.git-branch-btn')) toggleGitBranchMenu(false);
+  if (gitBranchMenu && !e.target.closest('.git-branch-menu') && !e.target.closest('.git-branch-btn') && !e.target.closest('.git-icon-btn')) toggleGitBranchMenu(false);
 });
 
 // The panel keeps up with the project: on opening it, on another project, and every few seconds while visible

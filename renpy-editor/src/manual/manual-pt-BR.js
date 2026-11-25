@@ -328,6 +328,7 @@
     <li><strong>Branches:</strong> clique no branch atual para trocar de branch, criar um novo (digite o nome e clique em <em>Novo branch</em>), mesclar outro no atual ou excluí-lo. Se você tiver alterações ao trocar de branch, escolhe levá-las ou deixá-las guardadas no branch onde estava.</li>
     <li><strong>Sincronizar:</strong> o botão ao lado do branch faz o que for preciso: <em>Publicar</em>, <em>Enviar</em> seus commits, <em>Trazer</em> os do GitHub ou <em>Buscar alterações</em>.</li>
     <li><strong>Conflitos:</strong> se ao mesclar um arquivo mudou nos dois branches, escolha qual versão fica e clique em <em>Terminar a mesclagem</em>.</li>
+    <li><strong>Mesclar:</strong> clique no botão de mesclar na barra do painel (ou em <em>Mesclar outro branch em…</em> no menu de branches) e escolha o branch cujos commits você quer adicionar ao atual, inclusive os que só estão no GitHub.</li>
   </ul>
   <h3>Colocar sua novel no GitHub pela primeira vez</h3>
   <ol>

@@ -328,6 +328,7 @@
     <li><strong>Branch:</strong> clicca il branch attuale per passare a un altro, crearne uno nuovo (scrivi il nome e clicca <em>Nuovo branch</em>), unirne un altro in quello attuale o eliminarlo. Se hai modifiche quando cambi branch, scegli se portarle con te o lasciarle nel branch dove eri.</li>
     <li><strong>Sincronizza:</strong> il pulsante accanto al branch fa ciò che serve: <em>Pubblica</em>, <em>Carica</em> i tuoi commit, <em>Scarica</em> quelli di GitHub o <em>Cerca modifiche</em>.</li>
     <li><strong>Conflitti:</strong> se durante un'unione un file è cambiato in entrambi i branch, scegli quale versione resta e clicca <em>Concludi l'unione</em>.</li>
+    <li><strong>Unire:</strong> clicca il pulsante di unione nella barra del pannello (o <em>Unisci un altro branch in…</em> nel menu dei branch) e scegli il branch i cui commit vuoi aggiungere a quello attuale, anche quelli solo su GitHub.</li>
   </ul>
   <h3>Caricare la tua novel su GitHub per la prima volta</h3>
   <ol>
