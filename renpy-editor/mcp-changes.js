@@ -1,8 +1,10 @@
 // ═════════════════════════════════════════════════════════════════════
 // Changes made by Claude: every change backs up the files it touches,
 // is written to a log and can be undone from the app.
-// Stored next to game/ in .renpy-editor/ (Ren'Py leaves dot folders out
-// of builds and never loads them as scripts).
+// Stored in the app's own data folder (one folder per project), not in
+// the project: they're this computer's, and don't belong in the novel's
+// Git repository. Older versions kept them in <project>/.renpy-editor/;
+// they're moved the first time.
 // ═════════════════════════════════════════════════════════════════════
 const fs = require('fs');
 const path = require('path');
@@ -12,12 +14,34 @@ const MAX_ENTRIES = 200;
 
 const hashFile = (fp) => fs.existsSync(fp) ? crypto.createHash('sha1').update(fs.readFileSync(fp)).digest('hex') : null;
 
-function createChangeLog({ getGamePath, onChange = () => {} }) {
+function createChangeLog({ getGamePath, getDataDir, onChange = () => {} }) {
+  const moved = new Set();
   function dirs() {
     const gp = getGamePath();
     if (!gp) throw new Error('No project is open in NovelBlocks.');
-    const base = path.join(path.dirname(path.resolve(gp)), '.renpy-editor');
-    return { gp: path.resolve(gp), base, backups: path.join(base, 'backups'), logFile: path.join(base, 'claude-changes.json') };
+    const root = path.dirname(path.resolve(gp));
+    const id = crypto.createHash('sha1').update(root.toLowerCase()).digest('hex').slice(0, 16);
+    const base = path.join(getDataDir(), id);
+    const d = { gp: path.resolve(gp), base, backups: path.join(base, 'backups'), logFile: path.join(base, 'claude-changes.json') };
+    if (!moved.has(root)) { moved.add(root); moveOldLog(root, d); }
+    return d;
+  }
+
+  // The log and backups of older versions, from the project to the app's folder
+  function moveOldLog(root, d) {
+    const old = path.join(root, '.renpy-editor');
+    const oldLog = path.join(old, 'claude-changes.json');
+    const oldBackups = path.join(old, 'backups');
+    try {
+      if (!fs.existsSync(oldLog) && !fs.existsSync(oldBackups)) return;
+      fs.mkdirSync(d.base, { recursive: true });
+      if (fs.existsSync(oldLog) && !fs.existsSync(d.logFile)) fs.copyFileSync(oldLog, d.logFile);
+      if (fs.existsSync(oldBackups)) fs.cpSync(oldBackups, d.backups, { recursive: true, force: false, errorOnExist: false });
+      fs.rmSync(oldLog, { force: true });
+      fs.rmSync(oldBackups, { recursive: true, force: true });
+      // The folder goes too if nothing else of the project's (patch.json) is in it
+      if (!fs.readdirSync(old).length) fs.rmdirSync(old);
+    } catch (e) { /* left where it was; it still works from the new folder for new changes */ }
   }
 
   function load() {

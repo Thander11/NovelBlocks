@@ -528,7 +528,7 @@
   "git_ignore_group_saves": "Сохранения твоих тестов",
   "git_ignore_group_logs": "Журналы ошибок",
   "git_ignore_group_builds": "Сборки игры",
-  "git_ignore_group_novelblocks": "NovelBlocks: временные файлы и резервные копии",
+  "git_ignore_group_novelblocks": "NovelBlocks: временный файл тестов с контрольной точки",
   "git_ignore_group_system": "Системные файлы",
   "git_ignore_added_by": "Добавлено NovelBlocks",
   "git_ignore_ask_new": "Создать .gitignore для Ren'Py? Тогда Git не будет хранить (и отправлять на GitHub) файлы, которые Ren'Py создаёт сам (например .rpyc), сохранения, журналы ошибок и сборки. Вот правила:",

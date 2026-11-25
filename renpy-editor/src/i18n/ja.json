@@ -528,7 +528,7 @@
   "git_ignore_group_saves": "テストのセーブデータ",
   "git_ignore_group_logs": "エラーログ",
   "git_ignore_group_builds": "ゲームのビルド",
-  "git_ignore_group_novelblocks": "NovelBlocks：一時ファイルとバックアップ",
+  "git_ignore_group_novelblocks": "NovelBlocks：チェックポイントからのテスト用一時ファイル",
   "git_ignore_group_system": "システムファイル",
   "git_ignore_added_by": "NovelBlocks が追加",
   "git_ignore_ask_new": "NovelBlocks で Ren'Py 用の .gitignore を作成しますか？ Ren'Py が自動で作るファイル（.rpyc など）、セーブデータ、エラーログ、ビルドを Git に保存せず、GitHub にも送らないようにします。ルールは次のとおりです：",

@@ -350,7 +350,7 @@
     <tr><td><code>gui/editor_backup/</code></td><td>修改前界面的原始图片</td></tr>
     <tr><td><code>fonts/</code></td><td>添加的字体及其许可证</td></tr>
     <tr><td><code>patch_support.rpy</code>、<code>patch/</code>、<code>images/patch/</code></td><td>补丁（开启时）</td></tr>
-    <tr><td><code>.renpy-editor/</code>（与 <code>game</code> 同级）</td><td>补丁设置和 Claude 修改的备份。不会包含在游戏中。</td></tr>
+    <tr><td><code>.renpy-editor/</code>（与 <code>game</code> 同级）</td><td>补丁设置（建议保存在 Git 中）。不会包含在游戏中。Claude 修改的备份另外保存在你电脑上 NovelBlocks 的数据文件夹中。</td></tr>
   </table>
 </section>
 

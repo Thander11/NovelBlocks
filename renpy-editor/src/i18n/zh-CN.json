@@ -528,7 +528,7 @@
   "git_ignore_group_saves": "测试时的存档",
   "git_ignore_group_logs": "错误日志",
   "git_ignore_group_builds": "游戏构建",
-  "git_ignore_group_novelblocks": "NovelBlocks：临时文件和备份",
+  "git_ignore_group_novelblocks": "NovelBlocks：从检查点测试时的临时文件",
   "git_ignore_group_system": "系统文件",
   "git_ignore_added_by": "由 NovelBlocks 添加",
   "git_ignore_ask_new": "要让 NovelBlocks 为 Ren'Py 创建 .gitignore 吗？这样 Git 就不会保存（也不会推送到 GitHub）Ren'Py 自动生成的文件（如 .rpyc）、存档、错误日志和构建。规则如下：",

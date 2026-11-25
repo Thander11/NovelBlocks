@@ -528,7 +528,7 @@
   "git_ignore_group_saves": "Jogos salvos dos seus testes",
   "git_ignore_group_logs": "Registros de erros",
   "git_ignore_group_builds": "Builds do jogo",
-  "git_ignore_group_novelblocks": "NovelBlocks: arquivos temporários e cópias de segurança",
+  "git_ignore_group_novelblocks": "NovelBlocks: arquivo temporário dos testes a partir de um checkpoint",
   "git_ignore_group_system": "Arquivos do sistema",
   "git_ignore_added_by": "Adicionado pelo NovelBlocks",
   "git_ignore_ask_new": "Quer que o NovelBlocks crie um .gitignore para o Ren'Py? Assim o Git não guarda (nem envia ao GitHub) os arquivos que o Ren'Py gera sozinho (como os .rpyc), os jogos salvos, os registros de erros nem os builds. Estas são as regras:",

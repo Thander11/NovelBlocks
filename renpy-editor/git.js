@@ -27,7 +27,7 @@ const GITIGNORE_RULES = [
   { group: 'saves', rules: [['game/saves/', 'game/saves/1-1-LT1.save']] },
   { group: 'logs', rules: [['log.txt', 'log.txt'], ['traceback.txt', 'traceback.txt'], ['errors.txt', 'errors.txt'], ['files.txt', 'files.txt'], ['lint.txt', 'lint.txt']] },
   { group: 'builds', rules: [['*-dists/', 'novela-1.0-dists/novela-1.0-pc.zip'], ['tmp/', 'tmp/build.txt']] },
-  { group: 'novelblocks', rules: [['game/_novelblocks/', 'game/_novelblocks/warp.rpy'], ['.renpy-editor/', '.renpy-editor/changes.json']] },
+  { group: 'novelblocks', rules: [['game/_novelblocks/', 'game/_novelblocks/checkpoint.rpy']] },
   { group: 'system', rules: [['.DS_Store', '.DS_Store'], ['Thumbs.db', 'game/images/Thumbs.db'], ['desktop.ini', 'desktop.ini']] },
 ];
 

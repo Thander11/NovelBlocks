@@ -2412,6 +2412,7 @@ function sendClaudeStatus() {
 // Every change Claude makes is backed up and logged, and can be undone from the app
 const claudeChanges = createChangeLog({
   getGamePath: () => currentGamePath,
+  getDataDir: () => path.join(app.getPath('userData'), 'claude-changes'),
   onChange: (entry) => { if (mainWindow) mainWindow.webContents.send('claude-change', entry); }
 });
 

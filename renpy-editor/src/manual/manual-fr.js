@@ -350,7 +350,7 @@
     <tr><td><code>gui/editor_backup/</code></td><td>Les images d'origine de l'interface avant tes changements</td></tr>
     <tr><td><code>fonts/</code></td><td>Les polices ajoutées, avec leur licence</td></tr>
     <tr><td><code>patch_support.rpy</code>, <code>patch/</code>, <code>images/patch/</code></td><td>Le patch (si activé)</td></tr>
-    <tr><td><code>.renpy-editor/</code> (à côté de <code>game</code>)</td><td>Réglages du patch et copies des modifications de Claude. Non inclus dans le jeu.</td></tr>
+    <tr><td><code>.renpy-editor/</code> (à côté de <code>game</code>)</td><td>Réglages du patch (à garder dans Git). Non inclus dans le jeu. Les copies des modifications de Claude sont gardées à part, dans le dossier de données de NovelBlocks sur ton ordinateur.</td></tr>
   </table>
 </section>
 

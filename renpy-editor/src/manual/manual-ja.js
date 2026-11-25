@@ -350,7 +350,7 @@
     <tr><td><code>gui/editor_backup/</code></td><td>変更前のインターフェースの元画像</td></tr>
     <tr><td><code>fonts/</code></td><td>追加したフォントとそのライセンス</td></tr>
     <tr><td><code>patch_support.rpy</code>、<code>patch/</code>、<code>images/patch/</code></td><td>パッチ（有効時）</td></tr>
-    <tr><td><code>.renpy-editor/</code>（<code>game</code> と同じ階層）</td><td>パッチの設定と Claude の変更のコピー。ゲームには含まれません。</td></tr>
+    <tr><td><code>.renpy-editor/</code>（<code>game</code> と同じ階層）</td><td>パッチの設定（Git に保存しておくのがおすすめ）。ゲームには含まれません。Claude の変更のコピーは、このコンピューターの NovelBlocks のデータフォルダーに別に保存されます。</td></tr>
   </table>
 </section>
 

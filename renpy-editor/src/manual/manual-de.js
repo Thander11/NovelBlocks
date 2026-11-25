@@ -350,7 +350,7 @@
     <tr><td><code>gui/editor_backup/</code></td><td>Die Originalbilder der Oberfläche vor deinen Änderungen</td></tr>
     <tr><td><code>fonts/</code></td><td>Die hinzugefügten Schriften mit ihrer Lizenz</td></tr>
     <tr><td><code>patch_support.rpy</code>, <code>patch/</code>, <code>images/patch/</code></td><td>Der Patch (wenn aktiviert)</td></tr>
-    <tr><td><code>.renpy-editor/</code> (neben <code>game</code>)</td><td>Patch-Einstellungen und Sicherungen der Änderungen von Claude. Nicht Teil des Spiels.</td></tr>
+    <tr><td><code>.renpy-editor/</code> (neben <code>game</code>)</td><td>Patch-Einstellungen (gehören in Git). Nicht Teil des Spiels. Die Sicherungen der Änderungen von Claude liegen getrennt im Datenordner von NovelBlocks auf deinem Computer.</td></tr>
   </table>
 </section>
 

@@ -350,7 +350,7 @@
     <tr><td><code>gui/editor_backup/</code></td><td>Las imágenes originales de la interfaz antes de cambiarlas</td></tr>
     <tr><td><code>fonts/</code></td><td>Las fuentes que añades, con su licencia</td></tr>
     <tr><td><code>patch_support.rpy</code>, <code>patch/</code>, <code>images/patch/</code></td><td>El parche (si lo activas)</td></tr>
-    <tr><td><code>.renpy-editor/</code> (junto a <code>game</code>)</td><td>Ajustes del parche y las copias de los cambios de Claude. No va en el juego.</td></tr>
+    <tr><td><code>.renpy-editor/</code> (junto a <code>game</code>)</td><td>Ajustes del parche (sí conviene guardarlos en Git). No va en el juego. Las copias de los cambios de Claude se guardan aparte, en la carpeta de datos de NovelBlocks de tu equipo.</td></tr>
   </table>
 </section>
 

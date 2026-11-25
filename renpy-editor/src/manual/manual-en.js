@@ -350,7 +350,7 @@
     <tr><td><code>gui/editor_backup/</code></td><td>The interface's original images before you changed them</td></tr>
     <tr><td><code>fonts/</code></td><td>The fonts you add, with their license</td></tr>
     <tr><td><code>patch_support.rpy</code>, <code>patch/</code>, <code>images/patch/</code></td><td>The patch (if you turn it on)</td></tr>
-    <tr><td><code>.renpy-editor/</code> (next to <code>game</code>)</td><td>Patch settings and the copies of Claude's changes. Not included in the game.</td></tr>
+    <tr><td><code>.renpy-editor/</code> (next to <code>game</code>)</td><td>Patch settings (worth keeping in Git). Not included in the game. The copies of Claude's changes are kept apart, in NovelBlocks' data folder on your computer.</td></tr>
   </table>
 </section>
 
