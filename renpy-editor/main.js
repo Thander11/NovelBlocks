@@ -2678,4 +2678,29 @@ ipcMain.handle('claude-set-port', async (_, port) => {
   return claudeStatus();
 });
 
+// ── Ctrl+R: reload the window, or, when the app runs from its source and a file of the
+// main process changed since it started (main.js, the preloads…), restart the whole app,
+// since a window reload doesn't load those again ──
+const mainFilesAtStart = (() => {
+  const times = {};
+  try {
+    for (const f of fs.readdirSync(__dirname)) {
+      if (f.endsWith('.js')) times[f] = fs.statSync(path.join(__dirname, f)).mtimeMs;
+    }
+  } catch (e) { /* none */ }
+  return times;
+})();
+function mainFilesChanged() {
+  if (app.isPackaged) return false;
+  try {
+    return fs.readdirSync(__dirname).filter(f => f.endsWith('.js'))
+      .some(f => mainFilesAtStart[f] !== fs.statSync(path.join(__dirname, f)).mtimeMs);
+  } catch (e) { return false; }
+}
+ipcMain.handle('reload-app', () => {
+  if (!mainFilesChanged()) return 'window';
+  setTimeout(() => { app.relaunch(); app.exit(0); }, 150);
+  return 'app';
+});
+
 app.on('will-quit', () => { mcpServer.stop(); chatMcpServer.stop(); if (chatAgents) chatAgents.close(); });

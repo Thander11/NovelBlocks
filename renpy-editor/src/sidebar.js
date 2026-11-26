@@ -70,12 +70,15 @@ document.addEventListener('keydown', (e) => {
 });
 
 // Ctrl+R / F5 reload the editor (the window has no menu, so Electron's own shortcut
-// isn't there). An open scene with unsaved changes asks first.
+// isn't there). An open scene with unsaved changes asks first. When the app's own main
+// files changed (running from its source), the whole app restarts instead (main.js).
 document.addEventListener('keydown', async (e) => {
   const reload = e.key === 'F5' || (e.ctrlKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'r');
   if (!reload) return;
   e.preventDefault();
   if (typeof hasUnsavedBlocks === 'function' && hasUnsavedBlocks()
     && !await showConfirm(t('reload_unsaved'), { type: 'warning' })) return;
+  const how = window.api.reloadApp ? await window.api.reloadApp().catch(() => 'window') : 'window';
+  if (how === 'app') { notify(t('reload_restarting'), 'ok'); return; }
   location.reload();
 });

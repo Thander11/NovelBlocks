@@ -524,6 +524,7 @@
   "new_project_title": "新增 Ren'Py 專案",
   "create_project": "建立專案",
   "projects_dir": "專案資料夾",
+  "reload_restarting": "正在重新啟動應用程式以套用變更…",
   "fx_block_add": "+ 新增效果…",
   "fx_block_remove": "移除「{0}」",
   "fx_block_empty": "無效果",

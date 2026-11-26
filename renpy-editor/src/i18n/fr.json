@@ -524,6 +524,7 @@
   "new_project_title": "Nouveau projet Ren'Py",
   "create_project": "Créer le projet",
   "projects_dir": "Dossier des projets",
+  "reload_restarting": "Redémarrage de l'application pour appliquer les changements…",
   "fx_block_add": "+ Ajouter un effet…",
   "fx_block_remove": "Retirer « {0} »",
   "fx_block_empty": "Aucun effet",

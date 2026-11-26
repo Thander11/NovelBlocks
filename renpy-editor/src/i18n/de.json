@@ -524,6 +524,7 @@
   "new_project_title": "Neues Ren'Py-Projekt",
   "create_project": "Projekt erstellen",
   "projects_dir": "Projektordner",
+  "reload_restarting": "App wird neu gestartet, um die Änderungen zu übernehmen …",
   "fx_block_add": "+ Effekt hinzufügen …",
   "fx_block_remove": "„{0}“ entfernen",
   "fx_block_empty": "Keine Effekte",

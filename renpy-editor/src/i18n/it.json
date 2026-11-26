@@ -524,6 +524,7 @@
   "new_project_title": "Nuovo progetto Ren'Py",
   "create_project": "Crea progetto",
   "projects_dir": "Cartella dei progetti",
+  "reload_restarting": "Riavvio dell'app per applicare le modifiche…",
   "fx_block_add": "+ Aggiungi effetto…",
   "fx_block_remove": "Togli «{0}»",
   "fx_block_empty": "Nessun effetto",
