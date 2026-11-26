@@ -38,15 +38,17 @@ async function renderEffectEditor() {
   const sprite = sprites.find(s => s.key === fxSprite);
   const bg = bgs.find(b => b.key === fxBackground);
 
-  const templates = Object.keys(EFFECT_TEMPLATES).map(id => `<option value="${id}">${escHtml(t('effect_tpl_' + id))}</option>`).join('');
+  // "New effect" opens the ways to start; hovering one plays it in the preview
+  const templates = ['', ...Object.keys(EFFECT_TEMPLATES)].map(id => `<button type="button" role="menuitem" class="fx-tpl"
+      onmouseenter="fxPreviewTemplate('${id}')" onfocus="fxPreviewTemplate('${id}')" onclick="fxNew(null, '${id}')">
+      ${escHtml(id ? t('effect_tpl_' + id) : t('fx_empty'))}</button>`).join('');
   host.innerHTML = `
     <div class="fx-layout">
       <div class="fx-side">
         <div class="fx-new">
-          <select class="form-select" id="fx-template" aria-label="${escHtml(t('fx_template'))}">
-            <option value="">${escHtml(t('fx_empty'))}</option>${templates}
-          </select>
-          <button class="btn btn-primary btn-sm" onclick="fxNew()">${icon('plus', 13)}${escHtml(t('fx_new'))}</button>
+          <button class="btn btn-primary btn-sm" id="fx-new-btn" onclick="fxToggleTemplates()" aria-haspopup="true" aria-expanded="${fxTemplatesOpen}">${icon('plus', 13)}${escHtml(t('fx_new'))}</button>
+          ${fxTemplatesOpen ? `<div class="fx-templates" role="menu" onmouseleave="fxPreviewTemplate(null)">
+            <div class="fx-templates-title">${escHtml(t('fx_start_from'))}</div>${templates}</div>` : ''}
         </div>
         <ul class="pe-list">${list.map(e => `
           <li class="pe-row${e.name === fxSelected ? ' on' : ''}${fxDraft[e.name] ? ' draft' : ''}">
@@ -80,6 +82,7 @@ async function renderEffectEditor() {
           : fxStepsHtml(effect)}
       </div>
     </div>`;
+  fxLastPlay = { effect, sprite, W, H };
   if (effect) fxPlay(effect, sprite, W, H);
 }
 
@@ -131,6 +134,7 @@ function fxStepsHtml(effect) {
 }
 
 // The preview: the sprite at the bottom center (or the background), playing the effect
+let fxLastPlay = null;         // what the preview plays when no template is being tried
 function fxPlay(effect, sprite, W, H) {
   const stage = document.getElementById('fx-stage');
   const box = document.getElementById('fx-box');
@@ -215,12 +219,35 @@ const fxNameProblem = (v) => {
   return k ? t(k) : '';
 };
 
-// A new effect (empty or from a template), saved right away so it can be used
-async function fxNew(from) {
-  const tpl = document.getElementById('fx-template')?.value || '';
+// The menu of "New effect": empty or a template
+let fxTemplatesOpen = false;
+function fxToggleTemplates(open = !fxTemplatesOpen) {
+  fxTemplatesOpen = open;
+  renderEffectEditor().then(() => { if (open) document.querySelector('.fx-tpl')?.focus(); });
+}
+
+// Hovering a template plays it in the preview (null: back to the effect being edited)
+function fxPreviewTemplate(id) {
+  if (!fxLastPlay) return;
+  if (fxStop) { fxStop(); fxStop = null; }
+  const effect = id === null ? fxLastPlay.effect : id ? EFFECT_TEMPLATES[id] : { steps: [], repeat: 0 };
+  fxPlay(effect || { steps: [], repeat: 0 }, fxLastPlay.sprite, fxLastPlay.W, fxLastPlay.H);
+}
+
+// Clicking outside the menu closes it
+document.addEventListener('mousedown', (e) => {
+  if (fxTemplatesOpen && !e.target.closest('.fx-new')) { fxTemplatesOpen = false; renderEffectEditor(); }
+});
+document.addEventListener('keydown', (e) => {
+  if (fxTemplatesOpen && e.key === 'Escape' && e.target.closest('.fx-new')) { e.preventDefault(); fxToggleTemplates(false); document.getElementById('fx-new-btn')?.focus(); }
+});
+
+// A new effect (empty, from a template, or a copy of one), saved right away so it can be used
+async function fxNew(from, tpl = '') {
+  fxTemplatesOpen = false;
   const base = from ? fxClone(fxEffect(from)) : tpl ? fxClone(EFFECT_TEMPLATES[tpl]) : { steps: [], repeat: 0 };
   const name = await showPrompt(t('fx_new_name'), { title: t('fx_new'), value: from ? `${from}_2` : tpl || '', placeholder: 'temblor', validate: fxNameProblem });
-  if (!name) return;
+  if (!name) { renderEffectEditor(); return; }
   await fxWrite(setEffectInFile(transformsAnim, { ...base, name }));
   fxSelected = name;
   renderEffectEditor();
