@@ -297,25 +297,53 @@ function autoCreateFolders(gamePath) {
   }
 }
 
-// Transforms the generated code relies on (at xflip, at blur)
+// Transforms the generated code relies on (at xflip, at blur), and the file each lives in:
+// blur is an effect (animations.rpy, editable in the effects editor); xflip stays with the positions
 const REQUIRED_TRANSFORMS = {
-  xflip: 'transform xflip:\n    xzoom -1\n',
-  blur: 'transform blur:\n    blur 8\n'
+  xflip: { file: 'positions.rpy', code: 'transform xflip:\n    xzoom -1\n' },
+  blur: { file: 'animations.rpy', code: 'transform blur:\n    blur 8\n' }
 };
 
-// ── Append required transforms missing from existing projects (positions.rpy) ──
+// A "transform name:" block (with the comment lines right above it) moved from one file to
+// another, exactly as it is, so every "at name" keeps working the same
+function moveTransformBlock(gamePath, name, fromFile, toFile) {
+  const from = path.join(gamePath, fromFile), to = path.join(gamePath, toFile);
+  if (!fs.existsSync(from)) return false;
+  const text = fs.readFileSync(from, 'utf-8');
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const lines = text.split(/\r?\n/);
+  const at = lines.findIndex(l => new RegExp(`^transform\\s+${name}\\s*:`).test(l));
+  if (at < 0) return false;
+  const target = fs.existsSync(to) ? fs.readFileSync(to, 'utf-8') : '';
+  if (new RegExp(`^transform\\s+${name}\\s*:`, 'm').test(target)) return false;
+  let end = at + 1;
+  while (end < lines.length && (/^\s+\S/.test(lines[end]) || !lines[end].trim())) end++;
+  while (end > at + 1 && !lines[end - 1].trim()) end--;
+  let start = at;
+  while (start > 0 && /^\s*#/.test(lines[start - 1])) start--;
+  const block = lines.slice(start, end);
+  lines.splice(start, end - start);
+  const rest = lines.join(eol).replace(/(\r?\n){3,}/g, eol + eol).replace(/\s*$/, eol);
+  const teol = target.includes('\r\n') ? '\r\n' : eol;
+  fs.writeFileSync(to, (target.replace(/\s*$/, '') + (target.trim() ? teol + teol : '') + block.join(teol) + teol), 'utf-8');
+  fs.writeFileSync(from, rest, 'utf-8');
+  return true;
+}
+
+// ── Append required transforms missing from existing projects ──
 function ensureRequiredTransforms(gamePath) {
+  // blur used to live in positions.rpy: it goes to animations.rpy, as it is
+  try { moveTransformBlock(gamePath, 'blur', 'positions.rpy', 'animations.rpy'); } catch (e) { /* left where it was */ }
   try {
     const rpyFiles = listDirRecursive(gamePath, gamePath).filter(f => !f.isDir && f.name.endsWith('.rpy'));
     const allText = rpyFiles.map(f => fs.readFileSync(path.join(gamePath, f.path), 'utf-8')).join('\n');
-    const missing = Object.entries(REQUIRED_TRANSFORMS)
-      .filter(([name]) => !new RegExp(`^transform\\s+${name}\\s*:`, 'm').test(allText))
-      .map(([, code]) => code);
-    if (!missing.length) return;
-    const fp = path.join(gamePath, 'positions.rpy');
-    const existing = fs.existsSync(fp) ? fs.readFileSync(fp, 'utf-8') : '# Positions\n';
-    fs.writeFileSync(fp, existing.replace(/\s*$/, '') + '\n\n' + missing.join('\n'), 'utf-8');
-  } catch (e) { /* ignore: can't update positions.rpy */ }
+    for (const [name, { file, code }] of Object.entries(REQUIRED_TRANSFORMS)) {
+      if (new RegExp(`^transform\\s+${name}\\s*:`, 'm').test(allText)) continue;
+      const fp = path.join(gamePath, file);
+      const existing = fs.existsSync(fp) ? fs.readFileSync(fp, 'utf-8') : '';
+      fs.writeFileSync(fp, (existing.trim() ? existing.replace(/\s*$/, '') + '\n\n' : '') + code, 'utf-8');
+    }
+  } catch (e) { /* ignore: can't update the files */ }
 }
 
 // ── Prepare a project so it has every file and folder the editor needs ──
@@ -371,6 +399,9 @@ transform move_centerright_to_center:
 transform aparecer_desde_abajo:
     xpos 0.3 ypos 1.5
     linear 1.0 ypos 0.0
+
+transform blur:
+    blur 8
 `,
     'positions.rpy': `# Positions
 define center_left = Position(xalign=0.3, yalign=1.0)
@@ -378,9 +409,6 @@ define center_right = Position(xalign=0.7, yalign=1.0)
 
 transform xflip:
     xzoom -1
-
-transform blur:
-    blur 8
 `,
     // Main menu editor: disabled until the user saves a menu, so the game keeps
     // its original menu. "placeholder" tells the editor nothing was configured yet.

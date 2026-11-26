@@ -1991,3 +1991,13 @@ body:has(#settings-panel.open)::before {
 .fx-chip input { margin: 0; accent-color: var(--accent); }
 .fx-picker-empty { font-size: 12px; color: var(--text3); }
 .fx-picker-edit { display: inline-flex; align-items: center; gap: 4px; }
+.fx-picker { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.fx-chosen { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.fx-chosen-item { display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.fx-chosen-n { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--surface2); font-size: 10.5px; font-weight: 700; color: var(--text2); }
+.fx-chosen-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-mono); font-size: 12.5px; }
+.fx-chosen-del { width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--text3); cursor: pointer; }
+.fx-chosen-del:hover, .fx-chosen-del:focus-visible { border-color: var(--red); background: var(--red); color: #fff; outline: none; }
+.fx-chosen .fx-picker-empty { padding: 2px 0; }
+.fx-picker-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.fx-picker-row .fx-picker-add { flex: 1; min-width: 160px; }
