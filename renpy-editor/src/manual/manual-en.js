@@ -26,7 +26,7 @@
   <p>You can change it any time in <a href="#settings">Settings</a> → Ren'Py → <em>Change or install</em>.</p>
   <h3>The main screen</h3>
   <ul>
-    <li><strong>Sidebar (left):</strong> the editor's sections (<em>Map, Scenes, Declarations, Main menu, Game interface</em>), the project actions (<em>Open project folder, New project, Game settings, Build game</em>) and, at the bottom, <em>Launch game</em>, this <em>Manual</em> and the editor's <em>Settings</em>. The open project's folder appears underneath.</li>
+    <li><strong>Sidebar (left):</strong> the editor's sections (<em>Map, Scenes, Declarations, Main menu, Game interface, Game menus</em>), the project actions (<em>Open project folder, New project, Game settings, Build game</em>) and, at the bottom, <em>Launch game</em>, this <em>Manual</em> and the editor's <em>Settings</em>. The open project's folder appears underneath.</li>
     <li><strong>Header:</strong> the active <code>.rpy</code> file, the <em>Target label</em>, the <em>Show</em> menu to choose which panels to see, <em>Clear all</em> and <em>Save to file</em>.</li>
     <li><strong>Work area:</strong> the file list, the block palette, the scene's block list, the scene preview and the code preview.</li>
   </ul>
@@ -181,17 +181,32 @@
 
 <section id="gui">
   <h2>Game interface</h2>
-  <p>Change the look of the game's interface (what <code>gui.rpy</code> defines) and see the result at once. The preview has three tabs: <strong>Dialogue</strong>, <strong>Choice</strong> and <strong>Game menu</strong>; the settings on the left follow the tab.</p>
+  <p>Change the look of the game interface (what <code>gui.rpy</code> defines) and see the result right away. The preview has two tabs: <strong>{{gui_tab_dialogue}}</strong> and <strong>{{gui_tab_choice}}</strong>; the settings on the left follow the tab. The menus (save, load, preferences…) are edited in <a href="#game-menus">{{menus_editor_title}}</a>.</p>
   <ul>
     <li><strong>General text:</strong> fonts and sizes of dialogue, names and menus; colors; accent color; <em>text speed</em> (letters per second; 0 = all at once).</li>
     <li><strong>Dialogue box</strong> and <strong>Character name:</strong> height, position and width of the text, alignment and the name box.</li>
-    <li><strong>Choice buttons</strong> and <strong>Game menus:</strong> sizes, idle, hover and selected colors, and backgrounds.</li>
+    <li><strong>{{gui_section_choice}}:</strong> width, text size, spacing, colors and background of the buttons.</li>
   </ul>
   <p>For each image (dialogue box, name box, buttons, menu background) you choose between <strong>Current</strong> (the one the project already has), <strong>My image</strong> or <strong>Color and shape</strong> (the editor draws it with the color, opacity, rounded corners and margin you choose). Before replacing an image for the first time, it keeps the original in <code>gui/editor_backup</code>.</p>
   <p>In the preview you can <strong>drag</strong> the dialogue box, the name and the buttons to move and resize them.</p>
   <h3>Google Fonts</h3>
   <p><em>Google Fonts…</em> opens a catalog of fonts under the SIL Open Font License, which you can use and distribute with your game. Adding one downloads it into the project's <code>fonts</code> folder with its license. You can also add a font from a file.</p>
   <p><em>Save</em> writes only the values you changed; <em>Discard changes</em> drops what you haven't saved.</p>
+</section>
+
+<section id="game-menus">
+  <h2>{{menus_editor_title}}</h2>
+  <p>Change the look of the menus Ren'Py shows while playing, seeing each one in the preview. It edits the same files as <a href="#gui">{{gui_editor_title}}</a> (<code>gui.rpy</code> and <code>options.rpy</code>). Its tabs:</p>
+  <ul>
+    <li><strong>{{gui_tab_common}}:</strong> what all menus share: the background and the layer over it, the button colors, titles and labels, and the position of the navigation buttons on the left (you can also drag them).</li>
+    <li><strong>{{gui_tab_saveload}}:</strong> columns and rows of slots, their size (drag the corner of the first slot), spacing, screenshot size, the slots' text and background, and the page buttons.</li>
+    <li><strong>{{gui_tab_prefs}}:</strong> spacing, label size and the sliders (bar and handle, which can also be drawn with “{{gui_image_generated}}”).</li>
+    <li><strong>{{gui_tab_history}}:</strong> height of each entry, and position, width and alignment of the name and the text. Drag the name, the text, its right edge or the entry's bottom edge.</li>
+    <li><strong>{{gui_tab_about}}:</strong> the text of the About screen (<code>gui.about</code> in <code>options.rpy</code>). A blank line starts another paragraph.</li>
+    <li><strong>{{gui_tab_confirm}}:</strong> the frame of questions like “Are you sure you want to quit?” and the layer that darkens what is behind.</li>
+    <li><strong>{{gui_tab_quick}}:</strong> size and colors of the small buttons under the dialogue box.</li>
+  </ul>
+  <p>Images work as in {{gui_editor_title}}: “{{gui_image_keep}}”, “{{gui_image_own}}” or “{{gui_image_generated}}”, with a copy of the original in <code>gui/editor_backup</code>. Both editors can be open at once: each saves only what it changed, without undoing what the other saved. The screenshot size applies to games saved afterwards.</p>
 </section>
 
 <section id="game-settings">

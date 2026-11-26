@@ -26,7 +26,7 @@
   <p>Это можно изменить в любой момент: <a href="#settings">{{settings}}</a> → Ren'Py → <em>{{renpy_change_or_install}}</em>.</p>
   <h3>Главный экран</h3>
   <ul>
-    <li><strong>Боковая панель (слева):</strong> разделы редактора (<em>{{map_button}}, {{nav_scenes}}, {{declarations}}, {{main_menu_button}}, {{gui_editor_title}}</em>), действия с проектом (<em>{{open_project}}, {{new_project}}, {{game_settings}}, {{build_game}}</em>) и внизу — <em>{{launch_project}}</em>, это <em>{{manual}}</em> и <em>{{settings}}</em> редактора. Под ними показана папка открытого проекта.</li>
+    <li><strong>Боковая панель (слева):</strong> разделы редактора (<em>{{map_button}}, {{nav_scenes}}, {{declarations}}, {{main_menu_button}}, {{gui_editor_title}}, {{menus_editor_title}}</em>), действия с проектом (<em>{{open_project}}, {{new_project}}, {{game_settings}}, {{build_game}}</em>) и внизу — <em>{{launch_project}}</em>, это <em>{{manual}}</em> и <em>{{settings}}</em> редактора. Под ними показана папка открытого проекта.</li>
     <li><strong>Заголовок:</strong> активный файл <code>.rpy</code>, <em>{{target_label}}</em>, меню <em>{{panels_show}}</em> для выбора панелей, <em>{{clear_all}}</em> и <em>{{save_to_file}}</em>.</li>
     <li><strong>Рабочая область:</strong> список файлов, палитра блоков, список блоков сцены, предпросмотр сцены и предпросмотр кода.</li>
   </ul>
@@ -181,17 +181,32 @@
 
 <section id="gui">
   <h2>{{gui_editor_title}}</h2>
-  <p>Меняй внешний вид интерфейса игры (то, что задаёт <code>gui.rpy</code>) и сразу смотри результат. У предпросмотра три вкладки: <strong>{{gui_tab_dialogue}}</strong>, <strong>{{gui_tab_choice}}</strong> и <strong>{{gui_tab_menu}}</strong>; настройки слева зависят от вкладки.</p>
+  <p>Меняйте внешний вид интерфейса игры (то, что задаёт <code>gui.rpy</code>) и сразу видьте результат. В предпросмотре две вкладки: <strong>{{gui_tab_dialogue}}</strong> и <strong>{{gui_tab_choice}}</strong>; настройки слева зависят от вкладки. Меню (сохранение, загрузка, настройки…) редактируются в разделе <a href="#game-menus">{{menus_editor_title}}</a>.</p>
   <ul>
     <li><strong>{{gui_section_text}}:</strong> шрифты и размеры диалога, имён и меню; цвета; акцентный цвет; <em>{{gui_cps}}</em> (букв в секунду; 0 — весь текст сразу).</li>
     <li><strong>{{gui_section_textbox}}</strong> и <strong>{{gui_section_name}}:</strong> высота, положение и ширина текста, выравнивание и окно имени.</li>
-    <li><strong>{{gui_section_choice}}</strong> и <strong>{{gui_section_menu}}:</strong> размеры, цвета (обычный, при наведении, выбранный) и фоны.</li>
+    <li><strong>{{gui_section_choice}}:</strong> ширина, размер текста, отступ, цвета и фон кнопок.</li>
   </ul>
   <p>Для каждого изображения (окно диалога, окно имени, кнопки, фон меню) выбирается «{{gui_image_keep}}» (то, что уже есть в проекте), «{{gui_image_own}}» или «{{gui_image_generated}}» (редактор рисует его с выбранными цветом, прозрачностью, скруглением углов и отступами). Прежде чем впервые заменить изображение, он сохраняет оригинал в <code>gui/editor_backup</code>.</p>
   <p>В предпросмотре окно диалога, имя и кнопки можно <strong>перетаскивать</strong>, чтобы двигать их и менять размер.</p>
   <h3>Google Fonts</h3>
   <p><em>{{gfonts_open}}</em> открывает каталог шрифтов с лицензией SIL Open Font License, которые можно использовать и распространять с игрой. Добавленный шрифт скачивается в папку <code>fonts</code> проекта вместе с лицензией. Шрифт можно добавить и из файла.</p>
   <p><em>{{save}}</em> записывает только изменённые значения; <em>{{discard_changes}}</em> отменяет несохранённое.</p>
+</section>
+
+<section id="game-menus">
+  <h2>{{menus_editor_title}}</h2>
+  <p>Меняйте внешний вид меню, которые Ren'Py показывает во время игры, видя каждое в предпросмотре. Редактируются те же файлы, что и в разделе <a href="#gui">{{gui_editor_title}}</a> (<code>gui.rpy</code> и <code>options.rpy</code>). Вкладки:</p>
+  <ul>
+    <li><strong>{{gui_tab_common}}:</strong> общее для всех меню: фон и слой поверх него, цвета кнопок, заголовки и подписи, положение кнопок навигации слева (их можно и перетащить).</li>
+    <li><strong>{{gui_tab_saveload}}:</strong> столбцы и строки слотов, их размер (перетащите угол первого слота), отступ, размер снимка, текст и фон слотов и кнопки страниц.</li>
+    <li><strong>{{gui_tab_prefs}}:</strong> отступы, размер подписей и ползунки (полоса и ползунок, их тоже можно нарисовать через «{{gui_image_generated}}»).</li>
+    <li><strong>{{gui_tab_history}}:</strong> высота записи, а также положение, ширина и выравнивание имени и текста. Перетаскивайте имя, текст, его правый край или нижний край записи.</li>
+    <li><strong>{{gui_tab_about}}:</strong> текст экрана «Об игре» (<code>gui.about</code> в <code>options.rpy</code>). Пустая строка начинает новый абзац.</li>
+    <li><strong>{{gui_tab_confirm}}:</strong> рамка вопросов вроде «Вы действительно хотите выйти?» и слой, затемняющий то, что позади.</li>
+    <li><strong>{{gui_tab_quick}}:</strong> размер и цвета маленьких кнопок под окном диалога.</li>
+  </ul>
+  <p>Изображения работают так же, как в разделе {{gui_editor_title}}: «{{gui_image_keep}}», «{{gui_image_own}}» или «{{gui_image_generated}}», с копией оригинала в <code>gui/editor_backup</code>. Оба редактора можно держать открытыми одновременно: каждый сохраняет только то, что изменил, не отменяя сохранённое другим. Размер снимка применяется к сохранениям, сделанным после изменения.</p>
 </section>
 
 <section id="game-settings">

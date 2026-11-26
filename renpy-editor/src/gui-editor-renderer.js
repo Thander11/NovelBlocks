@@ -1,5 +1,6 @@
 // ═══════════════════════════════════════════════════════════
-// NovelBlocks — Game interface (GUI) editor window
+// NovelBlocks — Game interface (GUI) editor window. The same page is
+// also the "Game menus" editor (?section=menus, src/gui-menus.js).
 // Edits the values of gui.rpy (and the text speed of options.rpy)
 // and the images of the textbox, namebox, choice buttons and game
 // menu, which can be the current ones, an image of the user's or
@@ -17,8 +18,21 @@ const IMAGE_FILES = {
   textbox: ['gui/textbox.png'],
   namebox: ['gui/namebox.png'],
   choice: ['gui/button/choice_idle_background.png', 'gui/button/choice_hover_background.png'],
-  gamemenu: ['gui/game_menu.png']
+  gamemenu: ['gui/game_menu.png'],
+  // Game menus (src/gui-menus.js)
+  menuoverlay: ['gui/overlay/game_menu.png'],
+  slot: ['gui/button/slot_idle_background.png', 'gui/button/slot_hover_background.png'],
+  frame: ['gui/frame.png'],
+  confirmoverlay: ['gui/overlay/confirm.png'],
+  slider: ['gui/slider/horizontal_idle_bar.png', 'gui/slider/horizontal_hover_bar.png', 'gui/slider/horizontal_idle_thumb.png', 'gui/slider/horizontal_hover_thumb.png']
 };
+// Parts drawn as a frame (corners kept, middle stretched), the gui.rpy borders of each,
+// and the parts that cover the whole screen
+const FRAMED_PARTS = { namebox: 'gui.namebox_borders', choice: 'gui.choice_button_borders', slot: 'gui.slot_button_borders', frame: 'gui.confirm_frame_borders', slider: 'gui.slider_borders' };
+const SCREEN_PARTS = ['gamemenu', 'menuoverlay', 'confirmoverlay'];
+// Which editor this page is: "Game interface" or "Game menus", and its tabs
+const SECTION = new URLSearchParams(location.search).get('section') === 'menus' ? 'menus' : 'gui';
+const SECTION_TABS = SECTION === 'menus' ? ['common', 'saveload', 'prefs', 'history', 'about', 'confirm', 'quick'] : ['dialogue', 'choice'];
 
 // gui.rpy define of each value of the state
 const DEFINES = {
@@ -42,7 +56,7 @@ let loaded = null;       // values as read from the files, to write only what ch
 let guiText = '';
 let projectFonts = [];
 let backgrounds = [];    // { key, path } for the preview background
-let previewMode = 'dialogue';
+let previewMode = SECTION_TABS[0];
 let previewScale = 1;
 let dirty = false;
 const project = { width: 1920, height: 1080 };
@@ -69,7 +83,10 @@ function applyI18n() {
     const key = el.getAttribute('data-i18n-placeholder');
     if (translations[key]) el.placeholder = t(key);
   });
-  document.title = "NovelBlocks — " + t('gui_editor_title');
+  const title = t(SECTION === 'menus' ? 'menus_editor_title' : 'gui_editor_title');
+  document.title = 'NovelBlocks — ' + title;
+  const h1 = document.querySelector('.ge-header h1');
+  if (h1) h1.textContent = title;
 }
 function notify(msg, type = 'ok') {
   const n = document.getElementById('notif');
@@ -131,9 +148,13 @@ function setPath(obj, path, value) {
 }
 
 function defaultImageState(part) {
+  const colors = { gamemenu: '#20242a', frame: '#1c2026', menuoverlay: '#000000', confirmoverlay: '#000000' };
+  const opacity = { gamemenu: 100, menuoverlay: 45, confirmoverlay: 60, frame: 92, slot: 55, slider: 40 };
   return {
-    source: 'keep', files: [], color: part === 'gamemenu' ? '#20242a' : '#000000', hoverColor: '#3a3f47',
-    opacity: part === 'gamemenu' ? 100 : 75, radius: part === 'textbox' ? 0 : 12, margin: 0
+    source: 'keep', files: [], color: colors[part] || '#000000', hoverColor: part === 'slider' ? '#ffffff' : '#3a3f47',
+    // The slider's thumb (its hover color is hoverColor)
+    ...(part === 'slider' ? { thumbColor: '#cc6600' } : {}),
+    opacity: opacity[part] ?? 75, radius: part === 'textbox' || SCREEN_PARTS.includes(part) ? 0 : part === 'frame' ? 18 : 12, margin: 0
   };
 }
 
@@ -163,8 +184,10 @@ async function loadState() {
       width: num('gui.choice_button_width', 1185), textSize: num('gui.choice_button_text_size', 33), spacing: num('gui.choice_spacing', 33),
       idleColor: hex6(str('gui.choice_button_text_idle_color'), '#cccccc'), hoverColor: hex6(str('gui.choice_button_text_hover_color'), '#ffffff')
     },
-    images: { textbox: defaultImageState('textbox'), namebox: defaultImageState('namebox'), choice: defaultImageState('choice'), gamemenu: defaultImageState('gamemenu') }
+    images: Object.fromEntries(Object.keys(IMAGE_FILES).map(part => [part, defaultImageState(part)]))
   };
+  // The game menus' values (src/gui-menus.js)
+  if (typeof loadMenuState === 'function') loadMenuState(state, { num, str, options });
   // Settings of the drawn images, saved by the editor in a comment of gui.rpy
   const marker = guiText.split('\n').find(l => l.startsWith(STATE_MARKER));
   if (marker) {
@@ -219,6 +242,7 @@ function rangeMax(input) {
   const m = input.dataset.max;
   if (m === 'w') return project.width;
   if (m === 'h/2') return Math.round(project.height / 2);
+  if (m === 'h') return project.height;
   if (m === 'textbox') return state.textbox.height;
   return +input.max || 100;
 }
@@ -367,12 +391,20 @@ function renderImageControl(part) {
   if (img.source === 'keep') {
     detail = `<p class="ge-hint">${t('gui_image_keep_hint', files.join(', '))}</p>`;
   } else if (img.source === 'image') {
+    // Two files are normal and hovered; more (the sliders) are named by their file
+    const label = (f, i) => files.length > 2 ? escHtml(baseName(f)) : t(files.length > 1 ? (i ? 'gui_image_pick_hover' : 'gui_image_pick_idle') : 'gui_image_pick');
     detail = files.map((f, i) => `<div class="ge-file-row">
-      <button class="btn btn-secondary btn-sm" onclick="pickImageFile('${part}', ${i})">${icon('image', 13)}${t(files.length > 1 ? (i ? 'gui_image_pick_hover' : 'gui_image_pick_idle') : 'gui_image_pick')}</button>
+      <button class="btn btn-secondary btn-sm" onclick="pickImageFile('${part}', ${i})">${icon('image', 13)}${label(f, i)}</button>
       <span class="ge-file-name">${escHtml(img.files[i] ? baseName(img.files[i]) : t('gui_image_none'))}</span></div>`).join('');
+  } else if (part === 'slider') {
+    detail = `<div class="ge-colors">${color('color', 'gui_color_slider_bar')}${color('thumbColor', 'gui_color_slider_thumb')}${color('hoverColor', 'gui_color_slider_hover')}</div>
+      ${range('opacity', 'gui_opacity', 0, 100)}${range('radius', 'gui_radius', 0, 40)}`;
   } else {
-    detail = `<div class="ge-colors">${color('color', part === 'choice' ? 'gui_color_idle_bg' : 'gui_color_bg')}${part === 'choice' ? color('hoverColor', 'gui_color_hover_bg') : ''}</div>
-      ${part === 'gamemenu' ? '' : range('opacity', 'gui_opacity', 0, 100) + range('radius', 'gui_radius', 0, part === 'textbox' ? 80 : 40)}
+    const twoColors = part === 'choice' || part === 'slot';
+    const flat = SCREEN_PARTS.includes(part);
+    detail = `<div class="ge-colors">${color('color', twoColors ? 'gui_color_idle_bg' : 'gui_color_bg')}${twoColors ? color('hoverColor', 'gui_color_hover_bg') : ''}</div>
+      ${part === 'gamemenu' ? '' : range('opacity', 'gui_opacity', 0, 100)}
+      ${part === 'gamemenu' || flat ? '' : range('radius', 'gui_radius', 0, part === 'textbox' ? 80 : 40)}
       ${part === 'textbox' ? range('margin', 'gui_margin', 0, 200) : ''}`;
   }
   box.innerHTML = `<div class="ge-radios" role="radiogroup">${radio('keep', 'gui_image_keep')}${radio('image', 'gui_image_own')}${radio('generated', 'gui_image_generated')}</div>${detail}`;
@@ -411,8 +443,13 @@ function rgba(hex, opacity) {
 
 // Frame borders of the drawn namebox and choice buttons: they also give the text its padding
 function generatedBorders(part) {
+  if (part === 'slider') return sliderBorders();
   const r = state.images[part].radius;
-  return part === 'namebox' ? { x: Math.max(r, 18), y: Math.max(r, 8) } : { x: Math.max(r, 40), y: Math.max(r, 12) };
+  if (part === 'namebox') return { x: Math.max(r, 18), y: Math.max(r, 8) };
+  if (part === 'slot') return { x: Math.max(r, 15), y: Math.max(r, 15) };
+  // The confirmation's frame also gives its text the room around it
+  if (part === 'frame') return { x: Math.max(r, 60), y: Math.max(r, 60) };
+  return { x: Math.max(r, 40), y: Math.max(r, 12) };
 }
 
 // Canvas with the image the editor draws for a part (variant: 'hover' for the choice buttons)
@@ -423,7 +460,7 @@ function drawGenerated(part, variant = '') {
   if (part === 'textbox') {
     w = project.width; h = state.textbox.height;
     x = img.margin; rw = w - img.margin * 2; rh = h - img.margin;
-  } else if (part === 'gamemenu') {
+  } else if (SCREEN_PARTS.includes(part)) {
     w = project.width; h = project.height; rw = w; rh = h;
   } else {
     const b = generatedBorders(part);
@@ -431,12 +468,19 @@ function drawGenerated(part, variant = '') {
   }
   c.width = w; c.height = h;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = rgba(variant === 'hover' ? img.hoverColor : img.color, part === 'gamemenu' ? 100 : img.opacity);
+  // (the slider's bar looks the same hovered: its hoverColor is the thumb's)
+  ctx.fillStyle = rgba(variant === 'hover' && part !== 'slider' ? img.hoverColor : img.color, part === 'gamemenu' ? 100 : img.opacity);
   ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(x, y, Math.max(rw, 0), Math.max(rh, 0), part === 'gamemenu' ? 0 : img.radius);
+  if (ctx.roundRect) ctx.roundRect(x, y, Math.max(rw, 0), Math.max(rh, 0), SCREEN_PARTS.includes(part) ? 0 : img.radius);
   else ctx.rect(x, y, rw, rh);
   ctx.fill();
   return c;
+}
+
+// Drawn image of each file of a part: normal / hovered; the slider's thumbs after its bars
+function generatedCanvas(part, index) {
+  if (part === 'slider' && index >= 2) return drawSliderThumb(index === 3);
+  return drawGenerated(part, index % 2 ? 'hover' : '');
 }
 
 function generatedURL(part, variant = '') {
@@ -449,7 +493,7 @@ function partBackground(part, index = 0) {
   const variant = index ? 'hover' : '';
   if (img.source === 'generated') {
     const url = generatedURL(part, variant);
-    if (part === 'namebox' || part === 'choice') {
+    if (FRAMED_PARTS[part]) {
       const b = generatedBorders(part);
       return `border-style: solid; border-width: ${b.y}px ${b.x}px; border-image: url('${url}') ${b.y} ${b.x} fill stretch;`;
     }
@@ -478,9 +522,15 @@ function fontFamily(rel) {
   return fallback;
 }
 
+function renderTabs() {
+  const box = document.getElementById('ge-tabs');
+  if (!box) return;
+  box.innerHTML = SECTION_TABS.map(m => `<button role="tab" id="ge-tab-${m}" aria-selected="${m === previewMode}" onclick="setPreviewMode('${m}')">${escHtml(t('gui_tab_' + m))}</button>`).join('');
+}
+
 function setPreviewMode(mode) {
   previewMode = mode;
-  for (const m of ['dialogue', 'choice', 'menu']) document.getElementById('ge-tab-' + m).setAttribute('aria-selected', String(m === mode));
+  for (const m of SECTION_TABS) document.getElementById('ge-tab-' + m)?.setAttribute('aria-selected', String(m === mode));
   applyTabFilter();
   renderPreview();
 }
@@ -535,6 +585,8 @@ function renderPreview() {
           ${textStyle(s.fonts.interface, s.choice.textSize, hover ? s.choice.hoverColor : s.choice.idleColor)}">${escHtml(text)}${hover ? `<div class="ge-handle ge-handle-right" data-drag="choice-width" title="${escHtml(t('gui_drag_width'))}"></div>` : ''}</div>`;
       }).join('')}
     </div>`;
+  } else if (typeof renderMenuPreview === 'function' && SECTION === 'menus') {
+    html = renderMenuPreview(previewMode);
   } else {
     const u = project.height / 1080;
     const nav = ['gui_sample_nav_history', 'gui_sample_nav_save', 'gui_sample_nav_load', 'gui_sample_nav_prefs', 'gui_sample_nav_about', 'gui_sample_nav_quit'];
@@ -614,6 +666,8 @@ function setupDragging() {
 // Python literal for each kind of value
 function pyValue(path, v) {
   if (path.startsWith('fonts.') || path.startsWith('colors.') || /Color$/.test(path)) return `"${String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+  // Alignments are fractions: an integer would be pixels in Ren'Py (1 → one pixel)
+  if (/xalign$/i.test(path) && Number.isInteger(v)) return v.toFixed(1);
   return String(v);
 }
 
@@ -636,10 +690,20 @@ async function backupOnce(rel) {
   if (bytes) await window.guiApi.writeBinaryFile(backup, bytes);
 }
 
+// Whether a part's image must be written again: its settings changed (or what its size depends on)
+function imageChanged(part) {
+  const changed = (a, b) => JSON.stringify(a) !== JSON.stringify(b);
+  if (changed(state.images[part], loaded.images[part])) return true;
+  if (part === 'textbox') return state.textbox.height !== loaded.textbox.height;
+  if (part === 'slider') return state.prefs.sliderSize !== loaded.prefs.sliderSize;
+  return false;
+}
+
 async function saveImages() {
   let text = guiText;
   for (const [part, files] of Object.entries(IMAGE_FILES)) {
     const img = state.images[part];
+    if (!imageChanged(part)) continue;
     if (img.source === 'image') {
       for (let i = 0; i < files.length; i++) {
         if (!img.files[i]) continue;
@@ -649,24 +713,28 @@ async function saveImages() {
     } else if (img.source === 'generated') {
       for (let i = 0; i < files.length; i++) {
         await backupOnce(files[i]);
-        if (!await window.guiApi.writeBinaryFile(files[i], await pngBytes(drawGenerated(part, i ? 'hover' : '')))) throw new Error(files[i]);
+        if (!await window.guiApi.writeBinaryFile(files[i], await pngBytes(generatedCanvas(part, i)))) throw new Error(files[i]);
       }
       // The drawn frames need their own borders so they stretch without bending the corners
-      if (part === 'namebox' || part === 'choice') {
+      if (FRAMED_PARTS[part]) {
         const b = generatedBorders(part);
-        const name = part === 'namebox' ? 'gui.namebox_borders' : 'gui.choice_button_borders';
-        text = writeDefine(text, name, `Borders(${b.x}, ${b.y}, ${b.x}, ${b.y})`);
+        text = writeDefine(text, FRAMED_PARTS[part], `Borders(${b.x}, ${b.y}, ${b.x}, ${b.y})`);
       }
     }
   }
   return text;
 }
 
+// The drawn images' settings: this editor's changes over what the file has now
 function stateMarker() {
-  const images = {};
+  let saved = {};
+  const line = guiText.split(/\r?\n/).find(l => l.startsWith(STATE_MARKER));
+  try { saved = (line && JSON.parse(line.slice(STATE_MARKER.length)).images) || {}; } catch (e) { saved = {}; }
+  const images = { ...saved };
   for (const [part, img] of Object.entries(state.images)) {
     const { files, ...rest } = img;
-    images[part] = rest;
+    const { files: _f, ...before } = loaded.images[part] || {};
+    if (!saved[part] || JSON.stringify(rest) !== JSON.stringify(before)) images[part] = rest;
   }
   return STATE_MARKER + JSON.stringify({ version: 1, images });
 }
@@ -674,6 +742,7 @@ function stateMarker() {
 async function saveGui() {
   if (!gamePath) return false;
   try {
+    guiText = await window.guiApi.readFile(GUI_FILE) || guiText;
     let text = await saveImages();
     for (const [path, name] of Object.entries(DEFINES)) {
       const v = getPath(state, path);
@@ -684,6 +753,8 @@ async function saveGui() {
     text = stateMarker() + (text.includes('\r\n') ? '\r\n' : '\n') + lines.join('\n');
     if (!await window.guiApi.writeFile(GUI_FILE, text)) throw new Error(GUI_FILE);
     guiText = text;
+    // The game menus' values outside gui.rpy (the About text)
+    if (typeof saveMenuExtras === 'function') await saveMenuExtras();
 
     if (state.cps !== loaded.cps) {
       let options = await window.guiApi.readFile(OPTIONS_FILE) || '';
@@ -726,6 +797,8 @@ async function saveAndTest() {
   }
   gamePath = await window.guiApi.getGamePath();
   applyI18n();
+  document.body.dataset.section = SECTION;
+  renderTabs();
   hydrateIcons();
   if (!gamePath) { notify(t('mm_no_project'), 'err'); return; }
   await loadState();
@@ -742,6 +815,7 @@ async function saveAndTest() {
     if (ns.language) {
       await loadI18n(ns.language);
       applyI18n();
+      renderTabs();
       syncControls();
       renderPreview();
     }

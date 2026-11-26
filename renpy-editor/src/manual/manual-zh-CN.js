@@ -26,7 +26,7 @@
   <p>之后可以随时在 <a href="#settings">{{settings}}</a> → Ren'Py → <em>{{renpy_change_or_install}}</em> 中更改。</p>
   <h3>主界面</h3>
   <ul>
-    <li><strong>侧边栏（左侧）：</strong>编辑器的各个部分（<em>{{map_button}}、{{nav_scenes}}、{{declarations}}、{{main_menu_button}}、{{gui_editor_title}}</em>）、项目操作（<em>{{open_project}}、{{new_project}}、{{game_settings}}、{{build_game}}</em>），底部是<em>{{launch_project}}</em>、本<em>{{manual}}</em>和编辑器的<em>{{settings}}</em>。下方显示当前打开的项目文件夹。</li>
+    <li><strong>侧边栏（左侧）：</strong>编辑器的各个部分（<em>{{map_button}}、{{nav_scenes}}、{{declarations}}、{{main_menu_button}}、{{gui_editor_title}}、{{menus_editor_title}}</em>）、项目操作（<em>{{open_project}}、{{new_project}}、{{game_settings}}、{{build_game}}</em>），底部是<em>{{launch_project}}</em>、本<em>{{manual}}</em>和编辑器的<em>{{settings}}</em>。下方显示当前打开的项目文件夹。</li>
     <li><strong>顶部栏：</strong>当前的 <code>.rpy</code> 文件、<em>{{target_label}}</em>、用于选择面板的<em>{{panels_show}}</em>菜单、<em>{{clear_all}}</em>和<em>{{save_to_file}}</em>。</li>
     <li><strong>工作区：</strong>文件列表、块面板、场景的块列表、场景预览和代码预览。</li>
   </ul>
@@ -181,17 +181,32 @@
 
 <section id="gui">
   <h2>{{gui_editor_title}}</h2>
-  <p>修改游戏界面的外观（即 <code>gui.rpy</code> 定义的内容），并立即看到效果。预览有三个选项卡：<strong>{{gui_tab_dialogue}}</strong>、<strong>{{gui_tab_choice}}</strong>和<strong>{{gui_tab_menu}}</strong>；左侧的设置会随选项卡变化。</p>
+  <p>修改游戏界面的外观（<code>gui.rpy</code> 定义的内容），并立即看到结果。预览有两个标签页：<strong>{{gui_tab_dialogue}}</strong>和<strong>{{gui_tab_choice}}</strong>；左侧的设置随标签页变化。菜单（保存、读取、设置…）在<a href="#game-menus">{{menus_editor_title}}</a>中编辑。</p>
   <ul>
     <li><strong>{{gui_section_text}}：</strong>对话、名字和菜单的字体与字号；颜色；强调色；<em>{{gui_cps}}</em>（每秒显示的字数；0 = 一次全部显示）。</li>
     <li><strong>{{gui_section_textbox}}</strong>和<strong>{{gui_section_name}}：</strong>文字的高度、位置和宽度，对齐方式以及名字框。</li>
-    <li><strong>{{gui_section_choice}}</strong>和<strong>{{gui_section_menu}}：</strong>尺寸、颜色（普通、悬停、选中）和背景。</li>
+    <li><strong>{{gui_section_choice}}：</strong>按钮的宽度、文字大小、间距、颜色和背景。</li>
   </ul>
   <p>每张图片（对话框、名字框、按钮、菜单背景）都可以选择「{{gui_image_keep}}」（项目已有的图片）、「{{gui_image_own}}」或「{{gui_image_generated}}」（编辑器按你选择的颜色、不透明度、圆角和边距绘制）。第一次替换某张图片前，编辑器会把原图保存在 <code>gui/editor_backup</code>。</p>
   <p>在预览中可以<strong>拖动</strong>对话框、名字和按钮来移动它们并调整大小。</p>
   <h3>Google Fonts</h3>
   <p><em>{{gfonts_open}}</em>会打开一个采用 SIL Open Font License 的字体目录，这些字体可以随你的游戏使用和分发。添加时，字体及其许可证会下载到项目的 <code>fonts</code> 文件夹。也可以从文件添加字体。</p>
   <p><em>{{save}}</em>只写入修改过的值；<em>{{discard_changes}}</em>放弃未保存的内容。</p>
+</section>
+
+<section id="game-menus">
+  <h2>{{menus_editor_title}}</h2>
+  <p>修改 Ren'Py 在游戏中显示的各个菜单的外观，并在预览中逐一查看。它编辑的文件与<a href="#gui">{{gui_editor_title}}</a>相同（<code>gui.rpy</code> 和 <code>options.rpy</code>）。标签页：</p>
+  <ul>
+    <li><strong>{{gui_tab_common}}：</strong>所有菜单共用的部分：背景及其上的覆盖层、按钮颜色、标题和标签，以及左侧导航按钮的位置（也可以拖动）。</li>
+    <li><strong>{{gui_tab_saveload}}：</strong>存档位的列数和行数、大小（拖动第一个存档位的角）、间距、截图大小、存档位的文字和背景，以及页码按钮。</li>
+    <li><strong>{{gui_tab_prefs}}：</strong>间距、标签大小和滑动条（滑轨和滑块，也可以用“{{gui_image_generated}}”绘制）。</li>
+    <li><strong>{{gui_tab_history}}：</strong>每条记录的高度，以及名字和文字的位置、宽度和对齐方式。可以拖动名字、文字、文字的右边缘或记录的下边缘。</li>
+    <li><strong>{{gui_tab_about}}：</strong>“关于”画面的文字（<code>options.rpy</code> 中的 <code>gui.about</code>）。空一行即开始新段落。</li>
+    <li><strong>{{gui_tab_confirm}}：</strong>“确定要退出吗？”等提问的边框，以及使后方变暗的覆盖层。</li>
+    <li><strong>{{gui_tab_quick}}：</strong>对话框下方小按钮的大小和颜色。</li>
+  </ul>
+  <p>图片的用法与{{gui_editor_title}}相同：“{{gui_image_keep}}”、“{{gui_image_own}}”或“{{gui_image_generated}}”，原图会备份到 <code>gui/editor_backup</code>。两个编辑器可以同时打开：每个只保存自己修改的内容，不会撤销另一个保存的内容。截图大小对之后保存的存档生效。</p>
 </section>
 
 <section id="game-settings">

@@ -61,6 +61,7 @@ function closeManual() {
   if (manualPrevNav === 'nav-map') openStoryMap();
   else if (manualPrevNav === 'nav-main-menu') openMainMenuEditor();
   else if (manualPrevNav === 'nav-gui') openGuiEditor();
+  else if (manualPrevNav === 'nav-menus') openMenusEditor();
   else setActiveNav(manualPrevNav);
 }
 

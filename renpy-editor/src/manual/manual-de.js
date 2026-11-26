@@ -26,7 +26,7 @@
   <p>Du kannst das jederzeit unter <a href="#settings">{{settings}}</a> → Ren'Py → <em>{{renpy_change_or_install}}</em> ändern.</p>
   <h3>Der Hauptbildschirm</h3>
   <ul>
-    <li><strong>Seitenleiste (links):</strong> die Bereiche des Editors (<em>{{map_button}}, {{nav_scenes}}, {{declarations}}, {{main_menu_button}}, {{gui_editor_title}}</em>), die Projektaktionen (<em>{{open_project}}, {{new_project}}, {{game_settings}}, {{build_game}}</em>) und unten <em>{{launch_project}}</em>, dieses <em>{{manual}}</em> und die <em>{{settings}}</em> des Editors. Darunter steht der Ordner des geöffneten Projekts.</li>
+    <li><strong>Seitenleiste (links):</strong> die Bereiche des Editors (<em>{{map_button}}, {{nav_scenes}}, {{declarations}}, {{main_menu_button}}, {{gui_editor_title}}, {{menus_editor_title}}</em>), die Projektaktionen (<em>{{open_project}}, {{new_project}}, {{game_settings}}, {{build_game}}</em>) und unten <em>{{launch_project}}</em>, dieses <em>{{manual}}</em> und die <em>{{settings}}</em> des Editors. Darunter steht der Ordner des geöffneten Projekts.</li>
     <li><strong>Kopfzeile:</strong> die aktive <code>.rpy</code>-Datei, das <em>{{target_label}}</em>, das Menü <em>{{panels_show}}</em> zur Auswahl der Bereiche, <em>{{clear_all}}</em> und <em>{{save_to_file}}</em>.</li>
     <li><strong>Arbeitsbereich:</strong> die Dateiliste, die Blockpalette, die Blockliste der Szene, die Szenenvorschau und die Codevorschau.</li>
   </ul>
@@ -181,17 +181,32 @@
 
 <section id="gui">
   <h2>{{gui_editor_title}}</h2>
-  <p>Ändere das Aussehen der Spieloberfläche (was <code>gui.rpy</code> festlegt) und sieh das Ergebnis sofort. Die Vorschau hat drei Reiter: <strong>{{gui_tab_dialogue}}</strong>, <strong>{{gui_tab_choice}}</strong> und <strong>{{gui_tab_menu}}</strong>; die Einstellungen links richten sich nach dem Reiter.</p>
+  <p>Ändere das Aussehen der Spieloberfläche (was <code>gui.rpy</code> festlegt) und sieh das Ergebnis sofort. Die Vorschau hat zwei Registerkarten: <strong>{{gui_tab_dialogue}}</strong> und <strong>{{gui_tab_choice}}</strong>; die Einstellungen links richten sich nach der Registerkarte. Die Menüs (Speichern, Laden, Einstellungen …) bearbeitest du in <a href="#game-menus">{{menus_editor_title}}</a>.</p>
   <ul>
     <li><strong>{{gui_section_text}}:</strong> Schriften und Größen von Dialog, Namen und Menüs; Farben; Akzentfarbe; <em>{{gui_cps}}</em> (Buchstaben pro Sekunde; 0 = alles auf einmal).</li>
     <li><strong>{{gui_section_textbox}}</strong> und <strong>{{gui_section_name}}:</strong> Höhe, Position und Breite des Textes, Ausrichtung und die Namensbox.</li>
-    <li><strong>{{gui_section_choice}}</strong> und <strong>{{gui_section_menu}}:</strong> Größen, Farben (normal, beim Überfahren, ausgewählt) und Hintergründe.</li>
+    <li><strong>{{gui_section_choice}}:</strong> Breite, Textgröße, Abstand, Farben und Hintergrund der Schaltflächen.</li>
   </ul>
   <p>Für jedes Bild (Dialogbox, Namensbox, Schaltflächen, Menühintergrund) wählst du zwischen <strong>{{gui_image_keep}}</strong> (das vorhandene Bild des Projekts), <strong>{{gui_image_own}}</strong> oder <strong>{{gui_image_generated}}</strong> (der Editor zeichnet es mit Farbe, Deckkraft, abgerundeten Ecken und Rand deiner Wahl). Bevor ein Bild zum ersten Mal ersetzt wird, sichert er das Original in <code>gui/editor_backup</code>.</p>
   <p>In der Vorschau kannst du Dialogbox, Namen und Schaltflächen <strong>ziehen</strong>, um sie zu verschieben und ihre Größe zu ändern.</p>
   <h3>Google Fonts</h3>
   <p><em>{{gfonts_open}}</em> öffnet einen Katalog von Schriften unter der SIL Open Font License, die du mit deinem Spiel nutzen und weitergeben darfst. Beim Hinzufügen wird die Schrift mit ihrer Lizenz in den Ordner <code>fonts</code> des Projekts geladen. Du kannst auch eine Schrift aus einer Datei hinzufügen.</p>
   <p><em>{{save}}</em> schreibt nur die geänderten Werte; <em>{{discard_changes}}</em> verwirft Ungespeichertes.</p>
+</section>
+
+<section id="game-menus">
+  <h2>{{menus_editor_title}}</h2>
+  <p>Ändere das Aussehen der Menüs, die Ren'Py während des Spiels zeigt, und sieh jedes in der Vorschau. Bearbeitet werden dieselben Dateien wie in <a href="#gui">{{gui_editor_title}}</a> (<code>gui.rpy</code> und <code>options.rpy</code>). Die Registerkarten:</p>
+  <ul>
+    <li><strong>{{gui_tab_common}}:</strong> was alle Menüs teilen: der Hintergrund und die Ebene darüber, die Farben der Schaltflächen, Titel und Beschriftungen und die Position der Navigationsschaltflächen links (du kannst sie auch ziehen).</li>
+    <li><strong>{{gui_tab_saveload}}:</strong> Spalten und Zeilen der Speicherplätze, ihre Größe (zieh die Ecke des ersten Platzes), Abstand, Größe des Bildschirmfotos, Text und Hintergrund der Plätze und die Seitenschaltflächen.</li>
+    <li><strong>{{gui_tab_prefs}}:</strong> Abstände, Größe der Beschriftungen und die Schieberegler (Leiste und Regler, die auch mit „{{gui_image_generated}}“ gezeichnet werden können).</li>
+    <li><strong>{{gui_tab_history}}:</strong> Höhe jedes Eintrags sowie Position, Breite und Ausrichtung von Name und Text. Zieh den Namen, den Text, seinen rechten Rand oder den unteren Rand des Eintrags.</li>
+    <li><strong>{{gui_tab_about}}:</strong> der Text des Bildschirms „Über“ (<code>gui.about</code> in <code>options.rpy</code>). Eine Leerzeile beginnt einen neuen Absatz.</li>
+    <li><strong>{{gui_tab_confirm}}:</strong> der Rahmen von Fragen wie „Möchtest du das Spiel wirklich beenden?“ und die Ebene, die den Hintergrund abdunkelt.</li>
+    <li><strong>{{gui_tab_quick}}:</strong> Größe und Farben der kleinen Schaltflächen unter dem Dialogfeld.</li>
+  </ul>
+  <p>Bilder funktionieren wie in {{gui_editor_title}}: „{{gui_image_keep}}“, „{{gui_image_own}}“ oder „{{gui_image_generated}}“, mit einer Kopie des Originals in <code>gui/editor_backup</code>. Beide Editoren können gleichzeitig offen sein: Jeder speichert nur, was er geändert hat, ohne zu überschreiben, was der andere gespeichert hat. Die Größe des Bildschirmfotos gilt für Spielstände, die danach gespeichert werden.</p>
 </section>
 
 <section id="game-settings">

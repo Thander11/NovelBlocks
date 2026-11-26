@@ -4488,7 +4488,9 @@ function openDeclarations(tab) {
 // ═══════════════════════════════════════════════════════════════════
 const EMBEDDED_EDITORS = {
   'main-menu': { page: 'main-menu.html', nav: 'nav-main-menu' },
-  'gui': { page: 'gui-editor.html', nav: 'nav-gui' }
+  'gui': { page: 'gui-editor.html', nav: 'nav-gui' },
+  // The same editor, with the game menus (save/load, preferences…)
+  'menus': { page: 'gui-editor.html?section=menus', nav: 'nav-menus' }
 };
 let embeddedProject = '';  // project the open editors were loaded for
 
@@ -4528,6 +4530,7 @@ function showScenes() {
 
 function openMainMenuEditor() { showEmbeddedEditor('main-menu'); }
 function openGuiEditor() { showEmbeddedEditor('gui'); }
+function openMenusEditor() { showEmbeddedEditor('menus'); }
 
 // Editors with unsaved changes (their pages keep a global "dirty" flag)
 async function dirtyEmbeddedEditors() {

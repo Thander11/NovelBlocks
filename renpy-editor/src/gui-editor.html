@@ -2,7 +2,7 @@
 <html data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <title>NovelBlocks — Interfaz del juego</title>
+  <title>NovelBlocks</title>
   <link rel="stylesheet" href="themes.css">
   <link rel="stylesheet" href="declaration.css">
   <link rel="stylesheet" href="gui-editor.css">
@@ -24,11 +24,7 @@
     <section class="ge-preview-pane" aria-labelledby="ge-preview-title">
       <div class="ge-preview-bar">
         <span id="ge-preview-title" class="ge-preview-label" data-i18n="mm_preview">Vista previa</span>
-        <div class="ge-tabs" role="tablist">
-          <button role="tab" id="ge-tab-dialogue" aria-selected="true" onclick="setPreviewMode('dialogue')" data-i18n="gui_tab_dialogue">Diálogo</button>
-          <button role="tab" id="ge-tab-choice" aria-selected="false" onclick="setPreviewMode('choice')" data-i18n="gui_tab_choice">Elección</button>
-          <button role="tab" id="ge-tab-menu" aria-selected="false" onclick="setPreviewMode('menu')" data-i18n="gui_tab_menu">Menú del juego</button>
-        </div>
+        <div class="ge-tabs" role="tablist" id="ge-tabs"></div>
         <span class="ge-drag-hint" data-i18n="gui_drag_hint">Arrastra en la vista previa para mover y ajustar.</span>
         <label class="ge-bg-select">
           <span data-i18n="gui_preview_background">Fondo</span>
@@ -42,12 +38,12 @@
 
     <!-- Settings -->
     <aside class="ge-settings">
-      <details class="ge-section" data-tabs="dialogue choice menu" open>
+      <details class="ge-section" data-tabs="dialogue choice common" open>
         <summary data-i18n="gui_section_text">Texto general</summary>
         <div class="ge-grid">
           <label class="ge-field" data-tabs="dialogue"><span data-i18n="gui_font_text">Fuente del diálogo</span><select class="form-select" data-font="text"></select></label>
           <label class="ge-field" data-tabs="dialogue"><span data-i18n="gui_font_name">Fuente de los nombres</span><select class="form-select" data-font="name"></select></label>
-          <label class="ge-field" data-tabs="choice menu"><span data-i18n="gui_font_interface">Fuente de menús y botones</span><select class="form-select" data-font="interface"></select></label>
+          <label class="ge-field" data-tabs="choice common"><span data-i18n="gui_font_interface">Fuente de menús y botones</span><select class="form-select" data-font="interface"></select></label>
         </div>
         <div class="ge-font-buttons">
         <button class="btn btn-secondary btn-sm" onclick="openGoogleFonts()"><span class="icon" data-icon="search" data-icon-size="13"></span><span data-i18n="gfonts_open">Fuentes de Google…</span></button>
@@ -55,10 +51,10 @@
         </div>
         <div class="ge-range" data-tabs="dialogue"><span data-i18n="gui_size_text">Tamaño del diálogo</span><input type="range" min="14" max="72" data-key="sizes.text"><output></output></div>
         <div class="ge-range" data-tabs="dialogue"><span data-i18n="gui_size_name">Tamaño de los nombres</span><input type="range" min="14" max="96" data-key="sizes.name"><output></output></div>
-        <div class="ge-range" data-tabs="menu"><span data-i18n="gui_size_interface">Tamaño de menús y botones</span><input type="range" min="14" max="72" data-key="sizes.interface"><output></output></div>
+        <div class="ge-range" data-tabs="common"><span data-i18n="gui_size_interface">Tamaño de menús y botones</span><input type="range" min="14" max="72" data-key="sizes.interface"><output></output></div>
         <div class="ge-colors">
           <label data-tabs="dialogue"><input type="color" data-key="colors.text"><span data-i18n="gui_color_text">Texto del diálogo</span></label>
-          <label data-tabs="menu"><input type="color" data-key="colors.interface"><span data-i18n="gui_color_interface">Texto de los menús</span></label>
+          <label data-tabs="common"><input type="color" data-key="colors.interface"><span data-i18n="gui_color_interface">Texto de los menús</span></label>
         </div>
         <div class="ge-range" data-tabs="dialogue"><span data-i18n="gui_cps">Velocidad del texto</span><input type="range" min="0" max="150" step="5" data-key="cps"><output></output></div>
         <p class="ge-hint" data-tabs="dialogue" data-i18n="gui_cps_hint">Letras por segundo al aparecer el texto (0 = todo de golpe). Es el valor inicial: cada jugador puede cambiarlo en las opciones.</p>
@@ -113,17 +109,129 @@
         <div class="ge-image" data-image="choice"></div>
       </details>
 
-      <details class="ge-section" data-tabs="menu">
+      <!-- Game menus (?section=menus, gui-menus.js) -->
+      <details class="ge-section" data-tabs="common">
         <summary data-i18n="gui_section_menu">Menús del juego</summary>
         <div class="ge-sub" data-i18n="gui_menu_background">Fondo de guardar, cargar y opciones</div>
         <div class="ge-image" data-image="gamemenu"></div>
+        <div class="ge-sub" data-i18n="gm_overlay">Capa sobre el fondo</div>
+        <p class="ge-hint" data-i18n="gm_overlay_hint">Se dibuja encima del fondo, detrás de los botones: oscurece o decora la zona del menú.</p>
+        <div class="ge-image" data-image="menuoverlay"></div>
         <div class="ge-sub" data-i18n="gui_menu_buttons">Botones de los menús</div>
         <div class="ge-colors">
           <label><input type="color" data-key="colors.idle"><span data-i18n="gui_color_idle">Normal</span></label>
           <label><input type="color" data-key="colors.hover"><span data-i18n="gui_color_hover">Al pasar el ratón</span></label>
           <label><input type="color" data-key="colors.selected"><span data-i18n="gui_color_selected">Seleccionado</span></label>
         </div>
-        <p class="ge-hint" data-i18n="gui_bars_hint">Las barras y deslizadores mantienen sus imágenes actuales.</p>
+        <div class="ge-colors">
+          <label><input type="color" data-key="colors.accent"><span data-i18n="gm_color_titles">Títulos y etiquetas</span></label>
+        </div>
+        <div class="ge-range"><span data-i18n="gm_title_size">Tamaño del título</span><input type="range" min="20" max="160" data-key="menus.titleSize"><output></output></div>
+        <div class="ge-range"><span data-i18n="gm_label_size">Tamaño de las etiquetas</span><input type="range" min="14" max="96" data-key="menus.labelSize"><output></output></div>
+        <div class="ge-sub" data-i18n="gm_navigation">Botones de navegación (izquierda)</div>
+        <div class="ge-range"><span data-i18n="gui_x">Horizontal</span><input type="range" min="0" max="400" data-key="menus.navX"><output></output></div>
+        <div class="ge-range"><span data-i18n="gui_choice_spacing">Separación</span><input type="range" min="0" max="60" data-key="menus.navSpacing"><output></output></div>
+      </details>
+
+      <details class="ge-section" data-tabs="saveload" open>
+        <summary data-i18n="gm_section_slots">Huecos de partida</summary>
+        <div class="ge-range"><span data-i18n="gm_cols">Columnas</span><input type="range" min="1" max="6" data-key="slots.cols"><output></output></div>
+        <div class="ge-range"><span data-i18n="gm_rows">Filas</span><input type="range" min="1" max="5" data-key="slots.rows"><output></output></div>
+        <div class="ge-range"><span data-i18n="gui_width">Ancho</span><input type="range" min="100" data-max="w" data-key="slots.width"><output></output></div>
+        <div class="ge-range"><span data-i18n="gm_height">Alto</span><input type="range" min="60" data-max="h" data-key="slots.height"><output></output></div>
+        <div class="ge-range"><span data-i18n="gui_choice_spacing">Separación</span><input type="range" min="0" max="120" data-key="slots.spacing"><output></output></div>
+        <div class="ge-sub" data-i18n="gm_thumbnail">Captura de la partida</div>
+        <div class="ge-range"><span data-i18n="gui_width">Ancho</span><input type="range" min="40" data-max="w" data-key="thumb.width"><output></output></div>
+        <div class="ge-range"><span data-i18n="gm_height">Alto</span><input type="range" min="20" data-max="h" data-key="thumb.height"><output></output></div>
+        <p class="ge-hint" data-i18n="gm_thumbnail_hint">Afecta a las partidas que se guarden a partir de ahora.</p>
+        <div class="ge-sub" data-i18n="gm_slot_text">Texto de los huecos</div>
+        <div class="ge-range"><span data-i18n="gui_size_choice">Tamaño del texto</span><input type="range" min="10" max="60" data-key="slots.textSize"><output></output></div>
+        <label class="ge-field"><span data-i18n="gui_align">Alineación</span>
+          <select class="form-select" data-key="slots.textXalign" data-num>
+            <option value="0" data-i18n="gui_align_left">Izquierda</option>
+            <option value="0.5" data-i18n="gui_align_center">Centro</option>
+            <option value="1" data-i18n="gui_align_right">Derecha</option>
+          </select>
+        </label>
+        <div class="ge-colors">
+          <label><input type="color" data-key="slots.idleColor"><span data-i18n="gui_color_idle_text">Texto normal</span></label>
+          <label><input type="color" data-key="slots.selectedColor"><span data-i18n="gm_color_selected_slot">Texto del hueco elegido</span></label>
+        </div>
+        <div class="ge-sub" data-i18n="gm_slot_background">Fondo de los huecos</div>
+        <div class="ge-image" data-image="slot"></div>
+        <div class="ge-sub" data-i18n="gm_pages">Botones de página</div>
+        <div class="ge-range"><span data-i18n="gui_choice_spacing">Separación</span><input type="range" min="0" max="60" data-key="slots.pageSpacing"><output></output></div>
+      </details>
+
+      <details class="ge-section" data-tabs="prefs" open>
+        <summary data-i18n="gm_section_prefs">Opciones</summary>
+        <div class="ge-range"><span data-i18n="gm_pref_spacing">Separación entre grupos</span><input type="range" min="0" max="80" data-key="prefs.spacing"><output></output></div>
+        <div class="ge-range"><span data-i18n="gm_button_spacing">Separación entre botones</span><input type="range" min="0" max="40" data-key="prefs.buttonSpacing"><output></output></div>
+        <div class="ge-range"><span data-i18n="gm_label_size">Tamaño de las etiquetas</span><input type="range" min="14" max="96" data-key="menus.labelSize"><output></output></div>
+        <div class="ge-sub" data-i18n="gm_sliders">Deslizadores</div>
+        <div class="ge-range"><span data-i18n="gm_height">Alto</span><input type="range" min="10" max="80" data-key="prefs.sliderSize"><output></output></div>
+        <div class="ge-image" data-image="slider"></div>
+        <p class="ge-hint" data-i18n="gm_pref_buttons_hint">Las marcas de las casillas y opciones (gui/button) mantienen sus imágenes; sus colores son los de los botones de los menús.</p>
+      </details>
+
+      <details class="ge-section" data-tabs="history" open>
+        <summary data-i18n="gm_section_history">Historial</summary>
+        <div class="ge-range"><span data-i18n="gm_entry_height">Alto de cada entrada</span><input type="range" min="40" max="500" data-key="history.height"><output></output></div>
+        <div class="ge-sub" data-i18n="gm_history_name">Nombre</div>
+        <div class="ge-range"><span data-i18n="gui_x">Horizontal</span><input type="range" min="0" data-max="w" data-key="history.nameX"><output></output></div>
+        <div class="ge-range"><span data-i18n="gui_y">Vertical</span><input type="range" min="0" max="200" data-key="history.nameY"><output></output></div>
+        <div class="ge-range"><span data-i18n="gui_width">Ancho</span><input type="range" min="40" max="800" data-key="history.nameWidth"><output></output></div>
+        <label class="ge-field"><span data-i18n="gui_align">Alineación</span>
+          <select class="form-select" data-key="history.nameXalign" data-num>
+            <option value="0" data-i18n="gui_align_left">Izquierda</option>
+            <option value="0.5" data-i18n="gui_align_center">Centro</option>
+            <option value="1" data-i18n="gui_align_right">Derecha</option>
+          </select>
+        </label>
+        <div class="ge-sub" data-i18n="gm_history_text">Texto</div>
+        <div class="ge-range"><span data-i18n="gui_x">Horizontal</span><input type="range" min="0" data-max="w" data-key="history.textX"><output></output></div>
+        <div class="ge-range"><span data-i18n="gui_y">Vertical</span><input type="range" min="0" max="200" data-key="history.textY"><output></output></div>
+        <div class="ge-range"><span data-i18n="gui_width">Ancho</span><input type="range" min="100" data-max="w" data-key="history.textWidth"><output></output></div>
+        <label class="ge-field"><span data-i18n="gui_align">Alineación</span>
+          <select class="form-select" data-key="history.textXalign" data-num>
+            <option value="0" data-i18n="gui_align_left">Izquierda</option>
+            <option value="0.5" data-i18n="gui_align_center">Centro</option>
+            <option value="1" data-i18n="gui_align_right">Derecha</option>
+          </select>
+        </label>
+        <p class="ge-hint" data-i18n="gm_history_hint">La fuente, el tamaño y el color del texto son los del diálogo (Interfaz del juego).</p>
+      </details>
+
+      <details class="ge-section" data-tabs="about" open>
+        <summary data-i18n="gm_section_about">Acerca de</summary>
+        <label class="ge-field"><span data-i18n="gm_about_text">Texto</span>
+          <textarea class="form-textarea ge-about" rows="9" data-key="about.text" data-i18n-placeholder="gm_about_placeholder"></textarea>
+        </label>
+        <p class="ge-hint" data-i18n="gm_about_hint">Deja una línea en blanco para empezar otro párrafo. El nombre y la versión del juego son los de options.rpy.</p>
+      </details>
+
+      <details class="ge-section" data-tabs="confirm" open>
+        <summary data-i18n="gm_section_confirm">Ventana de confirmación</summary>
+        <div class="ge-sub" data-i18n="gm_frame">Marco de la ventana</div>
+        <div class="ge-image" data-image="frame"></div>
+        <div class="ge-sub" data-i18n="gm_confirm_overlay">Capa detrás de la ventana</div>
+        <div class="ge-image" data-image="confirmoverlay"></div>
+        <div class="ge-colors">
+          <label><input type="color" data-key="colors.interface"><span data-i18n="gm_color_question">Texto de la pregunta</span></label>
+          <label><input type="color" data-key="colors.idle"><span data-i18n="gui_color_idle">Normal</span></label>
+          <label><input type="color" data-key="colors.hover"><span data-i18n="gui_color_hover">Al pasar el ratón</span></label>
+        </div>
+      </details>
+
+      <details class="ge-section" data-tabs="quick" open>
+        <summary data-i18n="gm_section_quick">Menú rápido</summary>
+        <p class="ge-hint" data-i18n="gm_quick_hint">Los botones pequeños que hay bajo la caja de diálogo durante el juego.</p>
+        <div class="ge-range"><span data-i18n="gui_size_choice">Tamaño del texto</span><input type="range" min="10" max="60" data-key="quick.textSize"><output></output></div>
+        <div class="ge-colors">
+          <label><input type="color" data-key="quick.idleColor"><span data-i18n="gui_color_idle">Normal</span></label>
+          <label><input type="color" data-key="colors.hover"><span data-i18n="gui_color_hover">Al pasar el ratón</span></label>
+          <label><input type="color" data-key="quick.selectedColor"><span data-i18n="gm_color_active">Activado (Auto, Saltar)</span></label>
+        </div>
       </details>
       <p class="ge-hint ge-backup-hint" data-i18n="gui_backup_hint">Antes de cambiar una imagen por primera vez, el editor guarda la original en gui/editor_backup.</p>
     </aside>
@@ -151,5 +259,6 @@
   <script src="icons.js"></script>
   <script src="dialog.js"></script>
   <script src="gui-editor-renderer.js"></script>
+  <script src="gui-menus.js"></script>
 </body>
 </html>

@@ -26,7 +26,7 @@
   <p>あとからいつでも <a href="#settings">{{settings}}</a> → Ren'Py → <em>{{renpy_change_or_install}}</em> で変更できます。</p>
   <h3>メイン画面</h3>
   <ul>
-    <li><strong>サイドバー（左）：</strong>エディターの各セクション（<em>{{map_button}}、{{nav_scenes}}、{{declarations}}、{{main_menu_button}}、{{gui_editor_title}}</em>）、プロジェクトの操作（<em>{{open_project}}、{{new_project}}、{{game_settings}}、{{build_game}}</em>）、下部に<em>{{launch_project}}</em>、この<em>{{manual}}</em>、エディターの<em>{{settings}}</em>があります。その下に開いているプロジェクトのフォルダーが表示されます。</li>
+    <li><strong>サイドバー（左）：</strong>エディターの各セクション（<em>{{map_button}}、{{nav_scenes}}、{{declarations}}、{{main_menu_button}}、{{gui_editor_title}}、{{menus_editor_title}}</em>）、プロジェクトの操作（<em>{{open_project}}、{{new_project}}、{{game_settings}}、{{build_game}}</em>）、下部に<em>{{launch_project}}</em>、この<em>{{manual}}</em>、エディターの<em>{{settings}}</em>があります。その下に開いているプロジェクトのフォルダーが表示されます。</li>
     <li><strong>ヘッダー：</strong>作業中の <code>.rpy</code> ファイル、<em>{{target_label}}</em>、表示するパネルを選ぶ<em>{{panels_show}}</em>メニュー、<em>{{clear_all}}</em>、<em>{{save_to_file}}</em>。</li>
     <li><strong>作業エリア：</strong>ファイル一覧、ブロックパレット、シーンのブロック一覧、シーンのプレビュー、コードのプレビュー。</li>
   </ul>
@@ -181,17 +181,32 @@
 
 <section id="gui">
   <h2>{{gui_editor_title}}</h2>
-  <p>ゲームのインターフェース（<code>gui.rpy</code> で定義される部分）の見た目を変え、結果をすぐに確認できます。プレビューには<strong>{{gui_tab_dialogue}}</strong>、<strong>{{gui_tab_choice}}</strong>、<strong>{{gui_tab_menu}}</strong>の 3 つのタブがあり、左側の設定はタブに合わせて切り替わります。</p>
+  <p>ゲームのインターフェース（<code>gui.rpy</code> で定義される部分）の見た目を変え、結果をすぐに確認できます。プレビューには<strong>{{gui_tab_dialogue}}</strong>と<strong>{{gui_tab_choice}}</strong>の 2 つのタブがあり、左側の設定はタブに合わせて切り替わります。メニュー（セーブ、ロード、設定…）は<a href="#game-menus">{{menus_editor_title}}</a>で編集します。</p>
   <ul>
     <li><strong>{{gui_section_text}}：</strong>セリフ・名前・メニューのフォントとサイズ、色、アクセントカラー、<em>{{gui_cps}}</em>（1 秒あたりの文字数。0 = 一度に表示）。</li>
     <li><strong>{{gui_section_textbox}}</strong>と<strong>{{gui_section_name}}：</strong>文章の高さ・位置・幅、揃え、名前ボックス。</li>
-    <li><strong>{{gui_section_choice}}</strong>と<strong>{{gui_section_menu}}：</strong>サイズ、色（通常・マウスオーバー・選択時）、背景。</li>
+    <li><strong>{{gui_section_choice}}：</strong>ボタンの幅、文字サイズ、間隔、色、背景。</li>
   </ul>
   <p>各画像（テキストボックス、名前ボックス、ボタン、メニューの背景）は「{{gui_image_keep}}」（プロジェクトにある画像）、「{{gui_image_own}}」、「{{gui_image_generated}}」（選んだ色・不透明度・角の丸み・余白でエディターが描画）から選べます。初めて画像を置き換える前に、元の画像を <code>gui/editor_backup</code> に保存します。</p>
   <p>プレビューでテキストボックス、名前、ボタンを<strong>ドラッグ</strong>して、移動やサイズ変更ができます。</p>
   <h3>Google Fonts</h3>
   <p><em>{{gfonts_open}}</em>は SIL Open Font License のフォントのカタログを開きます。これらはゲームと一緒に使用・配布できます。追加すると、ライセンスとともにプロジェクトの <code>fonts</code> フォルダーにダウンロードされます。ファイルからフォントを追加することもできます。</p>
   <p><em>{{save}}</em>は変更した値だけを書き込み、<em>{{discard_changes}}</em>は未保存の内容を破棄します。</p>
+</section>
+
+<section id="game-menus">
+  <h2>{{menus_editor_title}}</h2>
+  <p>プレイ中に Ren'Py が表示するメニューの見た目を、ひとつずつプレビューで確認しながら変えられます。編集するファイルは<a href="#gui">{{gui_editor_title}}</a>と同じです（<code>gui.rpy</code> と <code>options.rpy</code>）。タブ：</p>
+  <ul>
+    <li><strong>{{gui_tab_common}}：</strong>すべてのメニューに共通する部分。背景とその上のレイヤー、ボタンの色、タイトルとラベル、左側のナビゲーションボタンの位置（ドラッグでも動かせます）。</li>
+    <li><strong>{{gui_tab_saveload}}：</strong>スロットの列数と行数、サイズ（最初のスロットの角をドラッグ）、間隔、スクリーンショットのサイズ、スロットの文字と背景、ページボタン。</li>
+    <li><strong>{{gui_tab_prefs}}：</strong>間隔、ラベルのサイズ、スライダー（バーとつまみ。「{{gui_image_generated}}」で描くこともできます）。</li>
+    <li><strong>{{gui_tab_history}}：</strong>各項目の高さと、名前・テキストの位置、幅、揃え。名前、テキスト、その右端、項目の下端をドラッグできます。</li>
+    <li><strong>{{gui_tab_about}}：</strong>「ゲームについて」画面の文章（<code>options.rpy</code> の <code>gui.about</code>）。空行で新しい段落になります。</li>
+    <li><strong>{{gui_tab_confirm}}：</strong>「本当に終了しますか？」などの質問の枠と、後ろを暗くするレイヤー。</li>
+    <li><strong>{{gui_tab_quick}}：</strong>セリフ枠の下にある小さなボタンのサイズと色。</li>
+  </ul>
+  <p>画像は{{gui_editor_title}}と同じく「{{gui_image_keep}}」「{{gui_image_own}}」「{{gui_image_generated}}」から選べ、元の画像は <code>gui/editor_backup</code> にコピーされます。2 つのエディターは同時に開けます。それぞれ自分が変えた部分だけを保存し、もう一方が保存した内容を元に戻しません。スクリーンショットのサイズは、その後のセーブに適用されます。</p>
 </section>
 
 <section id="game-settings">
