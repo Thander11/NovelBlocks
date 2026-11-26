@@ -99,11 +99,14 @@ function fxStepsHtml(effect) {
     return `<div class="fx-prop"><span>${escHtml(t('fx_prop_' + k))}</span>${input}
       <button class="pe-del" onclick="fxRemoveProp(${i}, '${k}')" title="${escHtml(t('delete_item'))}" aria-label="${escHtml(t('delete_item'))}">${icon('close', 12)}</button></div>`;
   };
+  // A change at once is "how it looks when it appears" when it's the first step
+  const stepKey = (s, i) => s.kind === 'set' && i === 0 ? 'fx_step_set_first' : 'fx_step_' + s.kind;
   const steps = effect.steps.map((s, i) => `
     <div class="fx-step ${s.kind}">
       <div class="fx-step-head">
         <span class="fx-step-n">${i + 1}</span>
-        <b>${escHtml(t('fx_step_' + s.kind))}</b>
+        <b>${escHtml(t(stepKey(s, i)))}</b>
+        <span class="fx-step-hint">${escHtml(t(stepKey(s, i) + '_hint'))}</span>
         ${s.kind === 'tween' ? `<select class="form-select" onchange="fxSetStep(${i}, 'warper', this.value)" aria-label="${escHtml(t('fx_warper'))}">${EFFECT_WARPERS.map(w => `<option value="${w}"${w === s.warper ? ' selected' : ''}>${escHtml(t('fx_warper_' + w))}</option>`).join('')}</select>` : ''}
         ${s.kind !== 'set' ? `<label class="fx-time">${escHtml(t('fx_seconds'))} <input type="number" min="0" step="0.05" value="${s.time}" onchange="fxSetStep(${i}, 'time', +this.value)"></label>` : ''}
         <span class="fx-step-acts">
@@ -120,7 +123,7 @@ function fxStepsHtml(effect) {
   return `
     <div class="fx-steps">${steps || `<p class="pe-hint">${escHtml(t('fx_no_steps'))}</p>`}</div>
     <div class="fx-add-step">
-      <button class="btn btn-secondary btn-sm" onclick="fxAddStep('set')">${icon('plus', 12)}${escHtml(t('fx_step_set'))}</button>
+      <button class="btn btn-secondary btn-sm" onclick="fxAddStep('set')">${icon('plus', 12)}${escHtml(t(effect.steps.length ? 'fx_step_set' : 'fx_step_set_first'))}</button>
       <button class="btn btn-secondary btn-sm" onclick="fxAddStep('tween')">${icon('plus', 12)}${escHtml(t('fx_step_tween'))}</button>
       <button class="btn btn-secondary btn-sm" onclick="fxAddStep('pause')">${icon('plus', 12)}${escHtml(t('fx_step_pause'))}</button>
     </div>

@@ -57,7 +57,7 @@
     <li><strong>{{tab_backgrounds}}</strong>和<strong>{{tab_scenes}}：</strong>各個地點的背景，以及特定時刻的插圖（CG）。</li>
     <li><strong>{{tab_animations}}</strong>和<strong>{{tab_positions}}：</strong>顯示角色時可以使用的 <code>transform</code> 和位置。</li>
     <li><strong>視覺化位置：</strong>「位置」分頁會顯示一個舞台，帶有你選擇的背景和角色，所有位置都以參考線顯示。向任意方向拖曳角色（或使用方向鍵）來設定位置，然後點選<em>儲存</em>寫入 <code>positions.rpy</code>；<em>恢復為已儲存的</em>可復原未儲存的變更。上下移動與螢幕等高的角色時，位置會記錄角色雙腳的位置（<code>ypos</code> 加 <code>yanchor=1.0</code>），因為 <code>yalign</code> 無法移動它。<em>新增位置</em>可建立，垃圾桶可刪除（如有場景使用會提醒你），Ren'Py 內建的位置（<code>left</code>、<code>center</code>…）可以複製作為起點。</li>
-    <li><strong>效果：</strong>在「效果」分頁中可以為角色和背景建立自己的效果（震動、模糊、心跳、漂浮、懷舊、夜晚……），預覽會即時播放。效果由步驟組成：<em>立即變化</em>、<em>動畫</em>（帶節奏和時長）或<em>暫停</em>，每一步都可設定所需屬性（不透明度、模糊、縮放、旋轉、位移、飽和度、亮度、對比度、色相、著色或位置），還可以重複。可以從範本或從零開始；點選<em>儲存</em>後寫入 <code>animations.rpy</code>。使用時，在「顯示立繪」「顯示多個」和「切換場景」區塊的<em>效果</em>欄位中勾選一個或多個：場景預覽會播放它們。</li>
+    <li><strong>效果：</strong>在「效果」分頁中可以為角色和背景建立自己的效果（震動、模糊、心跳、漂浮、懷舊、夜晚……），預覽會即時播放。效果由步驟組成：<em>出現時</em>（剛出現時的樣子）或<em>突然變化</em>、<em>動畫</em>（帶節奏和時長）或<em>暫停</em>，每一步都可設定所需屬性（不透明度、模糊、縮放、旋轉、位移、飽和度、亮度、對比度、色相、著色或位置），還可以重複。可以從範本或從零開始；點選<em>儲存</em>後寫入 <code>animations.rpy</code>。使用時，在「顯示立繪」「顯示多個」和「切換場景」區塊的<em>效果</em>欄位中勾選一個或多個：場景預覽會播放它們。</li>
     <li><strong>變數：</strong>故事需要記住的東西（與某個角色的友情、選擇的武器……）。填寫名稱、類型（<em>數字</em>、<em>是或否</em>或<em>文字</em>）、初始值以及選填的說明；編輯器會替你在 <code>variables.rpy</code> 中寫好 <code>default</code> 行。清單顯示小說中的所有變數、它們的位置和使用次數，並提示那些未宣告就被使用的變數。<em>在多次遊玩之間記住</em>會將其儲存為 <code>persistent</code>（例如用於已解鎖的額外內容）。</li>
   </ul>
   <p>在 <code>characters.rpy</code> 中，每個角色都有自己的區塊：<code># 名稱</code>、它的 <code>define</code>，下面是依類型分組的立繪，類型標題為 <code>## 名稱 類型</code>。新角色會依字母順序排在現有角色之後（如果你把主角放在最前面，他們仍然在最前面），標記為<em>未知</em>的角色則放在開頭的 <code># Unknown</code> 部分。</p>
