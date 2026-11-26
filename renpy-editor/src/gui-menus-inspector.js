@@ -100,10 +100,10 @@ function fontOptions(current) {
 
 const STATE_LABELS = { color: 'gui_color_idle', hover: 'gui_color_hover', selected: 'gui_color_selected' };
 
-function textFields(id) {
+function textFields(id, btn = null) {
   const d = GM_ELEMENTS[id].text;
-  const tx = textOfEl(id);
-  const tg = (k) => d.bind?.[k] ? `s:${d.bind[k]}` : `e:${id}:text.${k}`;
+  const tx = btn ? { ...textOfEl(id), ...(btnItem(id, btn).style || {}) } : textOfEl(id);
+  const tg = (k) => btn ? `e:${id}:items.${btn}.style.${k}` : d.bind?.[k] ? `s:${d.bind[k]}` : `e:${id}:text.${k}`;
   const colors = ['color', ...(d.states || [])].map(k => fColor(tg(k), t(STATE_LABELS[k]), tx[k] || tx.color)).join('');
   return group(t('gm_text'), `
     ${fSelect(tg('font'), t('gm_font'), fontOptions(tx.font), tx.font)}
@@ -119,54 +119,56 @@ function textFields(id) {
     ${fRange(tg('shadowOpacity'), t('gm_shadow_opacity'), 0, 100, tx.shadowOpacity ?? 60)}`);
 }
 
-function bgFields(id) {
+function bgFields(id, base = '') {
   const d = GM_ELEMENTS[id].bg;
-  const e = elOf(id), b = e.bg || {};
+  const g = elOf(id);
+  const e = base ? (getPath(g, base.slice(0, -1)) || {}) : g, b = e.bg || {};
   const kind = b.kind || 'keep';
   const dp = defaultPadding(id);
-  const radio = (v, key) => `<label class="ge-radio"><input type="radio" name="gm-bg-${id}" value="${v}" ${kind === v ? 'checked' : ''} onchange="setBgKind('${id}', this.value)"><span>${escHtml(t(key))}</span></label>`;
+  const P = (k) => `e:${id}:${base}${k}`;
+  const radio = (v, key) => `<label class="ge-radio"><input type="radio" name="gm-bg-${id}-${base}" value="${v}" ${kind === v ? 'checked' : ''} onchange="setBgKind('${id}', this.value, '${base}')"><span>${escHtml(t(key))}</span></label>`;
   let detail = '';
   if (kind === 'color') {
     const states = ['color', ...(d.states || [])];
-    detail = `<div class="ge-colors">${states.map(k => fColor(`e:${id}:bg.${k === 'color' ? 'color' : k}`, t(STATE_LABELS[k]), b[k] || b.color || '#000000')).join('')}</div>
-      ${fRange(`e:${id}:bg.opacity`, t('gui_opacity'), 0, 100, b.opacity ?? 80)}
-      ${fRange(`e:${id}:bg.radius`, t('gui_radius'), 0, 60, b.radius || 0)}
-      ${fRange(`e:${id}:bg.borderWidth`, t('gm_border'), 0, 12, b.borderWidth || 0)}
-      <div class="ge-colors">${fColor(`e:${id}:bg.borderColor`, t('gm_border_color'), b.borderColor || '#ffffff')}${(d.states || []).includes('hover') ? fColor(`e:${id}:bg.borderHover`, t('gm_border_hover'), b.borderHover || b.borderColor || '#ffffff') : ''}</div>`;
+    detail = `<div class="ge-colors">${states.map(k => fColor(P(`bg.${k}`), t(STATE_LABELS[k]), b[k] || b.color || '#000000')).join('')}</div>
+      ${fRange(P('bg.opacity'), t('gui_opacity'), 0, 100, b.opacity ?? 80)}
+      ${fRange(P('bg.radius'), t('gui_radius'), 0, 60, b.radius || 0)}
+      ${fRange(P('bg.borderWidth'), t('gm_border'), 0, 12, b.borderWidth || 0)}
+      <div class="ge-colors">${fColor(P('bg.borderColor'), t('gm_border_color'), b.borderColor || '#ffffff')}${(d.states || []).includes('hover') ? fColor(P('bg.borderHover'), t('gm_border_hover'), b.borderHover || b.borderColor || '#ffffff') : ''}</div>`;
   } else if (kind === 'image') {
     detail = ['idle', ...(d.states || [])].map(st => `<div class="ge-file-row">
-      <button class="btn btn-secondary btn-sm" onclick="pickBgImage('${id}', '${st}')">${icon('image', 13)}${escHtml(t('gm_pick_' + st))}</button>
+      <button class="btn btn-secondary btn-sm" onclick="pickBgImage('${id}', '${st}', '${base}')">${icon('image', 13)}${escHtml(t('gm_pick_' + st))}</button>
       <span class="ge-file-name">${escHtml(b.files?.[st] ? baseName(b.files[st]) : b.images?.[st] ? baseName(b.images[st]) : t('gui_image_none'))}</span></div>`).join('')
-      + fRange(`e:${id}:bg.borders`, t('gm_image_borders'), 0, 120, b.borders ?? 12)
+      + fRange(P('bg.borders'), t('gm_image_borders'), 0, 120, b.borders ?? 12)
       + `<p class="ge-hint">${textOf('gm_image_borders_hint')}</p>`;
   } else if (kind === 'keep') {
     detail = `<p class="ge-hint">${textOf('gm_bg_keep_hint')}</p>`;
   }
   return group(t('gm_background'), `<div class="ge-radios gm-radios" role="radiogroup">${radio('keep', 'gm_bg_keep')}${radio('none', 'gm_bg_none')}${radio('color', 'gui_image_generated')}${radio('image', 'gui_image_own')}</div>
     ${detail}
-    ${fRange(`e:${id}:padX`, t('gm_padding_x'), 0, 120, e.padX ?? dp.x)}
-    ${fRange(`e:${id}:padY`, t('gm_padding_y'), 0, 120, e.padY ?? dp.y)}
-    ${id === 'content' ? '' : fRange(`e:${id}:minWidth`, t('gm_min_width'), 0, 900, e.minWidth || 0)}`);
+    ${fRange(P('padX'), t('gm_padding_x'), 0, 120, e.padX ?? g.padX ?? dp.x)}
+    ${fRange(P('padY'), t('gm_padding_y'), 0, 120, e.padY ?? g.padY ?? dp.y)}
+    ${id === 'content' ? '' : fRange(P('minWidth'), t('gm_min_width'), 0, 900, e.minWidth ?? g.minWidth ?? 0)}`);
 }
 
-function setBgKind(id, kind) {
-  if (kind === 'keep') setLayout(id, 'bg', null);
+function setBgKind(id, kind, base = '') {
+  if (kind === 'keep') setLayout(id, base + 'bg', null);
   else {
-    const b = { ...(elOf(id).bg || {}), kind };
+    const b = { ...(getPath(elOf(id), base + 'bg') || {}), kind };
     if (kind === 'color' && !b.color) Object.assign(b, { color: '#000000', hover: state.colors.accent, opacity: 70, radius: 8 });
-    setLayout(id, 'bg', b);
+    setLayout(id, base + 'bg', b);
   }
   renderInspector();
   markDirty();
   renderPreview();
 }
 
-async function pickBgImage(id, st) {
+async function pickBgImage(id, st, base = '') {
   const file = await window.guiApi.selectMediaFile('image');
   if (!file) return;
-  const b = { ...(elOf(id).bg || {}), kind: 'image' };
+  const b = { ...(getPath(elOf(id), base + 'bg') || {}), kind: 'image' };
   b.files = { ...(b.files || {}), [st]: file };
-  setLayout(id, 'bg', b);
+  setLayout(id, base + 'bg', b);
   renderInspector();
   markDirty();
   renderPreview();
@@ -177,6 +179,7 @@ function itemsFields(id) {
   return group(t('gm_buttons'), `<p class="ge-hint">${textOf('gm_buttons_hint')}</p>` + buttons.map(b => `<div class="gm-item">
     <input type="checkbox" ${b.show ? 'checked' : ''} data-off ${attr(`e:${id}:items.${b.id}.show`)} title="${textOf('gm_show')}">
     <input class="form-input" value="${escHtml(elOf(id).items?.[b.id]?.text || '')}" placeholder="${escHtml(b.original)}" ${attr(`e:${id}:items.${b.id}.text`)}>
+    <button class="btn btn-secondary btn-sm gm-item-edit${b.free ? ' gm-has-pos' : ''}" title="${textOf('gm_btn_edit')}" onclick="selectEl('${id}', '${b.id}')">${icon('edit', 12)}</button>
   </div>`).join('') + (id === 'nav' ? `<p class="ge-hint">${textOf('gm_nav_items_hint')}</p>` : ''));
 }
 
@@ -225,13 +228,61 @@ function resetEl(id) {
   renderInspector();
 }
 
+// Inspector of one button of a group: its text, image, own place and own look
+function buttonPanel(id, btn) {
+  const b = menuButtons(id).find(x => x.id === btn);
+  if (!b) return '';
+  const it = btnItem(id, btn);
+  const P = (k) => `e:${id}:items.${btn}.${k}`;
+  const image = it.kind === 'image';
+  const pick = (st) => `<div class="ge-file-row"><button class="btn btn-secondary btn-sm" onclick="pickButtonImage('${id}', '${btn}', '${st}')">${icon('image', 13)}${escHtml(t('gm_pick_' + st))}</button>
+    <span class="ge-file-name">${escHtml(it.files?.[st] ? baseName(it.files[st]) : it.images?.[st] ? baseName(it.images[st]) : t(st === 'hover' ? 'gm_btn_hover_auto' : 'gui_image_none'))}</span></div>`;
+  return `<div class="gm-insp-head"><span class="gm-insp-title">${escHtml(t('gm_btn_title', b.text))}</span>
+      ${elOf(id).items?.[btn] ? `<button class="btn btn-secondary btn-sm" onclick="resetButton('${id}', '${btn}')">${escHtml(t('gm_reset_el'))}</button>` : ''}</div>
+    <button class="btn btn-secondary btn-sm gm-back" onclick="selectEl('${id}')">${icon('arrow-left', 12)}${escHtml(t('gm_btn_back', t('gm_el_' + id)))}</button>
+    ${group(t('gm_btn_button'), `
+      ${fCheck(P('show'), t('gm_show'), b.show, 'data-off data-rerender')}
+      <label class="ge-field"><span>${escHtml(t('gm_btn_label'))}</span><input class="form-input" value="${escHtml(it.text || '')}" placeholder="${escHtml(b.original)}" ${attr(P('text'))}></label>
+      ${fSelect(P('kind'), t('gm_btn_kind'), [['text', t('gm_btn_kind_text')], ['image', t('gm_btn_kind_image')]], it.kind || 'text', 'data-default="text" data-rerender')}
+      ${image ? pick('idle') + pick('hover') + fRange(P('zoom'), t('gm_zoom'), 10, 300, it.zoom ?? 100) : ''}`)}
+    ${group(t('gm_layout'), `
+      <label class="gm-check"><input type="checkbox" ${it.free ? 'checked' : ''} onchange="setButtonFree('${id}', '${btn}', this.checked)"><span>${escHtml(t('gm_btn_own_position'))}</span></label>
+      ${it.free ? `<div class="gm-nums">${fNumber(P('x'), t('gui_x'), it.x ?? 0)}${fNumber(P('y'), t('gui_y'), it.y ?? 0)}</div>` : ''}
+      <p class="ge-hint">${textOf(it.free ? 'gm_btn_free_hint' : 'gm_btn_group_hint')}</p>`)}
+    ${image ? '' : `<p class="ge-hint">${textOf('gm_btn_style_hint')}</p>${textFields(id, btn)}${bgFields(id, `items.${btn}.`)}`}`;
+}
+
+async function pickButtonImage(id, btn, st) {
+  const file = await window.guiApi.selectMediaFile('image');
+  if (!file) return;
+  setLayout(id, `items.${btn}.kind`, 'image');
+  setLayout(id, `items.${btn}.files.${st}`, file);
+  markDirty();
+  renderPreview();
+  renderInspector();
+}
+
+function resetButton(id, btn) {
+  setLayout(id, `items.${btn}`, null);
+  markDirty();
+  renderPreview();
+  renderInspector();
+}
+
 const PART_NAMES = { gamemenu: 'gui_menu_background', menuoverlay: 'gm_overlay', slot: 'gm_slot_background', frame: 'gm_frame', confirmoverlay: 'gm_confirm_overlay', slider: 'gm_sliders' };
 
 function renderInspector() {
   const box = document.getElementById('gm-inspector');
-  if (!box || SECTION !== 'menus' || !state) return;
+  if (!box || !state?.layout) return;
   const ids = Object.keys(GM_ELEMENTS).filter(id => GM_ELEMENTS[id].tabs.includes(previewMode));
+  // Tabs without parts to select (dialogue, choice) have no inspector
+  box.hidden = !ids.length;
+  if (!ids.length) return;
   const chips = `<div class="gm-chips">${ids.map(id => `<button class="gm-chip${id === selectedEl ? ' active' : ''}" onclick="selectEl('${id}')">${escHtml(t('gm_el_' + id))}</button>`).join('')}</div>`;
+  if (selectedEl && selectedBtn) {
+    box.innerHTML = buttonPanel(selectedEl, selectedBtn) || '';
+    return;
+  }
   if (!selectedEl) {
     box.innerHTML = `<div class="gm-insp-head"><span class="gm-insp-title">${textOf('gm_inspector')}</span></div>${chips}<p class="ge-hint">${textOf('gm_inspector_hint')}</p>`;
     return;
@@ -320,7 +371,6 @@ function playMenuTransition(force) {
 }
 
 async function initMenusPanels() {
-  if (SECTION !== 'menus') return;
   if (window.guiApi.listAudioFiles) audioFiles = await window.guiApi.listAudioFiles() || [];
   setupMenuSelection();
   renderInspector();

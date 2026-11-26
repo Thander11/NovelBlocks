@@ -181,11 +181,12 @@
 
 <section id="gui">
   <h2>{{gui_editor_title}}</h2>
-  <p>ゲームのインターフェース（<code>gui.rpy</code> で定義される部分）の見た目を変え、結果をすぐに確認できます。プレビューには<strong>{{gui_tab_dialogue}}</strong>と<strong>{{gui_tab_choice}}</strong>の 2 つのタブがあり、左側の設定はタブに合わせて切り替わります。メニュー（セーブ、ロード、設定…）は<a href="#game-menus">{{menus_editor_title}}</a>で編集します。</p>
+  <p>ゲームのインターフェース（<code>gui.rpy</code> で定義される部分）の見た目を変え、結果をすぐに確認できます。プレビューには<strong>{{gui_tab_dialogue}}</strong>、<strong>{{gui_tab_choice}}</strong>、<strong>{{gui_tab_quick}}</strong>の 3 つのタブがあり、右側の設定はタブに合わせて切り替わります。メニュー（セーブ、ロード、設定…）は<a href="#game-menus">{{menus_editor_title}}</a>で編集します。</p>
   <ul>
     <li><strong>{{gui_section_text}}：</strong>セリフ・名前・メニューのフォントとサイズ、色、アクセントカラー、<em>{{gui_cps}}</em>（1 秒あたりの文字数。0 = 一度に表示）。</li>
     <li><strong>{{gui_section_textbox}}</strong>と<strong>{{gui_section_name}}：</strong>文章の高さ・位置・幅、揃え、名前ボックス。</li>
     <li><strong>{{gui_section_choice}}：</strong>ボタンの幅、文字サイズ、間隔、色、背景。</li>
+    <li><strong>{{gui_tab_quick}}：</strong>セリフ枠の下の小さなボタンです。グループかボタンをクリックして編集し、ドラッグで動かせます。<a href="#game-menus">{{menus_editor_title}}</a>のナビゲーションと同じように使えます（位置、横・縦の並び、文字、スタイル、ボタンの個別編集）。</li>
   </ul>
   <p>各画像（テキストボックス、名前ボックス、ボタン、メニューの背景）は「{{gui_image_keep}}」（プロジェクトにある画像）、「{{gui_image_own}}」、「{{gui_image_generated}}」（選んだ色・不透明度・角の丸み・余白でエディターが描画）から選べます。初めて画像を置き換える前に、元の画像を <code>gui/editor_backup</code> に保存します。</p>
   <p>プレビューでテキストボックス、名前、ボタンを<strong>ドラッグ</strong>して、移動やサイズ変更ができます。</p>
@@ -204,7 +205,6 @@
     <li><strong>{{gui_tab_history}}：</strong>各項目の高さと、名前・テキストの位置、幅、揃え。名前、テキスト、その右端、項目の下端をドラッグできます。</li>
     <li><strong>{{gui_tab_about}}：</strong>「ゲームについて」画面の文章（<code>options.rpy</code> の <code>gui.about</code>）。空行で新しい段落になります。</li>
     <li><strong>{{gui_tab_confirm}}：</strong>「本当に終了しますか？」などの質問の枠と、後ろを暗くするレイヤー。</li>
-    <li><strong>{{gui_tab_quick}}：</strong>セリフ枠の下にある小さなボタンのサイズと色。</li>
   </ul>
   <p>画像は{{gui_editor_title}}と同じく「{{gui_image_keep}}」「{{gui_image_own}}」「{{gui_image_generated}}」から選べ、元の画像は <code>gui/editor_backup</code> にコピーされます。2 つのエディターは同時に開けます。それぞれ自分が変えた部分だけを保存し、もう一方が保存した内容を元に戻しません。スクリーンショットのサイズは、その後のセーブに適用されます。</p>
   <h3>選択・移動・スタイル</h3>
@@ -215,6 +215,7 @@
     <li><strong>{{gm_text}}：</strong>フォント、サイズ、通常・ホバー・選択時の色、太字、斜体、文字間隔、縁取り、影。</li>
     <li><strong>{{gm_background}}：</strong>今のまま、なし、描画（色、不透明度、角の丸み、枠線。ホバー時も設定可）、または状態ごとの自分の画像。余白と最小の幅も設定できます。</li>
   </ul>
+  <p><strong>ボタンを 1 つずつ。</strong>ナビゲーションとクイックメニューでは、ボタン（またはリストの鉛筆）をクリックするとそのボタンだけを編集できます：文字、<strong>画像</strong>への置き換え（通常とホバー時、サイズ付き）、独自の文字スタイルと背景、そして<strong>{{gm_btn_own_position}}</strong>。独自の位置にするとボタンはグループから外れ、単独でどこへでもドラッグできます。そうでなければ、ドラッグするとグループ全体が動きます。ボタンで変えない部分は、グループのほかのボタンと同じです。</p>
   <p><strong>{{gm_section_global}}</strong>（{{gui_tab_common}}タブ）では、メニューを開く・切り替える・閉じるときの<strong>トランジション</strong>、すべてのボタンの<strong>効果音</strong>、自分の<strong>マウスカーソル</strong>を選べます。</p>
   <p>すべて <code>game/game_menus_custom.rpy</code> に保存されます（メインメニューの <code>main_menu_custom.rpy</code> と同じ仕組み）。<code>screens.rpy</code> は変更しません。必要なとき（スロットの移動、ナビゲーションを横並びにする、ボタン名の変更…）は、プロジェクトのその画面のコピーに変更を加えて入れます。ファイルを削除するといつものメニューに戻ります。<code>screens.rpy</code> の画面が大きく変更されている場合は、エディターがそれを知らせ、その部分には手を付けません。</p>
 </section>

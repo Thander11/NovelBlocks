@@ -181,11 +181,12 @@
 
 <section id="gui">
   <h2>{{gui_editor_title}}</h2>
-  <p>Ändere das Aussehen der Spieloberfläche (was <code>gui.rpy</code> festlegt) und sieh das Ergebnis sofort. Die Vorschau hat zwei Registerkarten: <strong>{{gui_tab_dialogue}}</strong> und <strong>{{gui_tab_choice}}</strong>; die Einstellungen links richten sich nach der Registerkarte. Die Menüs (Speichern, Laden, Einstellungen …) bearbeitest du in <a href="#game-menus">{{menus_editor_title}}</a>.</p>
+  <p>Ändere das Aussehen der Spieloberfläche (was <code>gui.rpy</code> festlegt) und sieh das Ergebnis sofort. Die Vorschau hat drei Registerkarten: <strong>{{gui_tab_dialogue}}</strong>, <strong>{{gui_tab_choice}}</strong> und <strong>{{gui_tab_quick}}</strong>; die Einstellungen rechts richten sich nach der Registerkarte. Die Menüs (Speichern, Laden, Einstellungen …) bearbeitest du in <a href="#game-menus">{{menus_editor_title}}</a>.</p>
   <ul>
     <li><strong>{{gui_section_text}}:</strong> Schriften und Größen von Dialog, Namen und Menüs; Farben; Akzentfarbe; <em>{{gui_cps}}</em> (Buchstaben pro Sekunde; 0 = alles auf einmal).</li>
     <li><strong>{{gui_section_textbox}}</strong> und <strong>{{gui_section_name}}:</strong> Höhe, Position und Breite des Textes, Ausrichtung und die Namensbox.</li>
     <li><strong>{{gui_section_choice}}:</strong> Breite, Textgröße, Abstand, Farben und Hintergrund der Schaltflächen.</li>
+    <li><strong>{{gui_tab_quick}}:</strong> die kleinen Schaltflächen unter dem Dialogfeld. Klicke auf die Gruppe oder eine Schaltfläche, um sie zu bearbeiten, und zieh sie; es funktioniert wie die Navigation in <a href="#game-menus">{{menus_editor_title}}</a> (Position, Zeile oder Spalte, Texte, Stil und einzelne Schaltflächen).</li>
   </ul>
   <p>Für jedes Bild (Dialogbox, Namensbox, Schaltflächen, Menühintergrund) wählst du zwischen <strong>{{gui_image_keep}}</strong> (das vorhandene Bild des Projekts), <strong>{{gui_image_own}}</strong> oder <strong>{{gui_image_generated}}</strong> (der Editor zeichnet es mit Farbe, Deckkraft, abgerundeten Ecken und Rand deiner Wahl). Bevor ein Bild zum ersten Mal ersetzt wird, sichert er das Original in <code>gui/editor_backup</code>.</p>
   <p>In der Vorschau kannst du Dialogbox, Namen und Schaltflächen <strong>ziehen</strong>, um sie zu verschieben und ihre Größe zu ändern.</p>
@@ -204,7 +205,6 @@
     <li><strong>{{gui_tab_history}}:</strong> Höhe jedes Eintrags sowie Position, Breite und Ausrichtung von Name und Text. Zieh den Namen, den Text, seinen rechten Rand oder den unteren Rand des Eintrags.</li>
     <li><strong>{{gui_tab_about}}:</strong> der Text des Bildschirms „Über“ (<code>gui.about</code> in <code>options.rpy</code>). Eine Leerzeile beginnt einen neuen Absatz.</li>
     <li><strong>{{gui_tab_confirm}}:</strong> der Rahmen von Fragen wie „Möchtest du das Spiel wirklich beenden?“ und die Ebene, die den Hintergrund abdunkelt.</li>
-    <li><strong>{{gui_tab_quick}}:</strong> Größe und Farben der kleinen Schaltflächen unter dem Dialogfeld.</li>
   </ul>
   <p>Bilder funktionieren wie in {{gui_editor_title}}: „{{gui_image_keep}}“, „{{gui_image_own}}“ oder „{{gui_image_generated}}“, mit einer Kopie des Originals in <code>gui/editor_backup</code>. Beide Editoren können gleichzeitig offen sein: Jeder speichert nur, was er geändert hat, ohne zu überschreiben, was der andere gespeichert hat. Die Größe des Bildschirmfotos gilt für Spielstände, die danach gespeichert werden.</p>
   <h3>Auswählen, verschieben und gestalten</h3>
@@ -215,6 +215,7 @@
     <li><strong>{{gm_text}}:</strong> Schrift, Größe, Farben normal / bei Mauszeiger darüber / ausgewählt, fett, kursiv, Buchstabenabstand, Kontur und Schatten.</li>
     <li><strong>{{gm_background}}:</strong> wie jetzt, keiner, gezeichnet (Farbe, Deckkraft, abgerundete Ecken und Rahmen, auch bei Mauszeiger darüber) oder ein eigenes Bild je Zustand, mit Innenabstand und Mindestbreite.</li>
   </ul>
+  <p><strong>Jede Schaltfläche einzeln.</strong> Klicke in der Navigation und im Schnellmenü auf eine Schaltfläche (oder ihren Stift in der Liste), um sie allein zu bearbeiten: ihr Text, ein <strong>Bild</strong> statt Text (normal und bei Mauszeiger darüber, mit Größe), ihr eigener Textstil und Hintergrund und <strong>{{gm_btn_own_position}}</strong>. Mit eigener Position verlässt die Schaltfläche die Gruppe und wird einzeln an jede Stelle gezogen; ohne sie bewegt das Ziehen die ganze Gruppe. Was du an einer Schaltfläche nicht änderst, bleibt wie beim Rest der Gruppe.</p>
   <p>Unter <strong>{{gm_section_global}}</strong> (Registerkarte {{gui_tab_common}}) wählst du die <strong>Übergänge</strong> beim Öffnen, Wechseln und Schließen der Menüs, die <strong>Klänge</strong> aller Schaltflächen und einen eigenen <strong>Mauszeiger</strong>.</p>
   <p>Alles wird in <code>game/game_menus_custom.rpy</code> gespeichert, wie das Hauptmenü in <code>main_menu_custom.rpy</code>. Deine <code>screens.rpy</code> bleibt unverändert: Wenn nötig (Speicherplätze verschieben, Navigation als Zeile, Schaltflächen umbenennen …), enthält die Datei eine Kopie dieses Bildschirms deines Projekts mit der Änderung. Löschst du die Datei, kommen die üblichen Menüs zurück. Ist ein Bildschirm deiner <code>screens.rpy</code> stark verändert, weist der Editor darauf hin und lässt diesen Teil in Ruhe.</p>
 </section>

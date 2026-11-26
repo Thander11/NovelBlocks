@@ -181,11 +181,12 @@
 
 <section id="gui">
   <h2>Game interface</h2>
-  <p>Change the look of the game interface (what <code>gui.rpy</code> defines) and see the result right away. The preview has two tabs: <strong>{{gui_tab_dialogue}}</strong> and <strong>{{gui_tab_choice}}</strong>; the settings on the left follow the tab. The menus (save, load, preferences…) are edited in <a href="#game-menus">{{menus_editor_title}}</a>.</p>
+  <p>Change the look of the game interface (what <code>gui.rpy</code> defines) and see the result right away. The preview has three tabs: <strong>{{gui_tab_dialogue}}</strong>, <strong>{{gui_tab_choice}}</strong> and <strong>{{gui_tab_quick}}</strong>; the settings on the right follow the tab. The menus (save, load, preferences…) are edited in <a href="#game-menus">{{menus_editor_title}}</a>.</p>
   <ul>
     <li><strong>General text:</strong> fonts and sizes of dialogue, names and menus; colors; accent color; <em>text speed</em> (letters per second; 0 = all at once).</li>
     <li><strong>Dialogue box</strong> and <strong>Character name:</strong> height, position and width of the text, alignment and the name box.</li>
     <li><strong>{{gui_section_choice}}:</strong> width, text size, spacing, colors and background of the buttons.</li>
+    <li><strong>{{gui_tab_quick}}:</strong> the small buttons under the dialogue box. Click the group or a button to edit it, and drag it; it works like the navigation in <a href="#game-menus">{{menus_editor_title}}</a> (position, row or column, texts, style and separate buttons).</li>
   </ul>
   <p>For each image (dialogue box, name box, buttons, menu background) you choose between <strong>Current</strong> (the one the project already has), <strong>My image</strong> or <strong>Color and shape</strong> (the editor draws it with the color, opacity, rounded corners and margin you choose). Before replacing an image for the first time, it keeps the original in <code>gui/editor_backup</code>.</p>
   <p>In the preview you can <strong>drag</strong> the dialogue box, the name and the buttons to move and resize them.</p>
@@ -204,7 +205,6 @@
     <li><strong>{{gui_tab_history}}:</strong> height of each entry, and position, width and alignment of the name and the text. Drag the name, the text, its right edge or the entry's bottom edge.</li>
     <li><strong>{{gui_tab_about}}:</strong> the text of the About screen (<code>gui.about</code> in <code>options.rpy</code>). A blank line starts another paragraph.</li>
     <li><strong>{{gui_tab_confirm}}:</strong> the frame of questions like “Are you sure you want to quit?” and the layer that darkens what is behind.</li>
-    <li><strong>{{gui_tab_quick}}:</strong> size and colors of the small buttons under the dialogue box.</li>
   </ul>
   <p>Images work as in {{gui_editor_title}}: “{{gui_image_keep}}”, “{{gui_image_own}}” or “{{gui_image_generated}}”, with a copy of the original in <code>gui/editor_backup</code>. Both editors can be open at once: each saves only what it changed, without undoing what the other saved. The screenshot size applies to games saved afterwards.</p>
   <h3>Select, move and style</h3>
@@ -215,6 +215,7 @@
     <li><strong>{{gm_text}}:</strong> font, size, normal / hover / selected colors, bold, italic, letter spacing, outline and shadow.</li>
     <li><strong>{{gm_background}}:</strong> as it is, none, drawn (color, opacity, rounded corners and border, also on hover) or your own image per state, with padding and minimum width.</li>
   </ul>
+  <p><strong>Each button on its own.</strong> In the navigation and the quick menu, click a button (or its pencil in the list) to edit it alone: its text, turning it into an <strong>image</strong> (normal and on hover, with its size), its own text style and background, and <strong>{{gm_btn_own_position}}</strong>. With its own position the button leaves the group and is dragged anywhere on its own; without it, dragging it moves the whole group. Whatever you don't change in a button stays as in the rest of the group.</p>
   <p>In <strong>{{gm_section_global}}</strong> ({{gui_tab_common}} tab) you choose the <strong>transitions</strong> when opening, switching and closing menus, the <strong>sounds</strong> of every button and your own <strong>mouse cursor</strong>.</p>
   <p>All of it is saved in <code>game/game_menus_custom.rpy</code>, like the main menu in <code>main_menu_custom.rpy</code>. Your <code>screens.rpy</code> is not changed: when needed (moving the slots, putting the navigation in a row, renaming buttons…), the file holds a copy of that screen of your project with the change. Delete the file and the usual menus come back. If a screen of your <code>screens.rpy</code> has been changed a lot, the editor says so and leaves that part alone.</p>
 </section>

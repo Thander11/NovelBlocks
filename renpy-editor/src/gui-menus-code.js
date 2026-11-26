@@ -107,17 +107,83 @@ function rpyLabel(text) {
   return String(text).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\[/g, '[[').replace(/\{/g, '{{');
 }
 
-// Renames or hides the buttons of a screen (a hidden one leaves "pass", so its block stays valid)
-function patchButtons(lines, ids, items) {
-  if (!items) return;
-  for (let i = 0; i < lines.length; i++) {
+// The condition a line is under inside a container (the if / elif / else above it), or ''
+function conditionOf(lines, at, i) {
+  const conds = [];
+  let ind = indentOf(lines[i]);
+  const top = indentOf(lines[at]);
+  for (let j = i - 1; j > at; j--) {
+    const l = lines[j];
+    if (!l.trim()) continue;
+    const li = indentOf(l);
+    if (li >= ind || li <= top) continue;
+    const m = /^\s*(if|elif|else)\b\s*(.*?):\s*$/.exec(l);
+    if (!m) { ind = li; continue; }
+    // elif / else: the branches before it were false
+    const before = [];
+    for (let k = j - 1; k > at && m[1] !== 'if'; k--) {
+      const lk = lines[k];
+      if (!lk.trim() || indentOf(lk) > li) continue;
+      if (indentOf(lk) < li) break;
+      const mk = /^\s*(if|elif)\b\s*(.*?):\s*$/.exec(lk);
+      if (!mk) break;
+      before.unshift(`not (${mk[2]})`);
+      if (mk[1] === 'if') break;
+    }
+    conds.unshift([...before, ...(m[1] === 'else' ? [] : [`(${m[2]})`])].join(' and '));
+    ind = li;
+  }
+  return conds.filter(Boolean).join(' and ');
+}
+
+// Style names of a group's button with its own look
+const btnStyle = (id, btn) => `nb_${id}_${btn}`;
+const needsOwnStyle = (it) => !!(it.style && Object.keys(it.style).length) || !!it.bg || it.padX != null || it.padY != null || it.minWidth != null;
+
+function imagePath(it, st) { return it.images?.[st]; }
+function imageButtonLines(it, label) {
+  const z = (it.zoom ?? 100) / 100;
+  const img = (p, extra = '') => (z !== 1 || extra) ? `Transform(${rpyStr(p)}${z !== 1 ? `, zoom=${r2(z)}` : ''}${extra})` : rpyStr(p);
+  const idle = imagePath(it, 'idle'), hover = imagePath(it, 'hover');
+  if (!idle) return null;
+  return ['imagebutton:', `    idle ${img(idle)}`, `    hover ${hover ? img(hover) : img(idle, ', matrixcolor=BrightnessMatrix(0.2)')}`, `    alt _("${rpyLabel(label)}")`];
+}
+
+// Buttons of the container at "at": renamed, hidden ("pass" keeps its block valid), with their
+// own style or image, or taken out of the container to their own place (with the condition they had)
+function patchBoxButtons(lines, at, ids, group, items) {
+  if (at < 0 || !items) return lines;
+  const top = indentOf(lines[at]);
+  let end = at + 1;
+  while (end < lines.length && (!lines[end].trim() || indentOf(lines[end]) > top)) end++;
+  const out = lines.slice(0, at + 1);
+  const free = [];
+  for (let i = at + 1; i < end; i++) {
     const m = BUTTON_RE.exec(lines[i]);
     const id = m && buttonId(m[4], ids);
     const it = id && items[id];
-    if (!it) continue;
-    if (it.show === false) lines[i] = `${m[1]}pass  # ${id}`;
-    else if (it.text) lines[i] = `${m[1]}textbutton _("${rpyLabel(it.text)}")${m[3]}`;
+    if (!it) { out.push(lines[i]); continue; }
+    const pad = m[1];
+    if (it.show === false) { out.push(`${pad}pass  # ${id}`); continue; }
+    const label = it.text || m[2].replace(/\\(.)/g, '$1');
+    const own = needsOwnStyle(it) || it.kind === 'image' || it.free;
+    let block;
+    if (it.kind === 'image' && imageButtonLines(it, label)) block = imageButtonLines(it, label);
+    else if (own) block = [`textbutton _("${rpyLabel(label)}"):`];
+    if (!block) { out.push(`${pad}textbutton _("${rpyLabel(label)}")${m[3]}`); continue; }
+    if (needsOwnStyle(it) || it.free) block.push(`    style "${btnStyle(group, id)}"`);
+    if (block[0].startsWith('textbutton') && (needsOwnStyle(it) || it.free)) block.push(`    text_style "${btnStyle(group, id)}_text"`);
+    if (it.free) block.push(`    xpos ${Math.round(it.x ?? 0)}`, `    ypos ${Math.round(it.y ?? 0)}`);
+    block.push(`    action ${m[4]}`);
+    if (it.free) {
+      const cond = conditionOf(lines, at, i);
+      free.push(cond ? [`if ${cond}:`, ...block.map(l => '    ' + l)] : block);
+      out.push(`${pad}pass  # ${id}`);
+    } else out.push(...block.map(l => pad + l));
   }
+  const freePad = ' '.repeat(top);
+  for (const b of free) out.push('', ...b.map(l => freePad + l));
+  return [...out, ...lines.slice(end)];
 }
 
 const pos2 = (p) => [`xpos ${Math.round(p.x)}`, `ypos ${Math.round(p.y)}`];
@@ -134,8 +200,7 @@ function screenOverrides() {
     const lines = screenBlock('navigation').slice();
     const at = findContainer(lines, /^\s+[vh]box:\s*$/, /style_prefix\s+"navigation"/);
     if (patchContainer(lines, at, { kind: nav.orient === 'h' ? 'hbox' : nav.orient === 'v' ? 'vbox' : '', remove: nav.y != null ? ['yalign', 'ypos'] : [], add: nav.y != null ? [`ypos ${Math.round(nav.y)}`] : [] })) {
-      patchButtons(lines, NAV_IDS, nav.items);
-      out.push(lines.join('\n'));
+      out.push(patchBoxButtons(lines, at, NAV_IDS, 'nav', nav.items).join('\n'));
     }
   }
 
@@ -158,8 +223,7 @@ function screenOverrides() {
     const at = findContainer(lines, /^\s+[vh]box:\s*$/, /style_prefix\s+"quick"/);
     const kind = q.orient === 'v' ? 'vbox' : q.orient === 'h' ? 'hbox' : '';
     if (patchContainer(lines, at, { kind, remove: q.x != null ? ['xalign', 'yalign', 'xpos', 'ypos', 'align', 'pos'] : [], add: q.x != null ? pos2(q) : [] })) {
-      patchButtons(lines, QUICK_IDS, q.items);
-      out.push(lines.join('\n'));
+      out.push(patchBoxButtons(lines, at, QUICK_IDS, 'quick', q.items).join('\n'));
     }
   }
 
@@ -180,9 +244,8 @@ function screenOverrides() {
 const rpyStr = (s) => `"${String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 const STATE_PREFIX = { idle: '', hover: 'hover_', selected: 'selected_' };
 
-function textStyleLines(id) {
+function textStyleLines(id, o = state.layout.els[id]?.text || {}) {
   const d = GM_ELEMENTS[id].text;
-  const o = state.layout.els[id]?.text || {};
   const lines = [];
   if (o.font) lines.push(`font ${rpyStr(o.font)}`);
   if (o.size != null) lines.push(`size ${Math.round(o.size)}`);
@@ -208,9 +271,8 @@ function bgFile(id, st, ext = 'png') { return `${LAYOUT_IMAGES}${id}_${st}.${ext
 function bgBorder(b) { return b.kind === 'image' ? Math.max(0, Math.round(b.borders ?? 12)) : drawnBorder(b); }
 function drawnBorder(b) { return Math.max(4, Math.round(b.radius || 0), Math.round(b.borderWidth || 0) + 2); }
 
-function bgStyleLines(id) {
+function bgStyleLines(id, e = state.layout.els[id] || {}, fileId = id) {
   const d = GM_ELEMENTS[id].bg;
-  const e = state.layout.els[id] || {};
   const b = e.bg;
   const lines = [];
   if (b && b.kind === 'none') {
@@ -218,7 +280,7 @@ function bgStyleLines(id) {
   } else if (b && (b.kind === 'color' || b.kind === 'image')) {
     const n = bgBorder(b);
     for (const st of ['idle', ...(d.states || [])]) {
-      const file = b.kind === 'image' ? (b.images?.[st] || b.images?.idle) : bgFile(id, st);
+      const file = b.kind === 'image' ? (b.images?.[st] || b.images?.idle) : bgFile(fileId, st);
       if (file) lines.push(`${STATE_PREFIX[st]}background Frame(${rpyStr(file)}, ${n}, ${n})`);
     }
   }
@@ -261,6 +323,16 @@ function styleBlocks() {
     }
     if (id === 'quick' && e.spacing != null) add(['quick_hbox', 'quick_vbox'], [`spacing ${Math.round(e.spacing)}`]);
   }
+  // Buttons of a group with their own look: their own styles, over the group's
+  for (const [id, base] of [['nav', 'navigation_button'], ['quick', 'quick_button']]) {
+    for (const [btn, it] of Object.entries(elOf(id).items || {})) {
+      if (it.show === false || !(needsOwnStyle(it) || it.free)) continue;
+      const bg = bgStyleLines(id, it, `${id}_${btn}`);
+      blocks.push(`style ${btnStyle(id, btn)} is ${base}${bg.length ? ':\n' + bg.map(l => '    ' + l).join('\n') : ''}`);
+      const tx = textStyleLines(id, it.style || {});
+      blocks.push(`style ${btnStyle(id, btn)}_text is ${base}_text${tx.length ? ':\n' + tx.map(l => '    ' + l).join('\n') : ''}`);
+    }
+  }
   // Sounds of every button of the game
   const g = state.layout.global;
   const sounds = [];
@@ -294,7 +366,10 @@ function pythonLines() {
 function layoutMarker() {
   // Picked files still to copy are not kept: only what is in the project
   const els = JSON.parse(JSON.stringify(state.layout.els));
-  for (const e of Object.values(els)) if (e.bg) delete e.bg.files;
+  for (const e of Object.values(els)) {
+    if (e.bg) delete e.bg.files;
+    for (const it of Object.values(e.items || {})) { delete it.files; if (it.bg) delete it.bg.files; }
+  }
   const g = JSON.parse(JSON.stringify(state.layout.global));
   if (g.cursor) delete g.cursor.file;
   return LAYOUT_MARKER + JSON.stringify({ version: 1, els, global: g });
@@ -332,24 +407,32 @@ function drawBgCanvas(b, st) {
   return c;
 }
 
+// Picked files go into the project (files → images)
+async function copyPicked(o, fileId) {
+  if (!o?.files) return;
+  o.images = o.images || {};
+  for (const [st, f] of Object.entries(o.files)) {
+    const ext = (f.split('.').pop() || 'png').toLowerCase();
+    if (!await window.guiApi.copyFileToProject(f, bgFile(fileId, st, ext))) throw new Error(f);
+    o.images[st] = bgFile(fileId, st, ext);
+  }
+  delete o.files;
+}
+
+async function saveBg(id, b, fileId) {
+  const states = ['idle', ...(GM_ELEMENTS[id].bg.states || [])];
+  if (b.kind === 'color') {
+    for (const st of states) if (!await window.guiApi.writeBinaryFile(bgFile(fileId, st), await pngBytes(drawBgCanvas(b, st)))) throw new Error(bgFile(fileId, st));
+  } else if (b.kind === 'image') await copyPicked(b, fileId);
+}
+
 async function saveLayoutImages() {
   for (const [id, e] of Object.entries(state.layout.els)) {
     const d = GM_ELEMENTS[id];
-    const b = e.bg;
-    if (!d?.bg || !b) continue;
-    const states = ['idle', ...(d.bg.states || [])];
-    if (b.kind === 'color') {
-      for (const st of states) if (!await window.guiApi.writeBinaryFile(bgFile(id, st), await pngBytes(drawBgCanvas(b, st)))) throw new Error(bgFile(id, st));
-    } else if (b.kind === 'image' && b.files) {
-      b.images = b.images || {};
-      for (const st of states) {
-        const f = b.files[st];
-        if (!f) continue;
-        const ext = (f.split('.').pop() || 'png').toLowerCase();
-        if (!await window.guiApi.copyFileToProject(f, bgFile(id, st, ext))) throw new Error(f);
-        b.images[st] = bgFile(id, st, ext);
-      }
-      delete b.files;
+    if (d?.bg && e.bg) await saveBg(id, e.bg, id);
+    for (const [btn, it] of Object.entries(e.items || {})) {
+      if (it.bg) await saveBg(id, it.bg, `${id}_${btn}`);
+      if (it.kind === 'image') await copyPicked(it, `${id}_${btn}_image`);
     }
   }
   const c = state.layout.global.cursor;
@@ -361,22 +444,27 @@ async function saveLayoutImages() {
   }
 }
 
+function readLayoutMarker(text) {
+  const line = (text || '').split(/\r?\n/).find(l => l.startsWith(LAYOUT_MARKER));
+  try { const saved = line && JSON.parse(line.slice(LAYOUT_MARKER.length)); return { els: saved?.els || {}, global: saved?.global || {} }; } catch (e) { return { els: {}, global: {} }; }
+}
+
 async function saveMenuLayout() {
   if (JSON.stringify(state.layout) === JSON.stringify(loaded.layout)) return;
+  const onDisk = readLayoutMarker(await window.guiApi.readFile(LAYOUT_FILE));
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  for (const [part, mine, before] of [['els', state.layout.els, loaded.layout.els], ['global', state.layout.global, loaded.layout.global]]) {
+    for (const k of new Set([...Object.keys(mine), ...Object.keys(before)])) {
+      if (!same(mine[k], before[k])) continue;            // changed here: this editor's
+      if (onDisk[part][k] === undefined) delete mine[k]; else mine[k] = onDisk[part][k];
+    }
+    for (const k of Object.keys(onDisk[part])) if (!(k in mine) && !(k in before)) mine[k] = onDisk[part][k];
+  }
   await saveLayoutImages();
   if (!await window.guiApi.writeFile(LAYOUT_FILE, layoutCode())) throw new Error(LAYOUT_FILE);
 }
 
 async function loadMenuLayout(s) {
   readScreens(await window.guiApi.readFile('screens.rpy') || '');
-  s.layout = { els: {}, global: {} };
-  const text = await window.guiApi.readFile(LAYOUT_FILE) || '';
-  const line = text.split(/\r?\n/).find(l => l.startsWith(LAYOUT_MARKER));
-  if (line) {
-    try {
-      const saved = JSON.parse(line.slice(LAYOUT_MARKER.length));
-      s.layout.els = saved.els || {};
-      s.layout.global = saved.global || {};
-    } catch (e) { /* a damaged marker: start again */ }
-  }
+  s.layout = readLayoutMarker(await window.guiApi.readFile(LAYOUT_FILE));
 }

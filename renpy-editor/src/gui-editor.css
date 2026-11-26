@@ -189,7 +189,7 @@ body.ge-dragging, body.ge-dragging * { user-select: none; }
 .ge-about { font-family: inherit; min-height: 160px; }
 
 /* ── Game menus: selecting parts of the preview and the inspector (gui-menus*.js) ── */
-body:not([data-section="menus"]) #gm-inspector { display: none; }
+#gm-inspector[hidden] { display: none; }
 .gm-inspector { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface2); padding: 10px 12px 12px; margin: 4px 0 12px; }
 .gm-insp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .gm-insp-title { font-size: 14px; font-weight: 800; color: var(--text); }
@@ -211,10 +211,18 @@ body:not([data-section="menus"]) #gm-inspector { display: none; }
 .gm-sound .ge-field { flex: 1; }
 .gm-warn { color: var(--orange); }
 .gm-group .btn { margin: 4px 0; }
+.gm-free { position: absolute; }
+.gm-image-button { padding: 0; line-height: 0; }
+.gm-image-button img { display: block; }
+.gm-img-hover { filter: brightness(1.2); }
+.gm-img-missing { line-height: 1.2; font: 20px sans-serif; color: #fff; border: 2px dashed rgba(255,255,255,.5); padding: 6px 12px; display: inline-block; }
+.gm-item-edit { padding: 4px 7px; }
+.gm-item-edit.gm-has-pos { border-color: var(--accent); }
+.gm-back { margin-bottom: 4px; }
 
 #ge-stage [data-el] { cursor: pointer; }
-body[data-section="menus"] #ge-stage [data-el]:hover { outline: 3px dashed color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 4px; }
-#ge-stage .gm-sel, body[data-section="menus"] #ge-stage .gm-sel:hover { outline: 4px solid var(--accent); outline-offset: 4px; }
+#ge-stage [data-el]:hover { outline: 3px dashed color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 4px; }
+#ge-stage .gm-sel, #ge-stage .gm-sel:hover { outline: 4px solid var(--accent); outline-offset: 4px; }
 .gm-content-inner { position: absolute; inset: 0; }
 .gm-content { box-sizing: border-box; background-clip: padding-box; }
 .gm-nav.gm-row, .gm-quick:not(.gm-col) { flex-direction: row; }

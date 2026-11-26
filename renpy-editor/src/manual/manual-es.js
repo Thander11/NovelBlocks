@@ -181,11 +181,12 @@
 
 <section id="gui">
   <h2>Interfaz del juego</h2>
-  <p>Cambia el aspecto de la interfaz del juego (lo que define <code>gui.rpy</code>) viendo el resultado al momento. La vista previa tiene dos pestañas: <strong>{{gui_tab_dialogue}}</strong> y <strong>{{gui_tab_choice}}</strong>; los ajustes de la izquierda se filtran según la pestaña. Los menús (guardar, cargar, opciones…) se editan en <a href="#game-menus">{{menus_editor_title}}</a>.</p>
+  <p>Cambia el aspecto de la interfaz del juego (lo que define <code>gui.rpy</code>) viendo el resultado al momento. La vista previa tiene tres pestañas: <strong>{{gui_tab_dialogue}}</strong>, <strong>{{gui_tab_choice}}</strong> y <strong>{{gui_tab_quick}}</strong>; los ajustes de la derecha se filtran según la pestaña. Los menús (guardar, cargar, opciones…) se editan en <a href="#game-menus">{{menus_editor_title}}</a>.</p>
   <ul>
     <li><strong>Texto general:</strong> fuentes y tamaños del diálogo, de los nombres y de los menús; colores; color de acento; <em>velocidad del texto</em> (letras por segundo; 0 = todo de golpe).</li>
     <li><strong>Caja de diálogo</strong> y <strong>Nombre del personaje:</strong> altura, posición y ancho del texto, alineación y la caja del nombre.</li>
     <li><strong>{{gui_section_choice}}:</strong> ancho, tamaño del texto, separación, colores y fondo de los botones.</li>
+    <li><strong>{{gui_tab_quick}}:</strong> los botones pequeños bajo la caja de diálogo. Haz clic en el grupo o en un botón para editarlo, y arrástralo; se edita igual que la navegación de <a href="#game-menus">{{menus_editor_title}}</a> (posición, fila o columna, textos, estilo y botones por separado).</li>
   </ul>
   <p>Para cada imagen (caja de diálogo, caja del nombre, botones, fondo de los menús) eliges entre <strong>Actual</strong> (la que ya tiene el proyecto), <strong>Imagen propia</strong> o <strong>Color y forma</strong> (el editor la genera con el color, opacidad, esquinas redondeadas y margen que elijas). Antes de sustituir una imagen por primera vez, guarda la original en <code>gui/editor_backup</code>.</p>
   <p>En la vista previa puedes <strong>arrastrar</strong> la caja de diálogo, el nombre y los botones para moverlos y cambiar su tamaño.</p>
@@ -204,7 +205,6 @@
     <li><strong>{{gui_tab_history}}:</strong> alto de cada entrada y posición, ancho y alineación del nombre y del texto. Arrastra el nombre, el texto, su borde derecho o el borde de abajo de la entrada.</li>
     <li><strong>{{gui_tab_about}}:</strong> el texto de la pantalla «Acerca de» (<code>gui.about</code> en <code>options.rpy</code>). Una línea en blanco empieza otro párrafo.</li>
     <li><strong>{{gui_tab_confirm}}:</strong> el marco de preguntas como «¿Seguro que quieres salir?» y la capa que oscurece lo que hay detrás.</li>
-    <li><strong>{{gui_tab_quick}}:</strong> tamaño y colores de los botones pequeños bajo la caja de diálogo.</li>
   </ul>
   <p>Las imágenes funcionan igual que en {{gui_editor_title}}: «{{gui_image_keep}}», «{{gui_image_own}}» o «{{gui_image_generated}}», con copia de la original en <code>gui/editor_backup</code>. Los dos editores pueden estar abiertos a la vez: cada uno guarda solo lo que ha cambiado, sin deshacer lo que guardó el otro. El tamaño de la captura afecta a las partidas que se guarden después.</p>
   <h3>Seleccionar, mover y dar estilo</h3>
@@ -215,6 +215,7 @@
     <li><strong>{{gm_text}}:</strong> fuente, tamaño, colores normal / al pasar el ratón / seleccionado, negrita, cursiva, espacio entre letras, contorno y sombra.</li>
     <li><strong>{{gm_background}}:</strong> como ahora, sin fondo, dibujado (color, opacidad, esquinas redondeadas y borde, también al pasar el ratón) o una imagen tuya por estado, con márgenes y ancho mínimo.</li>
   </ul>
+  <p><strong>Cada botón por separado.</strong> En la navegación y en el menú rápido, haz clic en un botón (o en su lápiz de la lista) para editarlo solo: su texto, cambiarlo por una <strong>imagen</strong> (normal y al pasar el ratón, con su tamaño), su propio estilo de texto y fondo, y <strong>{{gm_btn_own_position}}</strong>. Con posición propia el botón sale del grupo y se arrastra solo a cualquier sitio; sin ella, arrastrarlo mueve todo el grupo. Lo que no cambies en un botón es igual que en el resto del grupo.</p>
   <p>En <strong>{{gm_section_global}}</strong> (pestaña {{gui_tab_common}}) eliges las <strong>transiciones</strong> al abrir, cambiar y cerrar menús, los <strong>sonidos</strong> de todos los botones y un <strong>cursor del ratón</strong> propio.</p>
   <p>Todo esto se guarda en <code>game/game_menus_custom.rpy</code>, igual que el menú principal en <code>main_menu_custom.rpy</code>. Tu <code>screens.rpy</code> no se modifica: cuando hace falta (mover los huecos, poner la navegación en fila, renombrar botones…), el archivo lleva una copia de esa pantalla de tu proyecto con el cambio. Si borras el archivo, vuelven los menús de siempre. Si una pantalla de tu <code>screens.rpy</code> está muy cambiada, el editor lo avisa y no toca esa parte.</p>
 </section>

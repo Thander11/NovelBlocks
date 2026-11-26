@@ -181,11 +181,12 @@
 
 <section id="gui">
   <h2>{{gui_editor_title}}</h2>
-  <p>修改游戏界面的外观（<code>gui.rpy</code> 定义的内容），并立即看到结果。预览有两个标签页：<strong>{{gui_tab_dialogue}}</strong>和<strong>{{gui_tab_choice}}</strong>；左侧的设置随标签页变化。菜单（保存、读取、设置…）在<a href="#game-menus">{{menus_editor_title}}</a>中编辑。</p>
+  <p>修改游戏界面的外观（<code>gui.rpy</code> 定义的内容），并立即看到结果。预览有三个标签页：<strong>{{gui_tab_dialogue}}</strong>、<strong>{{gui_tab_choice}}</strong>和<strong>{{gui_tab_quick}}</strong>；右侧的设置随标签页变化。菜单（保存、读取、设置…）在<a href="#game-menus">{{menus_editor_title}}</a>中编辑。</p>
   <ul>
     <li><strong>{{gui_section_text}}：</strong>对话、名字和菜单的字体与字号；颜色；强调色；<em>{{gui_cps}}</em>（每秒显示的字数；0 = 一次全部显示）。</li>
     <li><strong>{{gui_section_textbox}}</strong>和<strong>{{gui_section_name}}：</strong>文字的高度、位置和宽度，对齐方式以及名字框。</li>
     <li><strong>{{gui_section_choice}}：</strong>按钮的宽度、文字大小、间距、颜色和背景。</li>
+    <li><strong>{{gui_tab_quick}}：</strong>对话框下方的小按钮。点击整组或某个按钮即可编辑并拖动；用法与<a href="#game-menus">{{menus_editor_title}}</a>中的导航相同（位置、横排或竖排、文字、样式和单独的按钮）。</li>
   </ul>
   <p>每张图片（对话框、名字框、按钮、菜单背景）都可以选择「{{gui_image_keep}}」（项目已有的图片）、「{{gui_image_own}}」或「{{gui_image_generated}}」（编辑器按你选择的颜色、不透明度、圆角和边距绘制）。第一次替换某张图片前，编辑器会把原图保存在 <code>gui/editor_backup</code>。</p>
   <p>在预览中可以<strong>拖动</strong>对话框、名字和按钮来移动它们并调整大小。</p>
@@ -204,7 +205,6 @@
     <li><strong>{{gui_tab_history}}：</strong>每条记录的高度，以及名字和文字的位置、宽度和对齐方式。可以拖动名字、文字、文字的右边缘或记录的下边缘。</li>
     <li><strong>{{gui_tab_about}}：</strong>“关于”画面的文字（<code>options.rpy</code> 中的 <code>gui.about</code>）。空一行即开始新段落。</li>
     <li><strong>{{gui_tab_confirm}}：</strong>“确定要退出吗？”等提问的边框，以及使后方变暗的覆盖层。</li>
-    <li><strong>{{gui_tab_quick}}：</strong>对话框下方小按钮的大小和颜色。</li>
   </ul>
   <p>图片的用法与{{gui_editor_title}}相同：“{{gui_image_keep}}”、“{{gui_image_own}}”或“{{gui_image_generated}}”，原图会备份到 <code>gui/editor_backup</code>。两个编辑器可以同时打开：每个只保存自己修改的内容，不会撤销另一个保存的内容。截图大小对之后保存的存档生效。</p>
   <h3>选择、移动和设置样式</h3>
@@ -215,6 +215,7 @@
     <li><strong>{{gm_text}}：</strong>字体、大小、普通 / 悬停 / 选中颜色、粗体、斜体、字间距、描边和阴影。</li>
     <li><strong>{{gm_background}}：</strong>保持现状、无背景、绘制（颜色、不透明度、圆角和边框，悬停时也可设置），或为每种状态使用自己的图片，并可设置内边距和最小宽度。</li>
   </ul>
+  <p><strong>单独编辑每个按钮。</strong>在导航和快捷菜单中，点击某个按钮（或列表中它的铅笔图标）即可单独编辑：文字、改为<strong>图片</strong>（普通和悬停，可调大小）、专属的文字样式和背景，以及<strong>{{gm_btn_own_position}}</strong>。启用独立位置后，按钮脱离组，可单独拖到任意位置；否则拖动它会移动整组。按钮中未更改的设置与组内其他按钮相同。</p>
   <p>在<strong>{{gm_section_global}}</strong>（{{gui_tab_common}}标签页）中，可以选择打开、切换和关闭菜单时的<strong>转场</strong>、所有按钮的<strong>音效</strong>以及自己的<strong>鼠标指针</strong>。</p>
   <p>所有设置都保存在 <code>game/game_menus_custom.rpy</code> 中，就像主菜单保存在 <code>main_menu_custom.rpy</code> 中一样。你的 <code>screens.rpy</code> 不会被修改：需要时（移动存档位、横向排列导航、重命名按钮…），该文件会包含你项目中那个画面的副本并加以修改。删除该文件即可恢复原来的菜单。如果你的 <code>screens.rpy</code> 中某个画面改动很大，编辑器会提示并不修改该部分。</p>
 </section>

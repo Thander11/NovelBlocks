@@ -181,11 +181,12 @@
 
 <section id="gui">
   <h2>{{gui_editor_title}}</h2>
-  <p>Cambia l'aspetto dell'interfaccia del gioco (ciò che definisce <code>gui.rpy</code>) e vedi subito il risultato. L'anteprima ha due schede: <strong>{{gui_tab_dialogue}}</strong> e <strong>{{gui_tab_choice}}</strong>; le impostazioni a sinistra seguono la scheda. I menu (salva, carica, preferenze…) si modificano in <a href="#game-menus">{{menus_editor_title}}</a>.</p>
+  <p>Cambia l'aspetto dell'interfaccia del gioco (ciò che definisce <code>gui.rpy</code>) e vedi subito il risultato. L'anteprima ha tre schede: <strong>{{gui_tab_dialogue}}</strong>, <strong>{{gui_tab_choice}}</strong> e <strong>{{gui_tab_quick}}</strong>; le impostazioni a destra seguono la scheda. I menu (salva, carica, preferenze…) si modificano in <a href="#game-menus">{{menus_editor_title}}</a>.</p>
   <ul>
     <li><strong>{{gui_section_text}}:</strong> font e dimensioni di dialogo, nomi e menu; colori; colore d'accento; <em>{{gui_cps}}</em> (lettere al secondo; 0 = tutto subito).</li>
     <li><strong>{{gui_section_textbox}}</strong> e <strong>{{gui_section_name}}:</strong> altezza, posizione e larghezza del testo, allineamento e riquadro del nome.</li>
     <li><strong>{{gui_section_choice}}:</strong> larghezza, dimensione del testo, spaziatura, colori e sfondo dei pulsanti.</li>
+    <li><strong>{{gui_tab_quick}}:</strong> i piccoli pulsanti sotto la casella di dialogo. Fai clic sul gruppo o su un pulsante per modificarlo, e trascinalo; funziona come la navigazione di <a href="#game-menus">{{menus_editor_title}}</a> (posizione, riga o colonna, testi, stile e pulsanti separati).</li>
   </ul>
   <p>Per ogni immagine (riquadro del dialogo, del nome, pulsanti, sfondo dei menu) scegli tra <strong>{{gui_image_keep}}</strong> (quella che il progetto ha già), <strong>{{gui_image_own}}</strong> o <strong>{{gui_image_generated}}</strong> (l'editor la disegna con colore, opacità, angoli arrotondati e margine a tua scelta). Prima di sostituire un'immagine per la prima volta, salva l'originale in <code>gui/editor_backup</code>.</p>
   <p>Nell'anteprima puoi <strong>trascinare</strong> il riquadro del dialogo, il nome e i pulsanti per spostarli e ridimensionarli.</p>
@@ -204,7 +205,6 @@
     <li><strong>{{gui_tab_history}}:</strong> altezza di ogni voce e posizione, larghezza e allineamento del nome e del testo. Trascina il nome, il testo, il suo bordo destro o il bordo inferiore della voce.</li>
     <li><strong>{{gui_tab_about}}:</strong> il testo della schermata «Informazioni» (<code>gui.about</code> in <code>options.rpy</code>). Una riga vuota inizia un altro paragrafo.</li>
     <li><strong>{{gui_tab_confirm}}:</strong> la cornice di domande come «Vuoi davvero uscire?» e il livello che scurisce ciò che sta dietro.</li>
-    <li><strong>{{gui_tab_quick}}:</strong> dimensione e colori dei piccoli pulsanti sotto la casella di dialogo.</li>
   </ul>
   <p>Le immagini funzionano come in {{gui_editor_title}}: «{{gui_image_keep}}», «{{gui_image_own}}» o «{{gui_image_generated}}», con una copia dell'originale in <code>gui/editor_backup</code>. I due editor possono essere aperti insieme: ognuno salva solo ciò che ha cambiato, senza annullare ciò che ha salvato l'altro. La dimensione dell'anteprima vale per i salvataggi fatti dopo.</p>
   <h3>Selezionare, spostare e dare stile</h3>
@@ -215,6 +215,7 @@
     <li><strong>{{gm_text}}:</strong> carattere, dimensione, colori normale / al passaggio / selezionato, grassetto, corsivo, spaziatura lettere, contorno e ombra.</li>
     <li><strong>{{gm_background}}:</strong> come ora, nessuno, disegnato (colore, opacità, angoli arrotondati e bordo, anche al passaggio) o una tua immagine per stato, con margini e larghezza minima.</li>
   </ul>
+  <p><strong>Ogni pulsante da solo.</strong> Nella navigazione e nel menu rapido, fai clic su un pulsante (o sulla sua matita nell'elenco) per modificarlo da solo: il testo, trasformarlo in un'<strong>immagine</strong> (normale e al passaggio, con la sua dimensione), il suo stile di testo e sfondo, e <strong>{{gm_btn_own_position}}</strong>. Con la posizione propria il pulsante esce dal gruppo e si trascina da solo ovunque; senza, trascinarlo sposta tutto il gruppo. Ciò che non cambi in un pulsante resta come nel resto del gruppo.</p>
   <p>In <strong>{{gm_section_global}}</strong> (scheda {{gui_tab_common}}) scegli le <strong>transizioni</strong> quando si aprono, cambiano e chiudono i menu, i <strong>suoni</strong> di tutti i pulsanti e un <strong>cursore del mouse</strong> tuo.</p>
   <p>Tutto si salva in <code>game/game_menus_custom.rpy</code>, come il menu principale in <code>main_menu_custom.rpy</code>. Il tuo <code>screens.rpy</code> non viene modificato: quando serve (spostare gli slot, mettere la navigazione in riga, rinominare pulsanti…), il file contiene una copia di quella schermata del progetto con la modifica. Se elimini il file tornano i menu di sempre. Se una schermata del tuo <code>screens.rpy</code> è molto modificata, l'editor lo segnala e non tocca quella parte.</p>
 </section>

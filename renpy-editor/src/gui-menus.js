@@ -206,6 +206,9 @@ function gmTextCss(t, st = 'idle') {
   return `font-family: ${fontFamily(t.font)}; font-size: ${t.size}px; color: ${color};${sh.length ? ` text-shadow: ${sh.join(', ')};` : ''}${t.bold ? ' font-weight: bold;' : ''}${t.italic ? ' font-style: italic;' : ''}${t.kerning ? ` letter-spacing: ${t.kerning}px;` : ''}`;
 }
 const elText = (id, st) => gmTextCss(textOfEl(id), st);
+// A button of a group (navigation, quick menu): the group's text with the button's changes
+const btnItem = (id, btn) => elOf(id).items?.[btn] || {};
+const btnText = (id, btn, st) => gmTextCss({ ...textOfEl(id), ...(btnItem(id, btn).style || {}) }, st);
 
 function defaultPadding(id) {
   const u = project.height / 1080;
@@ -215,9 +218,11 @@ function defaultPadding(id) {
   return { x: Math.round(6 * u), y: Math.round(6 * u) };
 }
 
-// Background and padding of an element's buttons in the preview
-function elBox(id, st = 'idle') {
-  const e = elOf(id), b = e.bg;
+// Background and padding of an element's buttons in the preview (btn: one button, with its own changes)
+function elBox(id, st = 'idle', btn = null) {
+  const g = elOf(id), it = btn ? btnItem(id, btn) : {};
+  const e = { padX: it.padX ?? g.padX, padY: it.padY ?? g.padY, minWidth: it.minWidth ?? g.minWidth };
+  const b = it.bg || g.bg;
   const dp = defaultPadding(id);
   let css = `padding: ${e.padY ?? dp.y}px ${e.padX ?? dp.x}px;${e.minWidth ? ` min-width: ${e.minWidth}px;` : ''}`;
   if (b?.kind === 'color') {
@@ -256,7 +261,21 @@ function menuButtons(kind) {
   const fallback = kind === 'nav' ? ['history', 'save', 'load', 'prefs', 'mainmenu', 'about', 'help', 'quit'] : ['back', 'history', 'skip', 'auto', 'save', 'qsave', 'qload', 'prefs'];
   const list = screenButtons[kind].length ? screenButtons[kind] : fallback.map(id => ({ id, text: t((kind === 'nav' ? 'gm_nav_' : 'gm_quick_') + id) }));
   const items = elOf(kind).items || {};
-  return list.map(b => ({ id: b.id, text: items[b.id]?.text || b.text, show: items[b.id]?.show !== false, original: b.text }));
+  return list.map(b => ({ id: b.id, text: items[b.id]?.text || b.text, show: items[b.id]?.show !== false, original: b.text, free: !!items[b.id]?.free }));
+}
+
+// One button of a group: text or image, in the group or at its own place
+function buttonHtml(id, b, st) {
+  const it = btnItem(id, b.id);
+  const place = b.free ? ` gm-free" style="left: ${it.x ?? 0}px; top: ${it.y ?? 0}px;` : '" style="';
+  if (it.kind === 'image') {
+    const src = (st === 'hover' && (it.files?.hover || it.images?.hover)) ? (it.files?.hover ? fileURL(it.files.hover) : getGameFileURL(it.images.hover))
+      : it.files?.idle ? fileURL(it.files.idle) : it.images?.idle ? getGameFileURL(it.images.idle) : '';
+    const z = (it.zoom ?? 100) / 100;
+    const img = src ? `<img src="${src}" alt="" onload="this.style.width = this.naturalWidth * ${z} + 'px'"${st === 'hover' && !(it.files?.hover || it.images?.hover) ? ' class="gm-img-hover"' : ''}>` : `<span class="gm-img-missing">${escHtml(b.text)}</span>`;
+    return `<div class="gm-button gm-image-button${place}" data-el="${id}" data-btn="${b.id}">${img}</div>`;
+  }
+  return `<div class="gm-button${place} ${elBox(id, st, b.id)} ${btnText(id, b.id, st)}" data-el="${id}" data-btn="${b.id}">${escHtml(b.text)}</div>`;
 }
 
 // ═══ Previews ═══
@@ -280,8 +299,9 @@ function gameMenuHtml(selected, titleKey, content) {
       <div class="ge-handle gm-handle-corner" data-resize="content" title="${textOf('gui_drag_size')}"></div>
     </div>
     <div class="gm-nav${horizontal ? ' gm-row' : ''}" data-el="nav" style="left: ${nav.x}px; ${nav.y != null ? `top: ${nav.y}px;` : 'top: 50%; transform: translateY(-50%);'} gap: ${s.menus.navSpacing}px;">
-      ${navItems.map(b => { const st = b.id === selected ? 'selected' : b.id === hovered ? 'hover' : 'idle'; return `<div class="gm-button" style="${elBox('nav', st)} ${elText('nav', st)}">${escHtml(b.text)}</div>`; }).join('')}
+      ${navItems.filter(b => !b.free).map(b => buttonHtml('nav', b, b.id === selected ? 'selected' : b.id === hovered ? 'hover' : 'idle')).join('')}
     </div>
+    ${navItems.filter(b => b.free).map(b => buttonHtml('nav', b, b.id === selected ? 'selected' : b.id === hovered ? 'hover' : 'idle')).join('')}
     <div class="gm-return" data-el="return" style="${atPos(retPos, `left: ${nav.x}px; bottom: ${Math.round(45 * u)}px;`)} ${elBox('return')} ${elText('return')}">${textOf('gm_nav_return')}</div>
     <div class="gm-title" data-el="title" style="${atPos(titlePos, `left: ${Math.round(75 * u)}px; top: 0; height: ${Math.round(180 * u)}px;`)} ${elText('title')}${elOf('title').show === false ? ' opacity: .25;' : ''}">${textOf(titleKey)}</div>`;
 }
@@ -401,13 +421,16 @@ function quickPreview() {
   const s = state, e = elOf('quick');
   const p = posOf('quick');
   const vertical = e.orient === 'v';
+  const shown = menuButtons('quick').filter(b => b.show);
+  const stOf = (b) => b.id === 'auto' ? 'selected' : b.id === 'save' ? 'hover' : 'idle';
   return backgroundHtml() + `
     <div class="ge-textbox" style="height: ${s.textbox.height}px; ${partBackground('textbox')}">
       <div class="ge-dialogue" style="left: ${s.dialogue.xpos}px; top: ${s.dialogue.ypos}px; width: ${s.dialogue.width}px; ${textStyle(s.fonts.text, s.sizes.text, s.colors.text)}">${textOf('gui_sample_text')}</div>
     </div>
     <div class="gm-quick${vertical ? ' gm-col' : ''}" data-el="quick" style="${atPos(p, 'left: 50%; bottom: 0; transform: translateX(-50%);')} gap: ${e.spacing ?? 0}px;">
-      ${menuButtons('quick').filter(b => b.show).map(b => { const st = b.id === 'auto' ? 'selected' : b.id === 'save' ? 'hover' : 'idle'; return `<div class="gm-button" style="${elBox('quick', st)} ${elText('quick', st)}">${escHtml(b.text)}</div>`; }).join('')}
-    </div>`;
+      ${shown.filter(b => !b.free).map(b => buttonHtml('quick', b, stOf(b))).join('')}
+    </div>
+    ${shown.filter(b => b.free).map(b => buttonHtml('quick', b, stOf(b))).join('')}`;
 }
 
 function renderMenuPreview(mode) {
@@ -418,25 +441,46 @@ function renderMenuPreview(mode) {
 // ═══ Selecting and dragging ═══
 
 let selectedEl = null;
+let selectedBtn = null;   // a button of the selected group (navigation, quick menu)
 
-function selectEl(id) {
+function selectEl(id, btn = null) {
   if (id && !GM_ELEMENTS[id]?.tabs.includes(previewMode)) id = null;
-  if (id === selectedEl) return;
+  if (!id || !GM_ELEMENTS[id].items) btn = null;
+  if (id === selectedEl && btn === selectedBtn) return;
   selectedEl = id;
+  selectedBtn = btn;
   markSelected();
   renderInspector();
 }
 
 function markSelected() {
   document.querySelectorAll('#ge-stage .gm-sel').forEach(n => n.classList.remove('gm-sel'));
-  if (selectedEl) document.querySelectorAll(`#ge-stage [data-el="${selectedEl}"]`).forEach(n => n.classList.add('gm-sel'));
+  if (!selectedEl) return;
+  const sel = selectedBtn ? `#ge-stage [data-el="${selectedEl}"][data-btn="${selectedBtn}"]` : `#ge-stage [data-el="${selectedEl}"]:not([data-btn])`;
+  document.querySelectorAll(sel).forEach(n => n.classList.add('gm-sel'));
 }
 
 // After each redraw: the selection stays marked
 function afterMenuPreview() {
-  if (SECTION !== 'menus') return;
-  if (selectedEl && !GM_ELEMENTS[selectedEl].tabs.includes(previewMode)) { selectedEl = null; renderInspector(); }
+  if (selectedEl && !GM_ELEMENTS[selectedEl].tabs.includes(previewMode)) { selectedEl = null; selectedBtn = null; renderInspector(); }
   markSelected();
+}
+
+// A button gets its own place (where it is now, so it doesn't jump), or goes back to its group
+function setButtonFree(id, btn, free) {
+  if (free) {
+    const node = document.querySelector(`#ge-stage [data-el="${id}"][data-btn="${btn}"]`);
+    const stage = document.getElementById('ge-stage');
+    const a = node ? node.getBoundingClientRect() : null, b = stage.getBoundingClientRect();
+    setLayout(id, `items.${btn}.x`, a ? Math.round((a.left - b.left) / previewScale) : 0);
+    setLayout(id, `items.${btn}.y`, a ? Math.round((a.top - b.top) / previewScale) : 0);
+    setLayout(id, `items.${btn}.free`, true);
+  } else {
+    for (const k of ['free', 'x', 'y']) setLayout(id, `items.${btn}.${k}`, null);
+  }
+  markDirty();
+  renderPreview();
+  renderInspector();
 }
 
 // Top-left corner of an element in game pixels, from the container its position is measured in
@@ -474,14 +518,14 @@ function fixContentRect() {
 }
 
 function setupMenuSelection() {
-  if (SECTION !== 'menus') return;
   const stage = document.getElementById('ge-stage');
   let drag = null;
   stage.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     const node = e.target.closest('[data-el]');
     const id = node ? node.dataset.el : (GAME_TABS.includes(previewMode) ? 'background' : null);
-    selectEl(id);
+    const btn = node?.dataset.btn || null;
+    selectEl(id, btn);
     if (e.target.closest('[data-drag]')) return;   // a resize handle of the GUI editor
     const resize = e.target.closest('[data-resize]');
     if (resize) {
@@ -492,10 +536,18 @@ function setupMenuSelection() {
       selectEl(rid);
       return;
     }
+    // A button with its own place moves alone; the others move their group
+    if (btn && btnItem(id, btn).free) {
+      e.preventDefault();
+      const it = btnItem(id, btn);
+      drag = { id, btn, x: e.clientX, y: e.clientY, start: { x: it.x ?? 0, y: it.y ?? 0 }, moved: false };
+      return;
+    }
+    const group = btn ? node.parentElement.closest('[data-el]') || node : node;
     if (!node || !movable(id)) return;
     e.preventDefault();
     const p = posOf(id);
-    const at = p.x != null && p.y != null ? p : measuredPos(id, node);
+    const at = p.x != null && p.y != null ? p : measuredPos(id, group);
     drag = { id, x: e.clientX, y: e.clientY, start: { x: p.x ?? at.x, y: p.y ?? at.y }, moved: false };
   });
   document.addEventListener('pointermove', (e) => {
@@ -512,6 +564,9 @@ function setupMenuSelection() {
     } else if (drag.resize) {
       setLayout(drag.resize, 'w', Math.round(clamp(drag.w + dx, 60, project.width)));
       setLayout(drag.resize, 'h', Math.round(clamp(drag.h + dy, 40, project.height)));
+    } else if (drag.btn) {
+      setLayout(drag.id, `items.${drag.btn}.x`, Math.round(clamp(drag.start.x + dx, -500, project.width)));
+      setLayout(drag.id, `items.${drag.btn}.y`, Math.round(clamp(drag.start.y + dy, -500, project.height)));
     } else {
       if (drag.id === 'content') fixContentRect();
       setElPos(drag.id, drag.start.x + dx, drag.start.y + dy);
@@ -525,11 +580,19 @@ function setupMenuSelection() {
   });
   // Arrow keys move the selected part (Shift: 10 pixels)
   document.addEventListener('keydown', (e) => {
-    if (!selectedEl || !movable(selectedEl) || !e.key.startsWith('Arrow')) return;
-    if (e.target.closest('input, select, textarea')) return;
-    e.preventDefault();
+    if (!selectedEl || !e.key.startsWith('Arrow') || e.target.closest('input, select, textarea')) return;
     const n = e.shiftKey ? 10 : 1;
-    const node = document.querySelector(`#ge-stage [data-el="${selectedEl}"]`);
+    if (selectedBtn && btnItem(selectedEl, selectedBtn).free) {
+      e.preventDefault();
+      const it = btnItem(selectedEl, selectedBtn);
+      setLayout(selectedEl, `items.${selectedBtn}.x`, (it.x ?? 0) + ({ ArrowLeft: -n, ArrowRight: n }[e.key] || 0));
+      setLayout(selectedEl, `items.${selectedBtn}.y`, (it.y ?? 0) + ({ ArrowUp: -n, ArrowDown: n }[e.key] || 0));
+      layoutChanged();
+      return;
+    }
+    if (!movable(selectedEl)) return;
+    e.preventDefault();
+    const node = document.querySelector(`#ge-stage [data-el="${selectedEl}"]:not([data-btn])`);
     const p = posOf(selectedEl);
     const at = p.x != null && p.y != null ? p : measuredPos(selectedEl, node);
     const dx = { ArrowLeft: -n, ArrowRight: n }[e.key] || 0, dy = { ArrowUp: -n, ArrowDown: n }[e.key] || 0;

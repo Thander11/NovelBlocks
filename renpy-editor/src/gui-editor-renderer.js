@@ -32,7 +32,7 @@ const FRAMED_PARTS = { namebox: 'gui.namebox_borders', choice: 'gui.choice_butto
 const SCREEN_PARTS = ['gamemenu', 'menuoverlay', 'confirmoverlay'];
 // Which editor this page is: "Game interface" or "Game menus", and its tabs
 const SECTION = new URLSearchParams(location.search).get('section') === 'menus' ? 'menus' : 'gui';
-const SECTION_TABS = SECTION === 'menus' ? ['common', 'saveload', 'prefs', 'history', 'about', 'confirm', 'quick'] : ['dialogue', 'choice'];
+const SECTION_TABS = SECTION === 'menus' ? ['common', 'saveload', 'prefs', 'history', 'about', 'confirm'] : ['dialogue', 'choice', 'quick'];
 
 // gui.rpy define of each value of the state
 const DEFINES = {
@@ -589,7 +589,7 @@ function renderPreview() {
           ${textStyle(s.fonts.interface, s.choice.textSize, hover ? s.choice.hoverColor : s.choice.idleColor)}">${escHtml(text)}${hover ? `<div class="ge-handle ge-handle-right" data-drag="choice-width" title="${escHtml(t('gui_drag_width'))}"></div>` : ''}</div>`;
       }).join('')}
     </div>`;
-  } else if (typeof renderMenuPreview === 'function' && SECTION === 'menus') {
+  } else if (typeof renderMenuPreview === 'function') {
     html = renderMenuPreview(previewMode);
   } else {
     const u = project.height / 1080;
