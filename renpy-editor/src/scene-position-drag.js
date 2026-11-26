@@ -25,29 +25,28 @@ async function onSceneSpriteDown(e) {
   const scale = stage.getBoundingClientRect().width / W;
   const w = el.offsetWidth, h = el.offsetHeight;
   const from = data.positionAligns[layer.position] || BUILTIN_POSITIONS[layer.position] || BUILTIN_POSITIONS.center;
-  const start = alignToTopLeft(from.x, from.y, w, h, W, H);
+  const start = positionTopLeft(from, w, h, W, H);
   const sx = e.clientX, sy = e.clientY;
-  let now = { ...from }, moved = false;
+  let now = from, moved = false;
   el.setPointerCapture(e.pointerId);
   el.classList.add('dragging');
   const place = (left, top) => { el.style.left = left + 'px'; el.style.top = top + 'px'; el.style.transform = 'none'; };
   const move = (ev) => {
     if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 4) return;
     moved = true;
-    const left = Math.max(Math.min(0, W - w), Math.min(Math.max(0, W - w), start.left + (ev.clientX - sx) / scale));
-    const top = Math.max(Math.min(0, H - h), Math.min(Math.max(0, H - h), start.top + (ev.clientY - sy) / scale));
-    now = topLeftToAlign(left, top, w, h, W, H, from);
-    const p = alignToTopLeft(now.x, now.y, w, h, W, H);
+    const tl = clampTopLeft(start.left + (ev.clientX - sx) / scale, start.top + (ev.clientY - sy) / scale, w, h, W, H);
+    now = positionFromTopLeft(tl.left, tl.top, w, h, W, H, from);
+    const p = positionTopLeft(now, w, h, W, H);
     place(p.left, p.top);
     const info = document.getElementById('scene-preview-info');
-    if (info) info.textContent = `xalign ${now.x} · yalign ${now.y}`;
+    if (info) info.textContent = positionArgs(now);
   };
   const up = async () => {
     el.removeEventListener('pointermove', move);
     el.removeEventListener('pointerup', up);
     el.removeEventListener('pointercancel', up);
     el.classList.remove('dragging');
-    if (!moved || (now.x === from.x && now.y === from.y)) { updateScenePreview(); return; }
+    if (!moved || samePosition(now, from)) { updateScenePreview(); return; }
     await dropSceneSprite(layer, now);
   };
   el.addEventListener('pointermove', move);
@@ -63,7 +62,7 @@ async function dropSceneSprite(layer, at) {
   if (mine) buttons.push(t('pe_scene_move', mine.name));
   const choice = await showDialog({
     title: t('pe_scene_title', layer.tag), message: t(mine ? 'pe_scene_question_move' : 'pe_scene_question', layer.position || 'center'),
-    detail: `xalign ${at.x} · yalign ${at.y}`, type: 'question', buttons, defaultId: 1, cancelId: 0
+    detail: positionArgs(at), type: 'question', buttons, defaultId: 1, cancelId: 0
   });
   if (choice === 1) {
     const name = await showPrompt(t('pe_new_name'), {
@@ -71,14 +70,14 @@ async function dropSceneSprite(layer, at) {
       validate: (v) => { const k = positionNameProblem(v, parsePositionDefines(text).map(p => p.name).concat(data.positions || [])); return k ? t(k) : ''; }
     });
     if (!name) { updateScenePreview(); return; }
-    await window.api.writeFile('positions.rpy', setPositionDefine(text, name, at.x, at.y));
+    await window.api.writeFile('positions.rpy', setPositionDefine(text, name, at));
     layer.src.position = name;
     await loadProjectData();
     renderBlocks();
     updateCodePreview();
     notify(t('pe_scene_created', name, layer.tag), 'ok');
   } else if (choice === 2 && mine) {
-    await window.api.writeFile('positions.rpy', setPositionDefine(text, mine.name, at.x, at.y));
+    await window.api.writeFile('positions.rpy', setPositionDefine(text, mine.name, at));
     await loadProjectData();
     renderBlocks();
     notify(t('pe_scene_moved', mine.name), 'ok');

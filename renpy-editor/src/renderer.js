@@ -31,7 +31,7 @@ const data = {
   expressions: [],   // { charId, key, path }[]
   labels: [],
   audioFiles: [],
-  positionAligns: {},  // { name: { x, y } } from Position(...) defines
+  positionAligns: {},  // { name: { xpos, xanchor, ypos, yanchor } } from Position(...) defines
   resolution: { width: 1920, height: 1080 }
 };
 
@@ -448,13 +448,8 @@ function parsePositions(text) {
   let m;
   while ((m = re.exec(text)) !== null) data.positions.push(m[1]);
 
-  // Alignment of each Position(...) define, used by the scene preview
-  const posRe = /^define\s+(\w+)\s*=\s*Position\s*\(([^)]*)\)/gm;
-  while ((m = posRe.exec(text)) !== null) {
-    const x = /xalign\s*=\s*([\d.]+)/.exec(m[2]);
-    const y = /yalign\s*=\s*([\d.]+)/.exec(m[2]);
-    data.positionAligns[m[1]] = { x: x ? parseFloat(x[1]) : 0.5, y: y ? parseFloat(y[1]) : 1.0 };
-  }
+  // Where each Position(...) define puts a sprite, used by the scene preview (src/positions.js)
+  for (const p of parsePositionDefines(text)) data.positionAligns[p.name] = p;
 }
 
 // Game resolution from gui.rpy: gui.init(1920, 1080)
@@ -543,11 +538,8 @@ let previewIndex = -1;  // selected block; -1 = the last one
 const guiImages = { textbox: false, choice: false };
 
 // Ren'Py's built-in positions as { xalign, yalign }
-const BUILTIN_POSITIONS = {
-  left: { x: 0.0, y: 1.0 }, right: { x: 1.0, y: 1.0 }, center: { x: 0.5, y: 1.0 },
-  truecenter: { x: 0.5, y: 0.5 }, top: { x: 0.5, y: 0.0 },
-  topleft: { x: 0.0, y: 0.0 }, topright: { x: 1.0, y: 0.0 }
-};
+// Ren'Py's own positions (src/positions.js)
+const BUILTIN_POSITIONS = RENPY_POSITIONS;
 
 function previewBlockIndex() {
   return previewIndex >= 0 && previewIndex < blocks.length ? previewIndex : blocks.length - 1;
@@ -726,7 +718,7 @@ function sceneStageHtml(st) {
     if (l.color) { html += `<div class="sp-solid" style="background:${escHtml(l.color)}"></div>`; return; }
     const pos = data.positionAligns[l.position] || BUILTIN_POSITIONS[l.position] || BUILTIN_POSITIONS.center;
     const imgStyle = (l.flipH ? 'transform:scaleX(-1);' : '') + (l.blur ? 'filter:blur(8px);' : '');
-    html += `<div class="sp-sprite" data-layer="${li}" title="${escHtml(t('pe_scene_drag_hint'))}" style="left:${pos.x * 100}%;top:${pos.y * 100}%;transform:translate(-${pos.x * 100}%,-${pos.y * 100}%)">
+    html += `<div class="sp-sprite" data-layer="${li}" title="${escHtml(t('pe_scene_drag_hint'))}" style="left:${pos.xpos * 100}%;top:${pos.ypos * 100}%;transform:translate(-${pos.xanchor * 100}%,-${pos.yanchor * 100}%)">
       ${previewImageHtml(l.key, findImagePath(l.key), imgStyle, 'sp-sprite-img')}
     </div>`;
   });

@@ -220,3 +220,8 @@ main { padding: 16px 20px; }
 .pos-advanced > summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--text2); margin-bottom: 10px; }
 
 .pe-sprite.missing { box-sizing: border-box; border: 2px dashed var(--accent); border-bottom: 0; border-radius: 50% 50% 0 0 / 25% 25% 0 0; background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.pe-save-bar { display: flex; gap: 6px; margin-left: auto; align-items: center; }
+.pe-save-bar .btn { display: inline-flex; align-items: center; gap: 5px; }
+.pe-dot { color: var(--accent); }
+.pe-row.draft .pe-name { font-style: italic; }
+.pe-guide.draft i { background: var(--orange, var(--accent)); }
