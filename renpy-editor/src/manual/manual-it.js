@@ -207,6 +207,16 @@
     <li><strong>{{gui_tab_quick}}:</strong> dimensione e colori dei piccoli pulsanti sotto la casella di dialogo.</li>
   </ul>
   <p>Le immagini funzionano come in {{gui_editor_title}}: «{{gui_image_keep}}», «{{gui_image_own}}» o «{{gui_image_generated}}», con una copia dell'originale in <code>gui/editor_backup</code>. I due editor possono essere aperti insieme: ognuno salva solo ciò che ha cambiato, senza annullare ciò che ha salvato l'altro. La dimensione dell'anteprima vale per i salvataggi fatti dopo.</p>
+  <h3>Selezionare, spostare e dare stile</h3>
+  <p>Fai clic su una parte dell'anteprima (titolo, navigazione, pulsante Indietro, area dei contenuti, slot, pulsanti delle pagine, finestra di conferma, menu rapido…) o sul suo nome nel pannello <strong>{{gm_inspector}}</strong>. Le parti mobili si trascinano con il mouse o con le frecce (Maiusc: di 10 in 10); l'area dei contenuti e la finestra di conferma si ridimensionano anche dall'angolo.</p>
+  <ul>
+    <li><strong>{{gm_layout}}:</strong> posizione esatta, direzione (navigazione e menu rapido in colonna o in riga), spaziatura e nascondere il titolo.</li>
+    <li><strong>{{gm_buttons}}:</strong> cambia il testo di ogni pulsante della navigazione e del menu rapido, o toglilo.</li>
+    <li><strong>{{gm_text}}:</strong> carattere, dimensione, colori normale / al passaggio / selezionato, grassetto, corsivo, spaziatura lettere, contorno e ombra.</li>
+    <li><strong>{{gm_background}}:</strong> come ora, nessuno, disegnato (colore, opacità, angoli arrotondati e bordo, anche al passaggio) o una tua immagine per stato, con margini e larghezza minima.</li>
+  </ul>
+  <p>In <strong>{{gm_section_global}}</strong> (scheda {{gui_tab_common}}) scegli le <strong>transizioni</strong> quando si aprono, cambiano e chiudono i menu, i <strong>suoni</strong> di tutti i pulsanti e un <strong>cursore del mouse</strong> tuo.</p>
+  <p>Tutto si salva in <code>game/game_menus_custom.rpy</code>, come il menu principale in <code>main_menu_custom.rpy</code>. Il tuo <code>screens.rpy</code> non viene modificato: quando serve (spostare gli slot, mettere la navigazione in riga, rinominare pulsanti…), il file contiene una copia di quella schermata del progetto con la modifica. Se elimini il file tornano i menu di sempre. Se una schermata del tuo <code>screens.rpy</code> è molto modificata, l'editor lo segnala e non tocca quella parte.</p>
 </section>
 
 <section id="game-settings">

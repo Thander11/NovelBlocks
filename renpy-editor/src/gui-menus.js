@@ -1,10 +1,11 @@
 // ═══════════════════════════════════════════════════════════
 // NovelBlocks — Game menus editor: the GUI editor page opened with
-// ?section=menus (gui-editor-renderer.js). Its values (gui.rpy defines
-// and gui.about of options.rpy), the previews of Ren'Py's standard menu
-// screens (save/load, preferences, history, about, confirmation, quick
-// menu) and what can be dragged in them. Loaded in both sections, so each
-// editor knows every value and writes only the ones it changed.
+// ?section=menus (gui-editor-renderer.js). Its values (gui.rpy defines,
+// gui.about of options.rpy and the free layout of game_menus_custom.rpy,
+// gui-menus-code.js), the previews of Ren'Py's menu screens, and the
+// parts of them that can be selected and dragged (the inspector is
+// gui-menus-inspector.js). Loaded in both sections, so each editor knows
+// every value and writes only the ones it changed.
 // ═══════════════════════════════════════════════════════════
 
 Object.assign(DEFINES, {
@@ -26,15 +27,14 @@ Object.assign(DEFINES, {
   'quick.idleColor': 'gui.quick_button_text_idle_color', 'quick.selectedColor': 'gui.quick_button_text_selected_color'
 });
 
-// What can be dragged in the menus' previews
+// Handles that resize (moving is done by selecting and dragging the parts, below)
 Object.assign(DRAGS, {
-  'nav': { keys: ['menus.navX'], apply: (v, dx) => [v[0] + dx] },
   'slot-size': { keys: ['slots.width', 'slots.height'], apply: (v, dx, dy) => [v[0] + dx, v[1] + dy] },
-  'history-name': { keys: ['history.nameX', 'history.nameY'], apply: (v, dx, dy) => [v[0] + dx, v[1] + dy] },
-  'history-text': { keys: ['history.textX', 'history.textY'], apply: (v, dx, dy) => [v[0] + dx, v[1] + dy] },
   'history-text-width': { keys: ['history.textWidth'], apply: (v, dx) => [v[0] + dx] },
   'history-height': { keys: ['history.height'], apply: (v, dx, dy) => [v[0] + dy] }
 });
+
+const r2 = (n) => Math.round(n * 100) / 100;
 
 // Text of gui.about in options.rpy (_p: lines join, a blank line starts a paragraph).
 // "[" and "{" are written doubled, so they show as they are and never break the game
@@ -83,14 +83,16 @@ function loadMenuState(s, { num, options }) {
   gameInfo = { name: opt('name'), version: opt('version') };
 }
 
-// gui.about lives in options.rpy
+// gui.about lives in options.rpy; the free layout in game_menus_custom.rpy
 async function saveMenuExtras() {
-  if (state.about.text === loaded.about.text) return;
-  let options = await window.guiApi.readFile(OPTIONS_FILE) || '';
-  const code = aboutCode(state.about.text);
-  options = ABOUT_RE.test(options) ? options.replace(ABOUT_RE, (all, start) => start + code)
-    : options.replace(/\s*$/, '') + `\n\ndefine gui.about = ${code}\n`;
-  if (!await window.guiApi.writeFile(OPTIONS_FILE, options)) throw new Error(OPTIONS_FILE);
+  if (state.about.text !== loaded.about.text) {
+    let options = await window.guiApi.readFile(OPTIONS_FILE) || '';
+    const code = aboutCode(state.about.text);
+    options = ABOUT_RE.test(options) ? options.replace(ABOUT_RE, (all, start) => start + code)
+      : options.replace(/\s*$/, '') + `\n\ndefine gui.about = ${code}\n`;
+    if (!await window.guiApi.writeFile(OPTIONS_FILE, options)) throw new Error(OPTIONS_FILE);
+  }
+  await saveMenuLayout();
 }
 
 // ── Drawn sliders: a bar (as a frame) and its thumb, normal and hovered ──
@@ -121,63 +123,188 @@ function framedBackground(part, index = 0) {
   return `border-style: solid; border-color: transparent; border-width: ${b[1]}px ${b[2]}px ${b[3]}px ${b[0]}px; border-image: url('${src}') ${b[1]} ${b[2]} ${b[3]} ${b[0]} fill stretch;`;
 }
 
-function sliderHtml(value, hover) {
-  const img = state.images.slider;
-  const size = state.prefs.sliderSize;
-  const u = project.height / 1080;
-  const thumb = img.source === 'generated' ? drawSliderThumb(hover).toDataURL('image/png')
-    : img.source === 'image' && img.files[hover ? 3 : 2] ? fileURL(img.files[hover ? 3 : 2])
-      : getGameFileURL(IMAGE_FILES.slider[hover ? 3 : 2]) + '?' + loadStamp;
-  return `<div class="gm-slider" style="width: ${Math.round(525 * u)}px; height: ${size}px;">
-    <div class="gm-slider-bar" style="${framedBackground('slider', hover ? 1 : 0)}"></div>
-    <img class="gm-slider-thumb" src="${thumb}" alt="" style="left: ${value}%; height: ${size}px;" onerror="this.remove()">
-  </div>`;
+// ═══ The parts of the menus that can be selected ═══
+// pos: where its position is measured from ('screen' or the 'content' area); posBind: a
+// position kept in gui.rpy; text/bg: the Ren'Py styles its text and background change;
+// bind: text values kept in gui.rpy; parts: images of the GUI editor it uses
+
+const GAME_TABS = ['common', 'saveload', 'prefs', 'history', 'about'];
+const buttonText = (s, size) => ({ font: s.fonts.interface, size: size ?? s.sizes.interface, color: s.colors.idle, hover: s.colors.hover, selected: s.colors.selected });
+const labelText = (s) => ({ font: s.fonts.interface, size: s.menus.labelSize, color: s.colors.accent });
+
+const GM_ELEMENTS = {
+  background: { tabs: GAME_TABS, parts: ['gamemenu', 'menuoverlay'] },
+  title: { tabs: GAME_TABS, pos: 'screen', canHide: true,
+    text: { style: 'game_menu_label_text', defaults: s => ({ font: s.fonts.interface, size: s.menus.titleSize, color: s.colors.accent }), bind: { size: 'menus.titleSize' } } },
+  nav: { tabs: GAME_TABS, pos: 'screen', bindX: 'menus.navX', orient: 'v', spacing: 'menus.navSpacing', items: 'nav', screen: 'navigation',
+    text: { style: 'navigation_button_text', states: ['hover', 'selected'], defaults: s => buttonText(s) },
+    bg: { style: 'navigation_button', states: ['hover', 'selected'] } },
+  return: { tabs: GAME_TABS, pos: 'screen',
+    text: { style: 'return_button_text', states: ['hover'], defaults: s => buttonText(s) },
+    bg: { style: 'return_button', states: ['hover'] } },
+  content: { tabs: GAME_TABS, pos: 'screen', rect: true,
+    bg: { style: 'game_menu_content_frame', states: [] } },
+  pageLabel: { tabs: ['saveload'], pos: 'content', screen: 'file_slots',
+    text: { style: 'page_label_text', states: ['hover'], defaults: s => ({ ...labelText(s), hover: s.colors.hover }) } },
+  slots: { tabs: ['saveload'], pos: 'content', screen: 'file_slots', parts: ['slot'],
+    text: { style: 'slot_button_text', states: ['hover', 'selected'], bind: { size: 'slots.textSize', color: 'slots.idleColor', selected: 'slots.selectedColor' },
+      defaults: s => ({ font: s.fonts.interface, size: s.slots.textSize, color: s.slots.idleColor, hover: s.colors.hover, selected: s.slots.selectedColor }) } },
+  pages: { tabs: ['saveload'], pos: 'content', screen: 'file_slots', spacing: 'slots.pageSpacing',
+    text: { style: 'page_button_text', states: ['hover', 'selected'], defaults: s => buttonText(s) },
+    bg: { style: 'page_button', states: ['hover', 'selected'] } },
+  prefLabel: { tabs: ['prefs'], text: { style: 'pref_label_text', defaults: labelText } },
+  prefButton: { tabs: ['prefs'],
+    text: { style: ['radio_button_text', 'check_button_text'], states: ['hover', 'selected'], defaults: s => buttonText(s) },
+    bg: { style: ['radio_button', 'check_button'], states: ['hover', 'selected'] } },
+  slider: { tabs: ['prefs'], parts: ['slider'] },
+  historyName: { tabs: ['history'], posBind: { x: 'history.nameX', y: 'history.nameY' },
+    text: { style: 'history_name_text', defaults: s => ({ font: s.fonts.name, size: s.menus.labelSize, color: s.colors.accent }) } },
+  historyText: { tabs: ['history'], posBind: { x: 'history.textX', y: 'history.textY' },
+    text: { style: 'history_text', defaults: s => ({ font: s.fonts.text, size: s.sizes.text, color: s.colors.text }) } },
+  aboutTitle: { tabs: ['about'], text: { style: 'about_label_text', defaults: labelText } },
+  aboutText: { tabs: ['about'], text: { style: 'about_text', defaults: s => ({ font: s.fonts.text, size: s.sizes.text, color: s.colors.text }) } },
+  confirmFrame: { tabs: ['confirm'], pos: 'screen', rect: 'min', parts: ['frame', 'confirmoverlay'] },
+  confirmText: { tabs: ['confirm'], text: { style: 'confirm_prompt_text', defaults: s => ({ font: s.fonts.interface, size: s.sizes.interface, color: s.colors.interface }) } },
+  confirmButtons: { tabs: ['confirm'], screen: 'confirm', layoutSpacing: 150, layoutGap: 45,
+    text: { style: 'confirm_button_text', states: ['hover'], defaults: s => buttonText(s) },
+    bg: { style: 'confirm_button', states: ['hover'] } },
+  quick: { tabs: ['quick'], pos: 'screen', orient: 'h', layoutSpacing: 0, items: 'quick', screen: 'quick_menu',
+    text: { style: 'quick_button_text', states: ['hover', 'selected'], bind: { size: 'quick.textSize', color: 'quick.idleColor', selected: 'quick.selectedColor' },
+      defaults: s => ({ font: s.fonts.interface, size: s.quick.textSize, color: s.quick.idleColor, hover: s.colors.hover, selected: s.quick.selectedColor }) },
+    bg: { style: 'quick_button', states: ['hover', 'selected'] } }
+};
+
+const elOf = (id) => state.layout.els[id] || {};
+function setLayout(id, path, value) {
+  const e = state.layout.els[id] || (state.layout.els[id] = {});
+  const keys = path.split('.');
+  const last = keys.pop();
+  const parents = [e];
+  let o = e;
+  for (const k of keys) { o = o[k] || (o[k] = {}); parents.push(o); }
+  if (value === null || value === undefined || value === '') delete o[last]; else o[last] = value;
+  // Empty objects go, so an untouched element leaves nothing in the file
+  for (let i = keys.length; i > 0; i--) if (!Object.keys(parents[i]).length) delete parents[i - 1][keys[i - 1]];
+  if (!Object.keys(e).length) delete state.layout.els[id];
 }
 
-// ── Previews ──
+// Text look of an element: its defaults, the gui.rpy values it uses and the user's changes
+function textOfEl(id) {
+  const d = GM_ELEMENTS[id].text;
+  const out = d.defaults(state);
+  const o = elOf(id).text || {};
+  for (const [k, v] of Object.entries(o)) if (!d.bind?.[k]) out[k] = v;
+  for (const [k, p] of Object.entries(d.bind || {})) out[k] = getPath(state, p);
+  return out;
+}
+
+function gmTextCss(t, st = 'idle') {
+  const color = st === 'idle' ? t.color : (t[st] || t.color);
+  const sh = [];
+  if (t.outline > 0) for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) sh.push(`${x * t.outline}px ${y * t.outline}px 0 ${t.outlineColor || '#000000'}`);
+  if (t.shadowX || t.shadowY) sh.push(`${t.shadowX || 0}px ${t.shadowY || 0}px 0 ${rgba(t.shadowColor || '#000000', t.shadowOpacity ?? 60)}`);
+  return `font-family: ${fontFamily(t.font)}; font-size: ${t.size}px; color: ${color};${sh.length ? ` text-shadow: ${sh.join(', ')};` : ''}${t.bold ? ' font-weight: bold;' : ''}${t.italic ? ' font-style: italic;' : ''}${t.kerning ? ` letter-spacing: ${t.kerning}px;` : ''}`;
+}
+const elText = (id, st) => gmTextCss(textOfEl(id), st);
+
+function defaultPadding(id) {
+  const u = project.height / 1080;
+  if (id === 'content') return { x: 0, y: 0 };
+  if (id === 'quick' || id === 'pages') return { x: Math.round(15 * u), y: Math.round(6 * u) };
+  if (id === 'prefButton') return { x: Math.round(27 * u), y: Math.round(6 * u) };
+  return { x: Math.round(6 * u), y: Math.round(6 * u) };
+}
+
+// Background and padding of an element's buttons in the preview
+function elBox(id, st = 'idle') {
+  const e = elOf(id), b = e.bg;
+  const dp = defaultPadding(id);
+  let css = `padding: ${e.padY ?? dp.y}px ${e.padX ?? dp.x}px;${e.minWidth ? ` min-width: ${e.minWidth}px;` : ''}`;
+  if (b?.kind === 'color') {
+    const color = st === 'hover' ? (b.hover || b.color) : st === 'selected' ? (b.selected || b.hover || b.color) : b.color;
+    css += ` background: ${rgba(color || '#000000', b.opacity ?? 80)}; border-radius: ${b.radius || 0}px;`;
+    if (b.borderWidth) css += ` box-shadow: inset 0 0 0 ${b.borderWidth}px ${st === 'hover' ? (b.borderHover || b.borderColor || '#ffffff') : (b.borderColor || '#ffffff')};`;
+  } else if (b?.kind === 'image') {
+    const src = (b.files?.[st] && fileURL(b.files[st])) || (b.images?.[st] && getGameFileURL(b.images[st]))
+      || (b.files?.idle && fileURL(b.files.idle)) || (b.images?.idle && getGameFileURL(b.images.idle));
+    const n = Math.round(b.borders ?? 12);
+    if (src) css += ` border-image: url('${src}') ${n} fill / ${n}px stretch;`;
+  }
+  return css;
+}
+
+// Position of an element: { x, y } in game pixels, null for "where Ren'Py puts it"
+function posOf(id) {
+  const d = GM_ELEMENTS[id];
+  if (d.posBind) return { x: getPath(state, d.posBind.x), y: getPath(state, d.posBind.y) };
+  const e = elOf(id);
+  if (d.bindX) return { x: getPath(state, d.bindX), y: e.y ?? null };
+  return { x: e.x ?? null, y: e.y ?? null };
+}
+const movable = (id) => !!(GM_ELEMENTS[id]?.pos || GM_ELEMENTS[id]?.posBind) && !(GM_ELEMENTS[id].screen && screenProblems[GM_ELEMENTS[id].screen]);
+
+function contentRect() {
+  const u = project.height / 1080;
+  const e = elOf('content');
+  const def = { x: Math.round(480 * u), y: Math.round(195 * u) };
+  const x = e.x ?? def.x, y = e.y ?? def.y;
+  return { x, y, w: e.w ?? project.width - Math.round(30 * u) - def.x, h: e.h ?? project.height - Math.round(45 * u) - def.y };
+}
+
+// Buttons of the navigation / quick menu shown in the game, with the user's names
+function menuButtons(kind) {
+  const fallback = kind === 'nav' ? ['history', 'save', 'load', 'prefs', 'mainmenu', 'about', 'help', 'quit'] : ['back', 'history', 'skip', 'auto', 'save', 'qsave', 'qload', 'prefs'];
+  const list = screenButtons[kind].length ? screenButtons[kind] : fallback.map(id => ({ id, text: t((kind === 'nav' ? 'gm_nav_' : 'gm_quick_') + id) }));
+  const items = elOf(kind).items || {};
+  return list.map(b => ({ id: b.id, text: items[b.id]?.text || b.text, show: items[b.id]?.show !== false, original: b.text }));
+}
+
+// ═══ Previews ═══
 
 const textOf = (key) => escHtml(t(key));
+const atPos = (p, fallback) => p.x != null && p.y != null ? `left: ${p.x}px; top: ${p.y}px;` : fallback;
 
-// Ren'Py's game menu: background, overlay, navigation on the left, title and content
+// Ren'Py's game menu: background, overlay, navigation, title, return button and content
 function gameMenuHtml(selected, titleKey, content) {
   const s = state, u = project.height / 1080;
-  const nav = ['history', 'save', 'load', 'prefs', 'mainmenu', 'about', 'help', 'quit'];
-  const navColor = (k, i) => k === selected ? s.colors.selected : i === 2 && k !== selected ? s.colors.hover : s.colors.idle;
+  const nav = posOf('nav');
+  const navItems = menuButtons('nav').filter(b => b.show && b.id !== 'start' && b.id !== 'replay');
+  const horizontal = elOf('nav').orient === 'h';
+  const titlePos = posOf('title'), retPos = posOf('return');
+  const r = contentRect();
+  const hovered = navItems.find(b => b.id !== selected && b.id !== 'history')?.id;
   return `<div class="ge-gamemenu" style="${partBackground('gamemenu')}"></div>
     <div class="ge-gamemenu" style="${partBackground('menuoverlay')}"></div>
-    <div class="gm-nav" data-drag="nav" title="${textOf('gui_drag_move')}" style="left: ${s.menus.navX}px; gap: ${s.menus.navSpacing}px;">
-      ${nav.map((k, i) => `<div style="${textStyle(s.fonts.interface, s.sizes.interface, navColor(k, i))}">${textOf('gm_nav_' + k)}</div>`).join('')}
+    <div class="gm-content" data-el="content" style="left: ${r.x}px; top: ${r.y}px; width: ${r.w}px; height: ${r.h}px; ${elBox('content')}">
+      <div class="gm-content-inner" style="inset: ${elOf('content').padY ?? 0}px ${elOf('content').padX ?? 0}px;">${content}</div>
+      <div class="ge-handle gm-handle-corner" data-resize="content" title="${textOf('gui_drag_size')}"></div>
     </div>
-    <div class="gm-return" style="left: ${s.menus.navX}px; bottom: ${Math.round(45 * u)}px; ${textStyle(s.fonts.interface, s.sizes.interface, s.colors.idle)}">${textOf('gm_nav_return')}</div>
-    <div class="gm-title" style="left: ${Math.round(75 * u)}px; height: ${Math.round(180 * u)}px; ${textStyle(s.fonts.interface, s.menus.titleSize, s.colors.accent)}">${textOf(titleKey)}</div>
-    <div class="gm-content" style="left: ${Math.round(480 * u)}px; top: ${Math.round(195 * u)}px; width: ${project.width - Math.round(510 * u)}px; height: ${project.height - Math.round(240 * u)}px;">${content}</div>`;
+    <div class="gm-nav${horizontal ? ' gm-row' : ''}" data-el="nav" style="left: ${nav.x}px; ${nav.y != null ? `top: ${nav.y}px;` : 'top: 50%; transform: translateY(-50%);'} gap: ${s.menus.navSpacing}px;">
+      ${navItems.map(b => { const st = b.id === selected ? 'selected' : b.id === hovered ? 'hover' : 'idle'; return `<div class="gm-button" style="${elBox('nav', st)} ${elText('nav', st)}">${escHtml(b.text)}</div>`; }).join('')}
+    </div>
+    <div class="gm-return" data-el="return" style="${atPos(retPos, `left: ${nav.x}px; bottom: ${Math.round(45 * u)}px;`)} ${elBox('return')} ${elText('return')}">${textOf('gm_nav_return')}</div>
+    <div class="gm-title" data-el="title" style="${atPos(titlePos, `left: ${Math.round(75 * u)}px; top: 0; height: ${Math.round(180 * u)}px;`)} ${elText('title')}${elOf('title').show === false ? ' opacity: .25;' : ''}">${textOf(titleKey)}</div>`;
 }
 
-function labelHtml(key, extra = '') {
-  return `<div class="gm-label" style="${textStyle(state.fonts.interface, state.menus.labelSize, state.colors.accent)} ${extra}">${textOf(key)}</div>`;
+function labelHtml(id, key, extra = '') {
+  return `<div class="gm-label" data-el="${id}" style="${elText(id)} ${extra}">${textOf(key)}</div>`;
 }
 
 function commonPreview() {
   const s = state;
-  const btn = (key, color) => `<div style="${textStyle(s.fonts.interface, s.sizes.interface, color)}">${textOf(key)}</div>`;
   return gameMenuHtml('prefs', 'gm_nav_prefs', `<div class="gm-column">
-    ${labelHtml('gm_pref_display')}
-    ${btn('gm_pref_window', s.colors.selected)}${btn('gm_pref_fullscreen', s.colors.hover)}
-    ${labelHtml('gm_pref_skip', `margin-top: ${s.prefs.spacing}px;`)}
-    ${btn('gm_pref_unseen', s.colors.idle)}
-    <p style="${textStyle(s.fonts.interface, s.sizes.interface, s.colors.interface)} margin-top: ${s.prefs.spacing * 2}px;">${textOf('gm_common_sample')}</p>
+    <p style="${textStyle(s.fonts.interface, s.sizes.interface, s.colors.interface)}">${textOf('gm_common_sample')}</p>
   </div>`);
 }
 
 function saveLoadPreview() {
-  const s = state, sl = s.slots, u = project.height / 1080;
+  const s = state, sl = s.slots;
   const i = document.getElementById('ge-bg').value;
   const bg = i !== '' && backgrounds[+i];
   const slot = (n) => {
-    const hover = n === 1, filled = n < 3;
-    const color = hover ? s.colors.hover : sl.idleColor;
-    const text = textStyle(s.fonts.interface, sl.textSize, color) + ` text-align: ${['left', 'center', 'right'][Math.round(sl.textXalign * 2)]};`;
-    return `<div class="gm-slot" style="width: ${sl.width}px; height: ${sl.height}px; ${framedBackground('slot', hover ? 1 : 0)}">
+    const st = n === 1 ? 'hover' : 'idle', filled = n < 3;
+    const text = elText('slots', st) + ` text-align: ${['left', 'center', 'right'][Math.round(sl.textXalign * 2)]};`;
+    return `<div class="gm-slot" style="width: ${sl.width}px; height: ${sl.height}px; ${framedBackground('slot', n === 1 ? 1 : 0)}">
       <div class="gm-thumb" style="width: ${s.thumb.width}px; height: ${s.thumb.height}px;">${filled && bg ? `<img src="${getGameFileURL(bg.path)}" alt="" onerror="this.remove()">` : ''}</div>
       <div style="${text}">${filled ? textOf('gm_slot_time') : textOf('gm_slot_empty')}</div>
       ${filled ? `<div style="${text}">${textOf('gm_slot_name')}</div>` : ''}
@@ -186,28 +313,42 @@ function saveLoadPreview() {
   };
   const count = Math.max(1, sl.cols) * Math.max(1, sl.rows);
   const pages = ['<', 'A', 'Q', '1', '2', '3', '4', '5', '6', '7', '8', '9', '>'];
+  const lp = posOf('pageLabel'), gp = posOf('slots'), pp = posOf('pages');
   return gameMenuHtml('save', 'gm_nav_save', `
-    <div class="gm-page-label" style="${textStyle(s.fonts.interface, s.menus.labelSize, s.colors.accent)}">${textOf('gm_page_1')}</div>
-    <div class="gm-slots" style="grid-template-columns: repeat(${sl.cols}, ${sl.width}px); gap: ${sl.spacing}px;">
+    <div class="gm-page-label" data-el="pageLabel" style="${atPos(lp, 'left: 50%; top: 0; transform: translateX(-50%);')} ${elText('pageLabel')}">${textOf('gm_page_1')}</div>
+    <div class="gm-slots" data-el="slots" style="${atPos(gp, 'left: 50%; top: 50%; transform: translate(-50%, -50%);')} grid-template-columns: repeat(${sl.cols}, ${sl.width}px); gap: ${sl.spacing}px;">
       ${Array.from({ length: count }, (_, n) => slot(n)).join('')}
     </div>
-    <div class="gm-pages" style="gap: ${sl.pageSpacing}px;">
-      ${pages.map(p => `<div style="padding: ${Math.round(6 * u)}px ${Math.round(15 * u)}px; ${textStyle(s.fonts.interface, s.sizes.interface, p === '1' ? s.colors.selected : s.colors.idle)}">${p}</div>`).join('')}
+    <div class="gm-pages" data-el="pages" style="${atPos(pp, 'left: 50%; bottom: 0; transform: translateX(-50%);')} gap: ${sl.pageSpacing}px;">
+      ${pages.map(p => { const st = p === '1' ? 'selected' : p === '2' ? 'hover' : 'idle'; return `<div class="gm-button" style="${elBox('pages', st)} ${elText('pages', st)}">${p}</div>`; }).join('')}
     </div>`);
 }
 
+function sliderHtml(value, hover) {
+  const img = state.images.slider;
+  const size = state.prefs.sliderSize;
+  const u = project.height / 1080;
+  const thumb = img.source === 'generated' ? drawSliderThumb(hover).toDataURL('image/png')
+    : img.source === 'image' && img.files[hover ? 3 : 2] ? fileURL(img.files[hover ? 3 : 2])
+      : getGameFileURL(IMAGE_FILES.slider[hover ? 3 : 2]) + '?' + loadStamp;
+  return `<div class="gm-slider" data-el="slider" style="width: ${Math.round(525 * u)}px; height: ${size}px;">
+    <div class="gm-slider-bar" style="${framedBackground('slider', hover ? 1 : 0)}"></div>
+    <img class="gm-slider-thumb" src="${thumb}" alt="" style="left: ${value}%; height: ${size}px;" onerror="this.remove()">
+  </div>`;
+}
+
 function prefsPreview() {
-  const s = state, p = s.prefs, u = project.height / 1080;
+  const p = state.prefs, u = project.height / 1080;
   const fg = (kind, on) => getGameFileURL(`gui/button/${kind}_${on ? 'selected_' : ''}foreground.png`) + '?' + loadStamp;
-  const button = (kind, key, on, hover) => `<div class="gm-pref-button" style="padding-left: ${Math.round(27 * u)}px; ${textStyle(s.fonts.interface, s.sizes.interface, on ? s.colors.selected : hover ? s.colors.hover : s.colors.idle)}">
-    <img class="gm-fg" src="${fg(kind, on)}" alt="" onerror="this.remove()">${textOf(key)}</div>`;
-  const label = (key) => labelHtml(key, `margin: ${p.spacing}px 0 3px;`);
+  const button = (kind, key, st) => `<div class="gm-pref-button" data-el="prefButton" style="${elBox('prefButton', st)} ${elText('prefButton', st)}">
+    <img class="gm-fg" src="${fg(kind, st === 'selected')}" alt="" onerror="this.remove()">${textOf(key)}</div>`;
+  const label = (key) => labelHtml('prefLabel', key, `margin: ${p.spacing}px 0 3px;`);
   const box = (inner, width = 338) => `<div class="gm-pref-box" style="width: ${Math.round(width * u)}px; gap: ${p.buttonSpacing}px;">${inner}</div>`;
   const slider = (key, value, hover) => label(key) + sliderHtml(value, hover);
   return gameMenuHtml('prefs', 'gm_nav_prefs', `
     <div class="gm-pref-row">
-      ${box(label('gm_pref_display') + button('radio', 'gm_pref_window', true) + button('radio', 'gm_pref_fullscreen', false, true))}
-      ${box(label('gm_pref_skip') + button('check', 'gm_pref_unseen', false) + button('check', 'gm_pref_after_choices', false) + button('check', 'gm_pref_transitions', true))}
+      ${box(label('gm_pref_display') + button('radio', 'gm_pref_window', 'selected') + button('radio', 'gm_pref_fullscreen', 'hover'))}
+      ${box(label('gm_pref_skip') + button('check', 'gm_pref_unseen', 'idle') + button('check', 'gm_pref_after_choices', 'idle') + button('check', 'gm_pref_transitions', 'selected'))}
     </div>
     <div class="gm-pref-row" style="margin-top: ${p.spacing * 4}px;">
       ${box(slider('gm_pref_text_speed', 60, false) + slider('gm_pref_auto_forward', 35, false), 600)}
@@ -216,24 +357,24 @@ function prefsPreview() {
 }
 
 function historyPreview() {
-  const s = state, h = s.history;
+  const h = state.history;
+  const align = (a) => ['left', 'center', 'right'][Math.round(a * 2)];
   const entries = [['gui_sample_name', 'gm_history_1'], ['gm_history_name_2', 'gm_history_2'], ['gui_sample_name', 'gm_history_3']];
   return gameMenuHtml('history', 'gm_nav_history', entries.map(([name, text], i) => `
     <div class="gm-history" style="height: ${h.height}px;">
-      <div class="gm-history-name" ${i ? '' : `data-drag="history-name" title="${textOf('gui_drag_move')}"`} style="left: ${h.nameX}px; top: ${h.nameY}px; width: ${h.nameWidth}px;
-        transform: translateX(-${h.nameXalign * 100}%); text-align: ${['left', 'center', 'right'][Math.round(h.nameXalign * 2)]}; ${textStyle(s.fonts.name, s.menus.labelSize, s.colors.accent)}">${textOf(name)}</div>
-      <div class="gm-history-text" ${i ? '' : `data-drag="history-text" title="${textOf('gui_drag_move')}"`} style="left: ${h.textX}px; top: ${h.textY}px; width: ${h.textWidth}px;
-        transform: translateX(-${h.textXalign * 100}%); text-align: ${['left', 'center', 'right'][Math.round(h.textXalign * 2)]}; ${textStyle(s.fonts.text, s.sizes.text, s.colors.text)}">${textOf(text)}${i ? '' : `<div class="ge-handle ge-handle-right" data-drag="history-text-width" title="${textOf('gui_drag_width')}"></div>`}</div>
+      <div class="gm-history-name" data-el="historyName" style="left: ${h.nameX}px; top: ${h.nameY}px; width: ${h.nameWidth}px;
+        transform: translateX(-${h.nameXalign * 100}%); text-align: ${align(h.nameXalign)}; ${elText('historyName')}">${textOf(name)}</div>
+      <div class="gm-history-text" data-el="historyText" style="left: ${h.textX}px; top: ${h.textY}px; width: ${h.textWidth}px;
+        transform: translateX(-${h.textXalign * 100}%); text-align: ${align(h.textXalign)}; ${elText('historyText')}">${textOf(text)}${i ? '' : `<div class="ge-handle ge-handle-right" data-drag="history-text-width" title="${textOf('gui_drag_width')}"></div>`}</div>
       ${i ? '' : `<div class="ge-handle gm-handle-bottom" data-drag="history-height" title="${textOf('gui_drag_height')}"></div>`}
     </div>`).join(''));
 }
 
 function aboutPreview() {
-  const s = state;
-  const text = (inner) => `<p style="${textStyle(s.fonts.text, s.sizes.text, s.colors.text)}">${inner}</p>`;
-  const paragraphs = s.about.text.split(/\n\s*\n/).map(p => p.trim().replace(/\s*\n\s*/g, ' ')).filter(Boolean);
+  const text = (inner) => `<p data-el="aboutText" style="${elText('aboutText')}">${inner}</p>`;
+  const paragraphs = state.about.text.split(/\n\s*\n/).map(p => p.trim().replace(/\s*\n\s*/g, ' ')).filter(Boolean);
   return gameMenuHtml('about', 'gm_nav_about', `<div class="gm-column">
-    <div class="gm-label" style="${textStyle(s.fonts.interface, s.menus.labelSize, s.colors.accent)}">${escHtml(gameInfo.name || t('gm_about_game'))}</div>
+    <div class="gm-label" data-el="aboutTitle" style="${elText('aboutTitle')}">${escHtml(gameInfo.name || t('gm_about_game'))}</div>
     ${text(escHtml(t('gm_about_version', gameInfo.version || '1.0')))}
     ${paragraphs.map(p => text(escHtml(p))).join('') || `<p class="gm-empty">${textOf('gm_about_empty')}</p>`}
     ${text(textOf('gm_about_renpy'))}
@@ -241,30 +382,160 @@ function aboutPreview() {
 }
 
 function confirmPreview() {
-  const s = state, u = project.height / 1080;
+  const u = project.height / 1080;
+  const e = elOf('confirmFrame'), cb = elOf('confirmButtons');
+  const p = posOf('confirmFrame');
   return backgroundHtml() + `<div class="ge-gamemenu" style="${partBackground('confirmoverlay')}"></div>
-    <div class="gm-confirm" style="gap: ${Math.round(45 * u)}px; ${framedBackground('frame')}">
-      <div style="${textStyle(s.fonts.interface, s.sizes.interface, s.colors.interface)}">${textOf('gm_confirm_quit')}</div>
-      <div class="gm-confirm-buttons" style="gap: ${Math.round(150 * u)}px;">
-        <div style="${textStyle(s.fonts.interface, s.sizes.interface, s.colors.hover)}">${textOf('gm_yes')}</div>
-        <div style="${textStyle(s.fonts.interface, s.sizes.interface, s.colors.idle)}">${textOf('gm_no')}</div>
+    <div class="gm-confirm" data-el="confirmFrame" style="${atPos(p, 'left: 50%; top: 50%; transform: translate(-50%, -50%);')} gap: ${cb.gap ?? Math.round(45 * u)}px;
+      ${e.w ? `min-width: ${e.w}px;` : ''} ${e.h ? `min-height: ${e.h}px;` : ''} ${framedBackground('frame')}">
+      <div data-el="confirmText" style="${elText('confirmText')}">${textOf('gm_confirm_quit')}</div>
+      <div class="gm-confirm-buttons" data-el="confirmButtons" style="gap: ${cb.spacing ?? Math.round(150 * u)}px;">
+        <div class="gm-button" style="${elBox('confirmButtons', 'hover')} ${elText('confirmButtons', 'hover')}">${textOf('gm_yes')}</div>
+        <div class="gm-button" style="${elBox('confirmButtons')} ${elText('confirmButtons')}">${textOf('gm_no')}</div>
       </div>
+      <div class="ge-handle gm-handle-corner" data-resize="confirmFrame" title="${textOf('gui_drag_size')}"></div>
     </div>`;
 }
 
 function quickPreview() {
-  const s = state, u = project.height / 1080;
-  const items = ['back', 'history', 'skip', 'auto', 'save', 'qsave', 'qload', 'prefs'];
+  const s = state, e = elOf('quick');
+  const p = posOf('quick');
+  const vertical = e.orient === 'v';
   return backgroundHtml() + `
     <div class="ge-textbox" style="height: ${s.textbox.height}px; ${partBackground('textbox')}">
       <div class="ge-dialogue" style="left: ${s.dialogue.xpos}px; top: ${s.dialogue.ypos}px; width: ${s.dialogue.width}px; ${textStyle(s.fonts.text, s.sizes.text, s.colors.text)}">${textOf('gui_sample_text')}</div>
     </div>
-    <div class="gm-quick">
-      ${items.map(k => `<div style="padding: ${Math.round(6 * u)}px ${Math.round(15 * u)}px 0; ${textStyle(s.fonts.interface, s.quick.textSize, k === 'auto' ? s.quick.selectedColor : k === 'save' ? s.colors.hover : s.quick.idleColor)}">${textOf('gm_quick_' + k)}</div>`).join('')}
+    <div class="gm-quick${vertical ? ' gm-col' : ''}" data-el="quick" style="${atPos(p, 'left: 50%; bottom: 0; transform: translateX(-50%);')} gap: ${e.spacing ?? 0}px;">
+      ${menuButtons('quick').filter(b => b.show).map(b => { const st = b.id === 'auto' ? 'selected' : b.id === 'save' ? 'hover' : 'idle'; return `<div class="gm-button" style="${elBox('quick', st)} ${elText('quick', st)}">${escHtml(b.text)}</div>`; }).join('')}
     </div>`;
 }
 
 function renderMenuPreview(mode) {
   const previews = { common: commonPreview, saveload: saveLoadPreview, prefs: prefsPreview, history: historyPreview, about: aboutPreview, confirm: confirmPreview, quick: quickPreview };
   return (previews[mode] || commonPreview)();
+}
+
+// ═══ Selecting and dragging ═══
+
+let selectedEl = null;
+
+function selectEl(id) {
+  if (id && !GM_ELEMENTS[id]?.tabs.includes(previewMode)) id = null;
+  if (id === selectedEl) return;
+  selectedEl = id;
+  markSelected();
+  renderInspector();
+}
+
+function markSelected() {
+  document.querySelectorAll('#ge-stage .gm-sel').forEach(n => n.classList.remove('gm-sel'));
+  if (selectedEl) document.querySelectorAll(`#ge-stage [data-el="${selectedEl}"]`).forEach(n => n.classList.add('gm-sel'));
+}
+
+// After each redraw: the selection stays marked
+function afterMenuPreview() {
+  if (SECTION !== 'menus') return;
+  if (selectedEl && !GM_ELEMENTS[selectedEl].tabs.includes(previewMode)) { selectedEl = null; renderInspector(); }
+  markSelected();
+}
+
+// Top-left corner of an element in game pixels, from the container its position is measured in
+function measuredPos(id, node) {
+  const stage = document.getElementById('ge-stage');
+  const box = GM_ELEMENTS[id].pos === 'content' ? stage.querySelector('.gm-content-inner') : stage;
+  const a = node.getBoundingClientRect(), b = box.getBoundingClientRect();
+  return { x: Math.round((a.left - b.left) / previewScale), y: Math.round((a.top - b.top) / previewScale) };
+}
+
+function setElPos(id, x, y) {
+  const d = GM_ELEMENTS[id];
+  if (d.posBind) {
+    setPath(state, d.posBind.x, clampToControl(d.posBind.x, x));
+    setPath(state, d.posBind.y, clampToControl(d.posBind.y, y));
+  } else if (d.bindX) {
+    setPath(state, d.bindX, Math.round(clamp(x, 0, project.width)));
+    setLayout(id, 'y', Math.round(clamp(y, 0, project.height)));
+  } else {
+    setLayout(id, 'x', Math.round(clamp(x, -2000, project.width)));
+    setLayout(id, 'y', Math.round(clamp(y, -2000, project.height)));
+  }
+}
+
+function layoutChanged() {
+  markDirty();
+  renderPreview();
+  syncInspector();
+}
+
+// The content area keeps its size once it is moved or resized
+function fixContentRect() {
+  const r = contentRect();
+  for (const k of ['x', 'y', 'w', 'h']) setLayout('content', k, r[k]);
+}
+
+function setupMenuSelection() {
+  if (SECTION !== 'menus') return;
+  const stage = document.getElementById('ge-stage');
+  let drag = null;
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    const node = e.target.closest('[data-el]');
+    const id = node ? node.dataset.el : (GAME_TABS.includes(previewMode) ? 'background' : null);
+    selectEl(id);
+    if (e.target.closest('[data-drag]')) return;   // a resize handle of the GUI editor
+    const resize = e.target.closest('[data-resize]');
+    if (resize) {
+      e.preventDefault();
+      const rid = resize.dataset.resize;
+      const host = resize.parentElement.getBoundingClientRect();
+      drag = { resize: rid, x: e.clientX, y: e.clientY, w: host.width / previewScale, h: host.height / previewScale, moved: false };
+      selectEl(rid);
+      return;
+    }
+    if (!node || !movable(id)) return;
+    e.preventDefault();
+    const p = posOf(id);
+    const at = p.x != null && p.y != null ? p : measuredPos(id, node);
+    drag = { id, x: e.clientX, y: e.clientY, start: { x: p.x ?? at.x, y: p.y ?? at.y }, moved: false };
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = (e.clientX - drag.x) / previewScale, dy = (e.clientY - drag.y) / previewScale;
+    if (!drag.moved && Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 3) return;
+    drag.moved = true;
+    document.body.classList.add('ge-dragging');
+    if (drag.resize === 'content') {
+      fixContentRect();
+      const r = contentRect();
+      setLayout('content', 'w', Math.round(clamp(drag.w + dx, 100, project.width - r.x)));
+      setLayout('content', 'h', Math.round(clamp(drag.h + dy, 60, project.height - r.y)));
+    } else if (drag.resize) {
+      setLayout(drag.resize, 'w', Math.round(clamp(drag.w + dx, 60, project.width)));
+      setLayout(drag.resize, 'h', Math.round(clamp(drag.h + dy, 40, project.height)));
+    } else {
+      if (drag.id === 'content') fixContentRect();
+      setElPos(drag.id, drag.start.x + dx, drag.start.y + dy);
+    }
+    syncControls();
+    layoutChanged();
+  });
+  document.addEventListener('pointerup', () => {
+    drag = null;
+    document.body.classList.remove('ge-dragging');
+  });
+  // Arrow keys move the selected part (Shift: 10 pixels)
+  document.addEventListener('keydown', (e) => {
+    if (!selectedEl || !movable(selectedEl) || !e.key.startsWith('Arrow')) return;
+    if (e.target.closest('input, select, textarea')) return;
+    e.preventDefault();
+    const n = e.shiftKey ? 10 : 1;
+    const node = document.querySelector(`#ge-stage [data-el="${selectedEl}"]`);
+    const p = posOf(selectedEl);
+    const at = p.x != null && p.y != null ? p : measuredPos(selectedEl, node);
+    const dx = { ArrowLeft: -n, ArrowRight: n }[e.key] || 0, dy = { ArrowUp: -n, ArrowDown: n }[e.key] || 0;
+    if (selectedEl === 'content') fixContentRect();
+    setElPos(selectedEl, (p.x ?? at.x) + dx, (p.y ?? at.y) + dy);
+    syncControls();
+    layoutChanged();
+  });
 }

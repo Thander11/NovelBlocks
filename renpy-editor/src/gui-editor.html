@@ -38,6 +38,8 @@
 
     <!-- Settings -->
     <aside class="ge-settings">
+      <!-- Game menus: properties of the part selected in the preview (gui-menus-inspector.js) -->
+      <div id="gm-inspector" class="gm-inspector"></div>
       <details class="ge-section" data-tabs="dialogue choice common" open>
         <summary data-i18n="gui_section_text">Texto general</summary>
         <div class="ge-grid">
@@ -131,6 +133,11 @@
         <div class="ge-sub" data-i18n="gm_navigation">Botones de navegación (izquierda)</div>
         <div class="ge-range"><span data-i18n="gui_x">Horizontal</span><input type="range" min="0" max="400" data-key="menus.navX"><output></output></div>
         <div class="ge-range"><span data-i18n="gui_choice_spacing">Separación</span><input type="range" min="0" max="60" data-key="menus.navSpacing"><output></output></div>
+      </details>
+
+      <details class="ge-section" data-tabs="common">
+        <summary data-i18n="gm_section_global">Todo el juego</summary>
+        <div id="gm-global"></div>
       </details>
 
       <details class="ge-section" data-tabs="saveload" open>
@@ -260,5 +267,7 @@
   <script src="dialog.js"></script>
   <script src="gui-editor-renderer.js"></script>
   <script src="gui-menus.js"></script>
+  <script src="gui-menus-code.js"></script>
+  <script src="gui-menus-inspector.js"></script>
 </body>
 </html>

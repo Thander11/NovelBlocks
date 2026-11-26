@@ -207,6 +207,16 @@
     <li><strong>{{gui_tab_quick}}：</strong>セリフ枠の下にある小さなボタンのサイズと色。</li>
   </ul>
   <p>画像は{{gui_editor_title}}と同じく「{{gui_image_keep}}」「{{gui_image_own}}」「{{gui_image_generated}}」から選べ、元の画像は <code>gui/editor_backup</code> にコピーされます。2 つのエディターは同時に開けます。それぞれ自分が変えた部分だけを保存し、もう一方が保存した内容を元に戻しません。スクリーンショットのサイズは、その後のセーブに適用されます。</p>
+  <h3>選択・移動・スタイル</h3>
+  <p>プレビューの好きな部分（タイトル、ナビゲーション、戻るボタン、コンテンツ領域、スロット、ページボタン、確認ウィンドウ、クイックメニュー…）か、<strong>{{gm_inspector}}</strong>パネルの名前をクリックします。動かせる部分はマウスか矢印キーで移動できます（Shift で 10 ずつ）。コンテンツ領域と確認ウィンドウは角をドラッグしてサイズも変えられます。</p>
+  <ul>
+    <li><strong>{{gm_layout}}：</strong>正確な位置、並べ方（ナビゲーションとクイックメニューは縦・横を選べます）、間隔、タイトルの非表示。</li>
+    <li><strong>{{gm_buttons}}：</strong>ナビゲーションとクイックメニューの各ボタンの文字を変えたり、消したりできます。</li>
+    <li><strong>{{gm_text}}：</strong>フォント、サイズ、通常・ホバー・選択時の色、太字、斜体、文字間隔、縁取り、影。</li>
+    <li><strong>{{gm_background}}：</strong>今のまま、なし、描画（色、不透明度、角の丸み、枠線。ホバー時も設定可）、または状態ごとの自分の画像。余白と最小の幅も設定できます。</li>
+  </ul>
+  <p><strong>{{gm_section_global}}</strong>（{{gui_tab_common}}タブ）では、メニューを開く・切り替える・閉じるときの<strong>トランジション</strong>、すべてのボタンの<strong>効果音</strong>、自分の<strong>マウスカーソル</strong>を選べます。</p>
+  <p>すべて <code>game/game_menus_custom.rpy</code> に保存されます（メインメニューの <code>main_menu_custom.rpy</code> と同じ仕組み）。<code>screens.rpy</code> は変更しません。必要なとき（スロットの移動、ナビゲーションを横並びにする、ボタン名の変更…）は、プロジェクトのその画面のコピーに変更を加えて入れます。ファイルを削除するといつものメニューに戻ります。<code>screens.rpy</code> の画面が大きく変更されている場合は、エディターがそれを知らせ、その部分には手を付けません。</p>
 </section>
 
 <section id="game-settings">

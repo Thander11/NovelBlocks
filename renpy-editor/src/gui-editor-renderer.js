@@ -188,6 +188,7 @@ async function loadState() {
   };
   // The game menus' values (src/gui-menus.js)
   if (typeof loadMenuState === 'function') loadMenuState(state, { num, str, options });
+  if (typeof loadMenuLayout === 'function') await loadMenuLayout(state);
   // Settings of the drawn images, saved by the editor in a comment of gui.rpy
   const marker = guiText.split('\n').find(l => l.startsWith(STATE_MARKER));
   if (marker) {
@@ -235,6 +236,7 @@ async function discardChanges() {
   syncControls();
   applyTabFilter();
   renderPreview();
+  refreshMenusPanels();
   notify(t('changes_discarded'), 'ok');
 }
 
@@ -380,8 +382,8 @@ document.addEventListener('keydown', (e) => {
 // Image of a part: keep the current one, use one of the user's, or draw one
 function renderImageControl(part) {
   const img = state.images[part];
-  const box = document.querySelector(`[data-image="${part}"]`);
-  const radio = (value, key) => `<label class="ge-radio"><input type="radio" name="src-${part}" value="${value}" ${img.source === value ? 'checked' : ''}
+  // (a part can be shown twice: in its section and in the game menus' inspector)
+  const radio = (value, key) => `<label class="ge-radio"><input type="radio" name="src-${part}-@" value="${value}" ${img.source === value ? 'checked' : ''}
     onchange="setImageSource('${part}', this.value)"><span>${t(key)}</span></label>`;
   const range = (field, key, min, max) => `<div class="ge-range"><span>${t(key)}</span>
     <input type="range" min="${min}" max="${max}" value="${img[field]}" oninput="setImageValue('${part}', '${field}', this)"><output>${img[field]}</output></div>`;
@@ -407,7 +409,8 @@ function renderImageControl(part) {
       ${part === 'gamemenu' || flat ? '' : range('radius', 'gui_radius', 0, part === 'textbox' ? 80 : 40)}
       ${part === 'textbox' ? range('margin', 'gui_margin', 0, 200) : ''}`;
   }
-  box.innerHTML = `<div class="ge-radios" role="radiogroup">${radio('keep', 'gui_image_keep')}${radio('image', 'gui_image_own')}${radio('generated', 'gui_image_generated')}</div>${detail}`;
+  const html = `<div class="ge-radios" role="radiogroup">${radio('keep', 'gui_image_keep')}${radio('image', 'gui_image_own')}${radio('generated', 'gui_image_generated')}</div>${detail}`;
+  document.querySelectorAll(`[data-image="${part}"]`).forEach((box, i) => { box.innerHTML = html.replace(/-@"/g, `-${i}"`); });
 }
 
 function setImageSource(part, value) {
@@ -533,6 +536,7 @@ function setPreviewMode(mode) {
   for (const m of SECTION_TABS) document.getElementById('ge-tab-' + m)?.setAttribute('aria-selected', String(m === mode));
   applyTabFilter();
   renderPreview();
+  if (typeof renderInspector === 'function') { renderInspector(); playMenuTransition(); }
 }
 
 // Only the options of what the preview shows are listed; their sections open
@@ -605,6 +609,7 @@ function renderPreview() {
   }
   stage.innerHTML = html;
   fitStage();
+  if (typeof afterMenuPreview === 'function') afterMenuPreview();
 }
 
 function fitStage() {
@@ -772,12 +777,18 @@ async function saveGui() {
     markDirty(false);
     syncControls();
     renderPreview();
+    refreshMenusPanels();
     notify(t('gui_saved'), 'ok');
     return true;
   } catch (e) {
     notify(t('save_error', e.message), 'err');
     return false;
   }
+}
+
+// The game menus' own panels (gui-menus-inspector.js), drawn again
+function refreshMenusPanels() {
+  if (typeof renderInspector === 'function') { renderInspector(); renderGlobal(); }
 }
 
 async function saveAndTest() {
@@ -809,6 +820,7 @@ async function saveAndTest() {
   setupDragging();
   new ResizeObserver(fitStage).observe(document.getElementById('ge-stage-wrap'));
   renderPreview();
+  if (typeof initMenusPanels === 'function') await initMenusPanels();
 
   window.guiApi.onSettingsChanged(async (ns) => {
     applyTheme(ns);
@@ -818,6 +830,7 @@ async function saveAndTest() {
       renderTabs();
       syncControls();
       renderPreview();
+      refreshMenusPanels();
     }
   });
 })();

@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('guiApi', {
   copyFileToProject: (src, dest) => ipcRenderer.invoke('copy-image-to-project', src, dest),
   selectMediaFile: (kind) => ipcRenderer.invoke('select-media-file', kind),
   listProjectFonts: () => ipcRenderer.invoke('list-project-fonts'),
+  listAudioFiles: () => ipcRenderer.invoke('list-audio-files'),
   listGoogleFonts: () => ipcRenderer.invoke('list-google-fonts'),
   installGoogleFont: (family) => ipcRenderer.invoke('install-google-font', family),
   launchRenpyProject: () => ipcRenderer.invoke('launch-renpy-project'),

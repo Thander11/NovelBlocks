@@ -207,6 +207,16 @@
     <li><strong>{{gui_tab_quick}}:</strong> size and colors of the small buttons under the dialogue box.</li>
   </ul>
   <p>Images work as in {{gui_editor_title}}: “{{gui_image_keep}}”, “{{gui_image_own}}” or “{{gui_image_generated}}”, with a copy of the original in <code>gui/editor_backup</code>. Both editors can be open at once: each saves only what it changed, without undoing what the other saved. The screenshot size applies to games saved afterwards.</p>
+  <h3>Select, move and style</h3>
+  <p>Click any part of the preview (title, navigation, Return button, content area, slots, page buttons, confirmation window, quick menu…) or its name in the <strong>{{gm_inspector}}</strong> panel. Movable parts are dragged with the mouse or the arrow keys (Shift: 10 at a time); the content area and the confirmation window are also resized from their corner.</p>
+  <ul>
+    <li><strong>{{gm_layout}}:</strong> exact position, direction (the navigation and the quick menu can be a column or a row), spacing, and hiding the title.</li>
+    <li><strong>{{gm_buttons}}:</strong> change the text of each button of the navigation and the quick menu, or remove it.</li>
+    <li><strong>{{gm_text}}:</strong> font, size, normal / hover / selected colors, bold, italic, letter spacing, outline and shadow.</li>
+    <li><strong>{{gm_background}}:</strong> as it is, none, drawn (color, opacity, rounded corners and border, also on hover) or your own image per state, with padding and minimum width.</li>
+  </ul>
+  <p>In <strong>{{gm_section_global}}</strong> ({{gui_tab_common}} tab) you choose the <strong>transitions</strong> when opening, switching and closing menus, the <strong>sounds</strong> of every button and your own <strong>mouse cursor</strong>.</p>
+  <p>All of it is saved in <code>game/game_menus_custom.rpy</code>, like the main menu in <code>main_menu_custom.rpy</code>. Your <code>screens.rpy</code> is not changed: when needed (moving the slots, putting the navigation in a row, renaming buttons…), the file holds a copy of that screen of your project with the change. Delete the file and the usual menus come back. If a screen of your <code>screens.rpy</code> has been changed a lot, the editor says so and leaves that part alone.</p>
 </section>
 
 <section id="game-settings">

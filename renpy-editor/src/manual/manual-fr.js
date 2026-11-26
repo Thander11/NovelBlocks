@@ -207,6 +207,16 @@
     <li><strong>{{gui_tab_quick}} :</strong> taille et couleurs des petits boutons sous la boîte de dialogue.</li>
   </ul>
   <p>Les images fonctionnent comme dans {{gui_editor_title}} : « {{gui_image_keep}} », « {{gui_image_own}} » ou « {{gui_image_generated}} », avec une copie de l'original dans <code>gui/editor_backup</code>. Les deux éditeurs peuvent être ouverts en même temps : chacun n'enregistre que ce qu'il a changé, sans défaire ce que l'autre a enregistré. La taille de la capture s'applique aux parties sauvegardées ensuite.</p>
+  <h3>Sélectionner, déplacer et styliser</h3>
+  <p>Cliquez sur une partie de l'aperçu (titre, navigation, bouton Retour, zone de contenu, emplacements, boutons de page, fenêtre de confirmation, menu rapide…) ou sur son nom dans le panneau <strong>{{gm_inspector}}</strong>. Les parties mobiles se déplacent à la souris ou avec les flèches (Maj : par 10) ; la zone de contenu et la fenêtre de confirmation se redimensionnent aussi par leur coin.</p>
+  <ul>
+    <li><strong>{{gm_layout}} :</strong> position exacte, direction (la navigation et le menu rapide peuvent être en colonne ou en ligne), espacement, et masquer le titre.</li>
+    <li><strong>{{gm_buttons}} :</strong> changez le texte de chaque bouton de la navigation et du menu rapide, ou retirez-le.</li>
+    <li><strong>{{gm_text}} :</strong> police, taille, couleurs normale / au survol / sélectionnée, gras, italique, espacement des lettres, contour et ombre.</li>
+    <li><strong>{{gm_background}} :</strong> comme maintenant, aucun, dessiné (couleur, opacité, coins arrondis et bordure, aussi au survol) ou votre image par état, avec marges intérieures et largeur minimale.</li>
+  </ul>
+  <p>Dans <strong>{{gm_section_global}}</strong> (onglet {{gui_tab_common}}), vous choisissez les <strong>transitions</strong> à l'ouverture, au changement et à la fermeture des menus, les <strong>sons</strong> de tous les boutons et votre propre <strong>curseur de souris</strong>.</p>
+  <p>Tout est enregistré dans <code>game/game_menus_custom.rpy</code>, comme le menu principal dans <code>main_menu_custom.rpy</code>. Votre <code>screens.rpy</code> n'est pas modifié : au besoin (déplacer les emplacements, mettre la navigation en ligne, renommer des boutons…), le fichier contient une copie de cet écran de votre projet avec le changement. Supprimez le fichier et les menus habituels reviennent. Si un écran de votre <code>screens.rpy</code> a été très modifié, l'éditeur le signale et ne touche pas à cette partie.</p>
 </section>
 
 <section id="game-settings">

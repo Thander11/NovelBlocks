@@ -207,6 +207,16 @@
     <li><strong>{{gui_tab_quick}}：</strong>对话框下方小按钮的大小和颜色。</li>
   </ul>
   <p>图片的用法与{{gui_editor_title}}相同：“{{gui_image_keep}}”、“{{gui_image_own}}”或“{{gui_image_generated}}”，原图会备份到 <code>gui/editor_backup</code>。两个编辑器可以同时打开：每个只保存自己修改的内容，不会撤销另一个保存的内容。截图大小对之后保存的存档生效。</p>
+  <h3>选择、移动和设置样式</h3>
+  <p>点击预览中的任意部分（标题、导航、返回按钮、内容区域、存档位、页码按钮、确认窗口、快捷菜单…），或在<strong>{{gm_inspector}}</strong>面板中点击其名称。可移动的部分可用鼠标或方向键拖动（Shift：每次 10）；内容区域和确认窗口还可以拖动角来调整大小。</p>
+  <ul>
+    <li><strong>{{gm_layout}}：</strong>精确位置、方向（导航和快捷菜单可纵向或横向排列）、间距，以及隐藏标题。</li>
+    <li><strong>{{gm_buttons}}：</strong>修改导航和快捷菜单中每个按钮的文字，或将其移除。</li>
+    <li><strong>{{gm_text}}：</strong>字体、大小、普通 / 悬停 / 选中颜色、粗体、斜体、字间距、描边和阴影。</li>
+    <li><strong>{{gm_background}}：</strong>保持现状、无背景、绘制（颜色、不透明度、圆角和边框，悬停时也可设置），或为每种状态使用自己的图片，并可设置内边距和最小宽度。</li>
+  </ul>
+  <p>在<strong>{{gm_section_global}}</strong>（{{gui_tab_common}}标签页）中，可以选择打开、切换和关闭菜单时的<strong>转场</strong>、所有按钮的<strong>音效</strong>以及自己的<strong>鼠标指针</strong>。</p>
+  <p>所有设置都保存在 <code>game/game_menus_custom.rpy</code> 中，就像主菜单保存在 <code>main_menu_custom.rpy</code> 中一样。你的 <code>screens.rpy</code> 不会被修改：需要时（移动存档位、横向排列导航、重命名按钮…），该文件会包含你项目中那个画面的副本并加以修改。删除该文件即可恢复原来的菜单。如果你的 <code>screens.rpy</code> 中某个画面改动很大，编辑器会提示并不修改该部分。</p>
 </section>
 
 <section id="game-settings">

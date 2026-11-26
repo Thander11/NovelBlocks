@@ -207,6 +207,16 @@
     <li><strong>{{gui_tab_quick}}:</strong> Größe und Farben der kleinen Schaltflächen unter dem Dialogfeld.</li>
   </ul>
   <p>Bilder funktionieren wie in {{gui_editor_title}}: „{{gui_image_keep}}“, „{{gui_image_own}}“ oder „{{gui_image_generated}}“, mit einer Kopie des Originals in <code>gui/editor_backup</code>. Beide Editoren können gleichzeitig offen sein: Jeder speichert nur, was er geändert hat, ohne zu überschreiben, was der andere gespeichert hat. Die Größe des Bildschirmfotos gilt für Spielstände, die danach gespeichert werden.</p>
+  <h3>Auswählen, verschieben und gestalten</h3>
+  <p>Klicke auf einen Teil der Vorschau (Titel, Navigation, Zurück-Schaltfläche, Inhaltsbereich, Speicherplätze, Seitenschaltflächen, Bestätigungsfenster, Schnellmenü …) oder auf seinen Namen im Bereich <strong>{{gm_inspector}}</strong>. Bewegliche Teile ziehst du mit der Maus oder den Pfeiltasten (Umschalt: in 10er-Schritten); Inhaltsbereich und Bestätigungsfenster lassen sich auch an ihrer Ecke in der Größe ändern.</p>
+  <ul>
+    <li><strong>{{gm_layout}}:</strong> genaue Position, Richtung (Navigation und Schnellmenü als Spalte oder Zeile), Abstand und den Titel ausblenden.</li>
+    <li><strong>{{gm_buttons}}:</strong> Text jeder Schaltfläche der Navigation und des Schnellmenüs ändern oder sie entfernen.</li>
+    <li><strong>{{gm_text}}:</strong> Schrift, Größe, Farben normal / bei Mauszeiger darüber / ausgewählt, fett, kursiv, Buchstabenabstand, Kontur und Schatten.</li>
+    <li><strong>{{gm_background}}:</strong> wie jetzt, keiner, gezeichnet (Farbe, Deckkraft, abgerundete Ecken und Rahmen, auch bei Mauszeiger darüber) oder ein eigenes Bild je Zustand, mit Innenabstand und Mindestbreite.</li>
+  </ul>
+  <p>Unter <strong>{{gm_section_global}}</strong> (Registerkarte {{gui_tab_common}}) wählst du die <strong>Übergänge</strong> beim Öffnen, Wechseln und Schließen der Menüs, die <strong>Klänge</strong> aller Schaltflächen und einen eigenen <strong>Mauszeiger</strong>.</p>
+  <p>Alles wird in <code>game/game_menus_custom.rpy</code> gespeichert, wie das Hauptmenü in <code>main_menu_custom.rpy</code>. Deine <code>screens.rpy</code> bleibt unverändert: Wenn nötig (Speicherplätze verschieben, Navigation als Zeile, Schaltflächen umbenennen …), enthält die Datei eine Kopie dieses Bildschirms deines Projekts mit der Änderung. Löschst du die Datei, kommen die üblichen Menüs zurück. Ist ein Bildschirm deiner <code>screens.rpy</code> stark verändert, weist der Editor darauf hin und lässt diesen Teil in Ruhe.</p>
 </section>
 
 <section id="game-settings">

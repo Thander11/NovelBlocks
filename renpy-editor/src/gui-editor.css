@@ -153,7 +153,7 @@ body.ge-dragging, body.ge-dragging * { user-select: none; }
 .notification.show { opacity: 1; transform: translateY(0); }
 
 /* ── Game menus (gui-menus.js): Ren'Py's standard menu screens, in game pixels ── */
-.gm-nav { position: absolute; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; white-space: nowrap; }
+.gm-nav { position: absolute; display: flex; flex-direction: column; white-space: nowrap; }
 .gm-return, .gm-title { position: absolute; white-space: nowrap; }
 .gm-title { top: 0; display: flex; align-items: center; }
 .gm-content { position: absolute; }
@@ -161,12 +161,12 @@ body.ge-dragging, body.ge-dragging * { user-select: none; }
 .gm-column p { margin: 0; line-height: 1.3; }
 .gm-empty { font: 24px sans-serif; color: rgba(255,255,255,.45); font-style: italic; }
 .gm-label { line-height: 1.2; }
-.gm-page-label { position: absolute; top: 0; left: 0; right: 0; text-align: center; padding: 5px 0; }
-.gm-slots { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; }
+.gm-page-label { white-space: nowrap; padding: 5px 0; }
+
 .gm-slot { position: relative; box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; gap: 4px; background-repeat: no-repeat; overflow: visible; }
 .gm-thumb { margin: 0 auto; max-width: 100%; background: rgba(0,0,0,.35); overflow: hidden; flex-shrink: 0; }
 .gm-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.gm-pages { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; white-space: nowrap; }
+
 .gm-pref-row { display: flex; flex-wrap: wrap; column-gap: 0; }
 .gm-pref-box { display: flex; flex-direction: column; }
 .gm-pref-button { position: relative; padding-top: 6px; padding-bottom: 6px; white-space: nowrap; line-height: 1.2; }
@@ -176,9 +176,9 @@ body.ge-dragging, body.ge-dragging * { user-select: none; }
 .gm-slider-thumb { position: absolute; top: 0; transform: translateX(-50%); }
 .gm-history { position: relative; width: 100%; }
 .gm-history-name, .gm-history-text { position: absolute; line-height: 1.3; box-sizing: border-box; }
-.gm-confirm { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; text-align: center; background-repeat: no-repeat; }
+.gm-confirm { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; text-align: center; background-repeat: no-repeat; }
 .gm-confirm-buttons { display: flex; }
-.gm-quick { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; white-space: nowrap; }
+.gm-quick { position: absolute; white-space: nowrap; }
 #ge-stage .gm-nav[data-drag]:hover, #ge-stage .gm-history-name[data-drag]:hover, #ge-stage .gm-history-text[data-drag]:hover {
   outline: 4px dashed color-mix(in srgb, var(--accent) 80%, transparent); outline-offset: 6px;
 }
@@ -187,3 +187,42 @@ body.ge-dragging, body.ge-dragging * { user-select: none; }
 #ge-stage .gm-handle-bottom { left: 0; right: 0; bottom: -14px; height: 28px; cursor: ns-resize; }
 .gm-handle-bottom::after { left: calc(50% - 60px); width: 120px; top: 10px; height: 8px; }
 .ge-about { font-family: inherit; min-height: 160px; }
+
+/* ── Game menus: selecting parts of the preview and the inspector (gui-menus*.js) ── */
+body:not([data-section="menus"]) #gm-inspector { display: none; }
+.gm-inspector { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface2); padding: 10px 12px 12px; margin: 4px 0 12px; }
+.gm-insp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.gm-insp-title { font-size: 14px; font-weight: 800; color: var(--text); }
+.gm-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.gm-chip { border: 1px solid var(--border); background: var(--surface); color: var(--text2); border-radius: 999px; padding: 3px 10px; font-size: 11.5px; cursor: pointer; }
+.gm-chip:hover { color: var(--text); border-color: var(--accent); }
+.gm-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.gm-group { border-top: 1px solid var(--border); padding-top: 6px; margin-top: 8px; }
+.gm-nums { display: flex; gap: 10px; margin: 4px 0 8px; }
+.gm-num { display: flex; flex-direction: column; gap: 3px; flex: 1; font-size: 12px; color: var(--text2); }
+.gm-num input { width: 100%; }
+.gm-checks { display: flex; gap: 14px; margin: 6px 0; }
+.gm-check { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text2); margin: 4px 0; }
+.gm-radios { flex-wrap: wrap; }
+.gm-item { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.gm-item .form-input { flex: 1; }
+.gm-trans { display: grid; grid-template-columns: 1fr; gap: 2px; margin-bottom: 6px; }
+.gm-sound { display: flex; align-items: flex-end; gap: 6px; }
+.gm-sound .ge-field { flex: 1; }
+.gm-warn { color: var(--orange); }
+.gm-group .btn { margin: 4px 0; }
+
+#ge-stage [data-el] { cursor: pointer; }
+body[data-section="menus"] #ge-stage [data-el]:hover { outline: 3px dashed color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 4px; }
+#ge-stage .gm-sel, body[data-section="menus"] #ge-stage .gm-sel:hover { outline: 4px solid var(--accent); outline-offset: 4px; }
+.gm-content-inner { position: absolute; inset: 0; }
+.gm-content { box-sizing: border-box; background-clip: padding-box; }
+.gm-nav.gm-row, .gm-quick:not(.gm-col) { flex-direction: row; }
+.gm-quick.gm-col { flex-direction: column; align-items: flex-start; }
+.gm-quick { display: flex; }
+.gm-button { box-sizing: border-box; white-space: nowrap; line-height: 1.2; }
+.gm-return, .gm-page-label { position: absolute; }
+.gm-pages { position: absolute; display: flex; white-space: nowrap; }
+.gm-slots { position: absolute; display: grid; }
+.gm-confirm { position: absolute; }
+.gm-history { position: relative; }

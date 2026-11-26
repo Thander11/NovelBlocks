@@ -207,6 +207,16 @@
     <li><strong>{{gui_tab_quick}}:</strong> tamaño y colores de los botones pequeños bajo la caja de diálogo.</li>
   </ul>
   <p>Las imágenes funcionan igual que en {{gui_editor_title}}: «{{gui_image_keep}}», «{{gui_image_own}}» o «{{gui_image_generated}}», con copia de la original en <code>gui/editor_backup</code>. Los dos editores pueden estar abiertos a la vez: cada uno guarda solo lo que ha cambiado, sin deshacer lo que guardó el otro. El tamaño de la captura afecta a las partidas que se guarden después.</p>
+  <h3>Seleccionar, mover y dar estilo</h3>
+  <p>Haz clic en cualquier parte de la vista previa (título, navegación, botón Volver, zona de contenido, huecos, botones de página, ventana de confirmación, menú rápido…) o en su nombre en el panel <strong>{{gm_inspector}}</strong>. Las que se pueden mover se arrastran con el ratón o con las flechas del teclado (Mayús: de 10 en 10); la zona de contenido y la ventana de confirmación también se redimensionan desde su esquina.</p>
+  <ul>
+    <li><strong>{{gm_layout}}:</strong> posición exacta, dirección (la navegación y el menú rápido pueden ir en columna o en fila), separación y ocultar el título.</li>
+    <li><strong>{{gm_buttons}}:</strong> cambia el texto de cada botón de la navegación y del menú rápido, o quítalo.</li>
+    <li><strong>{{gm_text}}:</strong> fuente, tamaño, colores normal / al pasar el ratón / seleccionado, negrita, cursiva, espacio entre letras, contorno y sombra.</li>
+    <li><strong>{{gm_background}}:</strong> como ahora, sin fondo, dibujado (color, opacidad, esquinas redondeadas y borde, también al pasar el ratón) o una imagen tuya por estado, con márgenes y ancho mínimo.</li>
+  </ul>
+  <p>En <strong>{{gm_section_global}}</strong> (pestaña {{gui_tab_common}}) eliges las <strong>transiciones</strong> al abrir, cambiar y cerrar menús, los <strong>sonidos</strong> de todos los botones y un <strong>cursor del ratón</strong> propio.</p>
+  <p>Todo esto se guarda en <code>game/game_menus_custom.rpy</code>, igual que el menú principal en <code>main_menu_custom.rpy</code>. Tu <code>screens.rpy</code> no se modifica: cuando hace falta (mover los huecos, poner la navegación en fila, renombrar botones…), el archivo lleva una copia de esa pantalla de tu proyecto con el cambio. Si borras el archivo, vuelven los menús de siempre. Si una pantalla de tu <code>screens.rpy</code> está muy cambiada, el editor lo avisa y no toca esa parte.</p>
 </section>
 
 <section id="game-settings">
