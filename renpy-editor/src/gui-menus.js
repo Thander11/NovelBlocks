@@ -298,7 +298,7 @@ function gameMenuHtml(selected, titleKey, content) {
       <div class="gm-content-inner" style="inset: ${elOf('content').padY ?? 0}px ${elOf('content').padX ?? 0}px;">${content}</div>
       <div class="ge-handle gm-handle-corner" data-resize="content" title="${textOf('gui_drag_size')}"></div>
     </div>
-    <div class="gm-nav${horizontal ? ' gm-row' : ''}" data-el="nav" style="left: ${nav.x}px; ${nav.y != null ? `top: ${nav.y}px;` : 'top: 50%; transform: translateY(-50%);'} gap: ${s.menus.navSpacing}px;">
+    <div class="gm-nav${horizontal ? ' gm-row' : ''}" data-el="nav" style="left: ${nav.x}px; ${nav.y != null ? `top: ${nav.y}px;` : 'top: 50%; transform: translateY(-50%);'} gap: ${s.menus.navSpacing}px;">${gripHtml()}
       ${navItems.filter(b => !b.free).map(b => buttonHtml('nav', b, b.id === selected ? 'selected' : b.id === hovered ? 'hover' : 'idle')).join('')}
     </div>
     ${navItems.filter(b => b.free).map(b => buttonHtml('nav', b, b.id === selected ? 'selected' : b.id === hovered ? 'hover' : 'idle')).join('')}
@@ -427,7 +427,7 @@ function quickPreview() {
     <div class="ge-textbox" style="height: ${s.textbox.height}px; ${partBackground('textbox')}">
       <div class="ge-dialogue" style="left: ${s.dialogue.xpos}px; top: ${s.dialogue.ypos}px; width: ${s.dialogue.width}px; ${textStyle(s.fonts.text, s.sizes.text, s.colors.text)}">${textOf('gui_sample_text')}</div>
     </div>
-    <div class="gm-quick${vertical ? ' gm-col' : ''}" data-el="quick" style="${atPos(p, 'left: 50%; bottom: 0; transform: translateX(-50%);')} gap: ${e.spacing ?? 0}px;">
+    <div class="gm-quick${vertical ? ' gm-col' : ''}" data-el="quick" style="${atPos(p, 'left: 50%; bottom: 0; transform: translateX(-50%);')} gap: ${e.spacing ?? 0}px;">${gripHtml()}
       ${shown.filter(b => !b.free).map(b => buttonHtml('quick', b, stOf(b))).join('')}
     </div>
     ${shown.filter(b => b.free).map(b => buttonHtml('quick', b, stOf(b))).join('')}`;
@@ -458,7 +458,12 @@ function markSelected() {
   if (!selectedEl) return;
   const sel = selectedBtn ? `#ge-stage [data-el="${selectedEl}"][data-btn="${selectedBtn}"]` : `#ge-stage [data-el="${selectedEl}"]:not([data-btn])`;
   document.querySelectorAll(sel).forEach(n => n.classList.add('gm-sel'));
+  document.querySelectorAll('#ge-stage .gm-grip-on').forEach(n => n.classList.remove('gm-grip-on'));
+  if (GM_ELEMENTS[selectedEl].items) document.querySelector(`#ge-stage [data-el="${selectedEl}"]:not([data-btn])`)?.classList.add('gm-grip-on');
 }
+
+// Handle to drag a whole group of buttons
+const gripHtml = () => `<div class="gm-grip" title="${escHtml(t('gm_grip'))}">${icon('move', 20)}</div>`;
 
 // After each redraw: the selection stays marked
 function afterMenuPreview() {
@@ -536,18 +541,19 @@ function setupMenuSelection() {
       selectEl(rid);
       return;
     }
-    // A button with its own place moves alone; the others move their group
-    if (btn && btnItem(id, btn).free) {
+    // A button moves alone, wherever it is dropped (it leaves its group); the group moves by
+    // its handle or the space between its buttons
+    if (btn) {
+      if (screenProblems[GM_ELEMENTS[id].screen]) return;
       e.preventDefault();
       const it = btnItem(id, btn);
-      drag = { id, btn, x: e.clientX, y: e.clientY, start: { x: it.x ?? 0, y: it.y ?? 0 }, moved: false };
+      drag = { id, btn, node, x: e.clientX, y: e.clientY, start: it.free ? { x: it.x ?? 0, y: it.y ?? 0 } : null, moved: false };
       return;
     }
-    const group = btn ? node.parentElement.closest('[data-el]') || node : node;
     if (!node || !movable(id)) return;
     e.preventDefault();
     const p = posOf(id);
-    const at = p.x != null && p.y != null ? p : measuredPos(id, group);
+    const at = p.x != null && p.y != null ? p : measuredPos(id, node);
     drag = { id, x: e.clientX, y: e.clientY, start: { x: p.x ?? at.x, y: p.y ?? at.y }, moved: false };
   });
   document.addEventListener('pointermove', (e) => {
@@ -565,6 +571,13 @@ function setupMenuSelection() {
       setLayout(drag.resize, 'w', Math.round(clamp(drag.w + dx, 60, project.width)));
       setLayout(drag.resize, 'h', Math.round(clamp(drag.h + dy, 40, project.height)));
     } else if (drag.btn) {
+      if (!drag.start) {
+        // First move of a button in its group: it leaves the group from where it is now
+        const a = drag.node.getBoundingClientRect(), b = document.getElementById('ge-stage').getBoundingClientRect();
+        drag.start = { x: Math.round((a.left - b.left) / previewScale), y: Math.round((a.top - b.top) / previewScale) };
+        setLayout(drag.id, `items.${drag.btn}.free`, true);
+        drag.freed = true;
+      }
       setLayout(drag.id, `items.${drag.btn}.x`, Math.round(clamp(drag.start.x + dx, -500, project.width)));
       setLayout(drag.id, `items.${drag.btn}.y`, Math.round(clamp(drag.start.y + dy, -500, project.height)));
     } else {
@@ -575,6 +588,7 @@ function setupMenuSelection() {
     layoutChanged();
   });
   document.addEventListener('pointerup', () => {
+    if (drag?.freed) renderInspector();
     drag = null;
     document.body.classList.remove('ge-dragging');
   });

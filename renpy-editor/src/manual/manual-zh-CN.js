@@ -215,7 +215,7 @@
     <li><strong>{{gm_text}}：</strong>字体、大小、普通 / 悬停 / 选中颜色、粗体、斜体、字间距、描边和阴影。</li>
     <li><strong>{{gm_background}}：</strong>保持现状、无背景、绘制（颜色、不透明度、圆角和边框，悬停时也可设置），或为每种状态使用自己的图片，并可设置内边距和最小宽度。</li>
   </ul>
-  <p><strong>单独编辑每个按钮。</strong>在导航和快捷菜单中，点击某个按钮（或列表中它的铅笔图标）即可单独编辑：文字、改为<strong>图片</strong>（普通和悬停，可调大小）、专属的文字样式和背景，以及<strong>{{gm_btn_own_position}}</strong>。启用独立位置后，按钮脱离组，可单独拖到任意位置；否则拖动它会移动整组。按钮中未更改的设置与组内其他按钮相同。</p>
+  <p><strong>单独编辑每个按钮。</strong>在导航和快捷菜单中，点击某个按钮（或列表中它的铅笔图标）即可单独编辑：文字、改为<strong>图片</strong>（普通和悬停，可调大小）、专属的文字样式和背景，以及<strong>{{gm_btn_own_position}}</strong>。在预览中拖动按钮，它就会脱离组并停在你松开的地方，这样每个按钮都能放到任意位置。要移动整组，请使用其角上出现的把手（或拖动按钮之间的空隙）。取消勾选<strong>{{gm_btn_own_position}}</strong>即可把按钮放回组内。按钮中未更改的设置与组内其他按钮相同。</p>
   <p>在<strong>{{gm_section_global}}</strong>（{{gui_tab_common}}标签页）中，可以选择打开、切换和关闭菜单时的<strong>转场</strong>、所有按钮的<strong>音效</strong>以及自己的<strong>鼠标指针</strong>。</p>
   <p>所有设置都保存在 <code>game/game_menus_custom.rpy</code> 中，就像主菜单保存在 <code>main_menu_custom.rpy</code> 中一样。你的 <code>screens.rpy</code> 不会被修改：需要时（移动存档位、横向排列导航、重命名按钮…），该文件会包含你项目中那个画面的副本并加以修改。删除该文件即可恢复原来的菜单。如果你的 <code>screens.rpy</code> 中某个画面改动很大，编辑器会提示并不修改该部分。</p>
 </section>

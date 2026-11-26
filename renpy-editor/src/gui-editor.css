@@ -219,6 +219,10 @@ body.ge-dragging, body.ge-dragging * { user-select: none; }
 .gm-item-edit { padding: 4px 7px; }
 .gm-item-edit.gm-has-pos { border-color: var(--accent); }
 .gm-back { margin-bottom: 4px; }
+/* Handle of a group of buttons (navigation, quick menu), in game pixels */
+.gm-grip { display: none; position: absolute; left: 0; top: -64px; width: 52px; height: 52px; border-radius: 12px; background: var(--accent); color: #fff; cursor: move; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,0,0,.4); z-index: 5; }
+.gm-grip svg { width: 32px; height: 32px; }
+#ge-stage .gm-grip-on > .gm-grip, #ge-stage .gm-sel > .gm-grip, #ge-stage [data-el]:hover > .gm-grip { display: flex; }
 
 #ge-stage [data-el] { cursor: pointer; }
 #ge-stage [data-el]:hover { outline: 3px dashed color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 4px; }

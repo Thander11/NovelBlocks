@@ -215,7 +215,7 @@
     <li><strong>{{gm_text}}：</strong>字型、大小、一般 / 滑鼠移入 / 選取顏色、粗體、斜體、字距、描邊和陰影。</li>
     <li><strong>{{gm_background}}：</strong>保持現狀、無背景、繪製（顏色、不透明度、圓角和邊框，滑鼠移入時也可設定），或為每種狀態使用自己的圖片，並可設定內距和最小寬度。</li>
   </ul>
-  <p><strong>單獨編輯每個按鈕。</strong>在導覽和快捷選單中，點擊某個按鈕（或清單中它的鉛筆圖示）即可單獨編輯：文字、改為<strong>圖片</strong>（一般和滑鼠移入，可調大小）、專屬的文字樣式和背景，以及<strong>{{gm_btn_own_position}}</strong>。啟用獨立位置後，按鈕脫離群組，可單獨拖到任意位置；否則拖曳它會移動整組。按鈕中未變更的設定與群組內其他按鈕相同。</p>
+  <p><strong>單獨編輯每個按鈕。</strong>在導覽和快捷選單中，點擊某個按鈕（或清單中它的鉛筆圖示）即可單獨編輯：文字、改為<strong>圖片</strong>（一般和滑鼠移入，可調大小）、專屬的文字樣式和背景，以及<strong>{{gm_btn_own_position}}</strong>。在預覽中拖曳按鈕，它就會脫離群組並停在你放開的地方，這樣每個按鈕都能放到任意位置。要移動整組，請使用其角落出現的把手（或拖曳按鈕之間的空隙）。取消勾選<strong>{{gm_btn_own_position}}</strong>即可把按鈕放回群組內。按鈕中未變更的設定與群組內其他按鈕相同。</p>
   <p>在<strong>{{gm_section_global}}</strong>（{{gui_tab_common}}分頁）中，可以選擇開啟、切換和關閉選單時的<strong>轉場</strong>、所有按鈕的<strong>音效</strong>以及自己的<strong>滑鼠游標</strong>。</p>
   <p>所有設定都儲存在 <code>game/game_menus_custom.rpy</code> 中，就像主選單儲存在 <code>main_menu_custom.rpy</code> 中一樣。你的 <code>screens.rpy</code> 不會被修改：需要時（移動存檔位、橫向排列導覽、重新命名按鈕…），該檔案會包含你專案中那個畫面的副本並加以修改。刪除該檔案即可恢復原來的選單。如果你的 <code>screens.rpy</code> 中某個畫面改動很大，編輯器會提示並不修改該部分。</p>
 </section>
