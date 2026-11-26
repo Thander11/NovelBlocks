@@ -99,31 +99,44 @@ function fxStepsHtml(effect) {
     return `<div class="fx-prop"><span>${escHtml(t('fx_prop_' + k))}</span>${input}
       <button class="pe-del" onclick="fxRemoveProp(${i}, '${k}')" title="${escHtml(t('delete_item'))}" aria-label="${escHtml(t('delete_item'))}">${icon('close', 12)}</button></div>`;
   };
-  // A change at once is "how it looks when it appears" when it's the first step
-  const stepKey = (s, i) => s.kind === 'set' && i === 0 ? 'fx_step_set_first' : 'fx_step_' + s.kind;
-  const steps = effect.steps.map((s, i) => `
+  // "When it appears" is always the first card: the first step when it's a change at once,
+  // or an empty card that becomes that step when it gets a property. It doesn't move
+  const hasAppear = effect.steps[0] && effect.steps[0].kind === 'set';
+  const addProp = (i, props) => `<select class="form-select fx-add-prop" onchange="if (this.value) fxAddProp(${i}, this.value)" aria-label="${escHtml(t('fx_add_prop'))}">
+          <option value="">${escHtml(t('fx_add_prop'))}</option>${propOptions(props)}</select>`;
+  const appearProps = hasAppear ? effect.steps[0].props : {};
+  const appear = `
+    <div class="fx-step set appear">
+      <div class="fx-step-head">
+        <span class="fx-step-n" aria-hidden="true">${icon('play', 10)}</span>
+        <b>${escHtml(t('fx_step_set_first'))}</b>
+        <span class="fx-step-hint">${escHtml(t(Object.keys(appearProps).length ? 'fx_step_set_first_hint' : 'fx_step_set_first_empty'))}</span>
+      </div>
+      ${Object.entries(appearProps).map(([k, v]) => propRow(0, k, v)).join('')}
+      ${addProp(hasAppear ? 0 : -1, appearProps)}
+    </div>`;
+  const first = hasAppear ? 1 : 0;
+  const steps = effect.steps.map((s, i) => i < first ? '' : `
     <div class="fx-step ${s.kind}">
       <div class="fx-step-head">
-        <span class="fx-step-n">${i + 1}</span>
-        <b>${escHtml(t(stepKey(s, i)))}</b>
-        <span class="fx-step-hint">${escHtml(t(stepKey(s, i) + '_hint'))}</span>
+        <span class="fx-step-n">${i - first + 1}</span>
+        <b>${escHtml(t('fx_step_' + s.kind))}</b>
+        <span class="fx-step-hint">${escHtml(t('fx_step_' + s.kind + '_hint'))}</span>
         ${s.kind === 'tween' ? `<select class="form-select" onchange="fxSetStep(${i}, 'warper', this.value)" aria-label="${escHtml(t('fx_warper'))}">${EFFECT_WARPERS.map(w => `<option value="${w}"${w === s.warper ? ' selected' : ''}>${escHtml(t('fx_warper_' + w))}</option>`).join('')}</select>` : ''}
         ${s.kind !== 'set' ? `<label class="fx-time">${escHtml(t('fx_seconds'))} <input type="number" min="0" step="0.05" value="${s.time}" onchange="fxSetStep(${i}, 'time', +this.value)"></label>` : ''}
         <span class="fx-step-acts">
-          <button class="pe-del" onclick="fxMoveStep(${i}, -1)" ${i ? '' : 'disabled'} title="${escHtml(t('fx_up'))}" aria-label="${escHtml(t('fx_up'))}">${icon('arrow-up', 12)}</button>
+          <button class="pe-del" onclick="fxMoveStep(${i}, -1)" ${i > first ? '' : 'disabled'} title="${escHtml(t('fx_up'))}" aria-label="${escHtml(t('fx_up'))}">${icon('arrow-up', 12)}</button>
           <button class="pe-del" onclick="fxMoveStep(${i}, 1)" ${i < effect.steps.length - 1 ? '' : 'disabled'} title="${escHtml(t('fx_down'))}" aria-label="${escHtml(t('fx_down'))}">${icon('arrow-down', 12)}</button>
           <button class="pe-del" onclick="fxRemoveStep(${i})" title="${escHtml(t('delete_item'))}" aria-label="${escHtml(t('delete_item'))}">${icon('trash', 12)}</button>
         </span>
       </div>
-      ${s.kind !== 'pause' ? `${Object.entries(s.props).map(([k, v]) => propRow(i, k, v)).join('')}
-        <select class="form-select fx-add-prop" onchange="if (this.value) fxAddProp(${i}, this.value)" aria-label="${escHtml(t('fx_add_prop'))}">
-          <option value="">${escHtml(t('fx_add_prop'))}</option>${propOptions(s.props)}</select>` : ''}
+      ${s.kind !== 'pause' ? `${Object.entries(s.props).map(([k, v]) => propRow(i, k, v)).join('')}${addProp(i, s.props)}` : ''}
     </div>`).join('');
   const rep = effect.repeat;
   return `
-    <div class="fx-steps">${steps || `<p class="pe-hint">${escHtml(t('fx_no_steps'))}</p>`}</div>
+    <div class="fx-steps">${appear}${steps}${effect.steps.length > first ? '' : `<p class="pe-hint">${escHtml(t('fx_no_steps'))}</p>`}</div>
     <div class="fx-add-step">
-      <button class="btn btn-secondary btn-sm" onclick="fxAddStep('set')">${icon('plus', 12)}${escHtml(t(effect.steps.length ? 'fx_step_set' : 'fx_step_set_first'))}</button>
+      <button class="btn btn-secondary btn-sm" onclick="fxAddStep('set')">${icon('plus', 12)}${escHtml(t('fx_step_set'))}</button>
       <button class="btn btn-secondary btn-sm" onclick="fxAddStep('tween')">${icon('plus', 12)}${escHtml(t('fx_step_tween'))}</button>
       <button class="btn btn-secondary btn-sm" onclick="fxAddStep('pause')">${icon('plus', 12)}${escHtml(t('fx_step_pause'))}</button>
     </div>
@@ -186,10 +199,23 @@ function fxSetProp(i, k, value, sliding) {
   clearTimeout(fxSlideTimer);
   fxSlideTimer = setTimeout(renderEffectEditor, sliding ? 250 : 0);
 }
-function fxAddProp(i, k) { fxEdit(e => { const p = EFFECT_PROPS[k]; e.steps[i].props[k] = p.def === null ? (k === 'xalign' ? 0.5 : 1.0) : (p.color ? '#ff9a9a' : p.def); }); renderEffectEditor(); }
+const hasAppearStep = (e) => e.steps[0] && e.steps[0].kind === 'set';
+// i = -1: the empty "When it appears" card, which becomes the first step
+function fxAddProp(i, k) {
+  fxEdit(e => {
+    if (i < 0) { e.steps.unshift({ kind: 'set', props: {} }); i = 0; }
+    const p = EFFECT_PROPS[k];
+    e.steps[i].props[k] = p.def === null ? (k === 'xalign' ? 0.5 : 1.0) : (p.color ? '#ff9a9a' : p.def);
+  });
+  renderEffectEditor();
+}
 function fxRemoveProp(i, k) { fxEdit(e => { delete e.steps[i].props[k]; }); renderEffectEditor(); }
 function fxAddStep(kind) {
-  fxEdit(e => e.steps.push(kind === 'pause' ? { kind, time: 0.5 } : kind === 'tween' ? { kind, warper: 'ease', time: 0.5, props: { alpha: 1 } } : { kind, props: { blur: 4 } }));
+  fxEdit(e => {
+    // A sudden change goes after "When it appears", never in its place
+    if (kind === 'set' && !hasAppearStep(e)) e.steps.unshift({ kind: 'set', props: {} });
+    e.steps.push(kind === 'pause' ? { kind, time: 0.5 } : kind === 'tween' ? { kind, warper: 'ease', time: 0.5, props: { alpha: 1 } } : { kind, props: { blur: 4 } });
+  });
   renderEffectEditor();
 }
 function fxRemoveStep(i) { fxEdit(e => e.steps.splice(i, 1)); renderEffectEditor(); }

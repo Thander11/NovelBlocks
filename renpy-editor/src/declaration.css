@@ -274,3 +274,5 @@ main { padding: 16px 20px; }
 .fx-tpl { padding: 6px 10px; border: 0; border-radius: 6px; background: none; color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
 .fx-tpl:hover, .fx-tpl:focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); outline: none; }
 .fx-step-hint { font-size: 11.5px; color: var(--text3); }
+.fx-step.appear { border-left-color: var(--accent2, var(--accent)); background: color-mix(in srgb, var(--accent) 6%, var(--card-bg)); }
+.fx-step.appear .fx-step-n { background: var(--accent); color: var(--on-accent, #fff); }
