@@ -73,7 +73,7 @@ async function renderEffectEditor() {
           ${fxTarget === 'background' && bg ? `<div class="fx-box fx-bg" id="fx-box"><img src="${getImageURL(bg.path)}" alt="" draggable="false"><div class="fx-tint" style="${fxMask(bg.path)}"></div></div>`
             : sprite ? `<div class="fx-sprite-place" id="fx-place"><div class="fx-box" id="fx-box"><img src="${getImageURL(sprite.path)}" alt="" draggable="false" onerror="this.replaceWith(Object.assign(document.createElement('div'), { className: 'pe-sprite missing fx-missing' }))"><div class="fx-tint" style="${fxMask(sprite.path)}"></div></div></div>` : ''}
         </div>
-        <div class="fx-play"><span id="fx-time">0.0 s</span>${effect ? ` · ${escHtml(t('fx_length', effectTime(effectLength(effect))))}` : ''}
+        <div class="fx-play"><span id="fx-time">0.00 s</span>${effect ? ` · ${escHtml(t('fx_length', effectTime(effectLength(effect))))}` : ''}
           <button class="btn btn-secondary btn-sm" onclick="renderEffectEditor()">${icon('play', 12)}${escHtml(t('fx_replay'))}</button></div>
         ${!entry ? `<p class="pe-hint">${escHtml(t('fx_pick'))}</p>`
           : !effect ? `<p class="pe-hint">${escHtml(t('fx_code_hint', entry.name))}</p><pre class="fx-code">${escHtml(entry.code)}</pre>`
@@ -153,7 +153,7 @@ function fxPlay(effect, sprite, W, H) {
         place.style.top = pos.ypos * 100 + '%';
         place.style.transform = `translate(-${pos.xanchor * 100}%, -${pos.yanchor * 100}%)`;
       } : null
-    }], { onTime: (t) => { if (timeEl) timeEl.textContent = effectTime(t) + ' s'; } });
+    }], { onTime: (t) => { if (timeEl) timeEl.textContent = t.toFixed(2) + ' s'; } });
   };
   start();
 }

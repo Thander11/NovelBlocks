@@ -267,3 +267,5 @@ main { padding: 16px 20px; }
 .fx-repeat .form-select { width: auto; }
 .fx-code-box summary { cursor: pointer; font-size: 12px; color: var(--text2); }
 .fx-code { margin: 6px 0 0; padding: 10px; border-radius: 8px; background: var(--surface2); font-family: var(--font-mono, monospace); font-size: 12px; white-space: pre-wrap; }
+/* The counter keeps its width, so what follows it stays still */
+#fx-time { display: inline-block; min-width: 7ch; text-align: right; font-family: var(--font-mono, monospace); }
