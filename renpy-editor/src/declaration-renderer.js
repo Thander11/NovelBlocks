@@ -1054,6 +1054,8 @@ function loadPositions() {
         <button onclick="deleteTransform('${tf.name}', 'positions.rpy')" title="${t('delete_item')}" aria-label="${t('delete_item')}">${icon('trash', 14)}</button>
       </span>
     </div>`).join('');
+  // The visual editor follows the file (src/position-editor.js)
+  if (typeof renderPositionEditor === 'function') renderPositionEditor();
 }
 
 // ── Edit ──

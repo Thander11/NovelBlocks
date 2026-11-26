@@ -56,6 +56,7 @@
     <li><strong>Expressions:</strong> the side images that go with dialogue.</li>
     <li><strong>Backgrounds</strong> and <strong>Scenes:</strong> the backgrounds of each place and the illustrations (CGs) of specific moments.</li>
     <li><strong>Animations</strong> and <strong>Positions:</strong> the <code>transform</code>s and positions you can use when showing characters.</li>
+    <li><strong>Positions, visually:</strong> the Positions tab shows a stage with the background and character you choose and all your positions as guides. Drag the character (or use the arrow keys) to place the position; it's saved in <code>positions.rpy</code> by itself. <em>New position</em> creates one, the bin deletes it (it warns you if a scene uses it), and Ren'Py's own (<code>left</code>, <code>center</code>…) can be copied as a starting point.</li>
     <li><strong>Variables:</strong> what the story remembers (the friendship with a character, the weapon chosen…). Give it a name, a type (<em>Number</em>, <em>Yes or no</em> or <em>Text</em>), an initial value and, if you like, a description; the editor writes the <code>default</code> line for you in <code>variables.rpy</code>. The list shows every variable of your novel, where it is and how many times it's used, and points out those the story uses without declaring them. <em>Remember between playthroughs</em> saves them as <code>persistent</code> (for unlocked extras, for example).</li>
   </ul>
   <p>In <code>characters.rpy</code> every character has its own block: <code># Name</code>, its <code>define</code> and then its sprites, grouped by type with <code>## Name type</code>. New characters go in alphabetical order after the ones you already have (if you put the main characters first, they stay first), and the ones you mark as <em>unknown</em> go to the <code># Unknown</code> section at the top.</p>
@@ -138,6 +139,7 @@
   <h3>Scene preview</h3>
   <p>Shows how the scene looks at the selected block: background, characters in their positions, the dialogue box with name and text, or a choice's options. It uses the resolution, colors, fonts and sizes of your <code>gui.rpy</code>, so it looks very much like the game. It doesn't play transitions or animations.</p>
   <p>Drag its bottom edge to make it taller or shorter.</p>
+  <p><strong>Moving characters:</strong> drag a character in the preview to put it somewhere else. When you drop it, choose between a new position for that block or moving the position it uses (if it's yours; it changes in every scene that uses it).</p>
   <h3>Code preview</h3>
   <p>Shows the Ren'Py code your blocks produce. You can <strong>edit it directly</strong>: the blocks follow what you type. <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes and <kbd>Ctrl</kbd>+<kbd>Y</kbd> redoes. <em>Copy code</em> copies it to the clipboard and <em>Export</em> saves it to a separate file.</p>
   <div class="man-tip"><strong>Spell checker:</strong> if you turn it on in Settings, typos in the story's texts are underlined. Right-click a word to see suggestions or add it to the dictionary.</div>

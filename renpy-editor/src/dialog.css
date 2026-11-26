@@ -94,3 +94,16 @@
 
 @keyframes app-dialog-fade { from { opacity: 0; } }
 @keyframes app-dialog-pop { from { opacity: 0; transform: scale(.96); } }
+.app-dialog-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-family: var(--font-mono);
+}
+.app-dialog-input:focus { outline: none; border-color: var(--accent); }

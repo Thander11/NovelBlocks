@@ -261,6 +261,10 @@
       <div class="section-header">
         <h2 data-i18n="positions_title">Posiciones</h2>
       </div>
+      <!-- Visual editor: drag the sprite (src/position-editor.js) -->
+      <div id="pos-visual" class="pe"></div>
+      <details class="pos-advanced">
+      <summary data-i18n="pe_advanced">Código de las posiciones (avanzado)</summary>
       <div class="form-card">
         <div class="form-group">
           <label data-i18n="position_code">Código de la posición</label>
@@ -282,6 +286,7 @@
         </div>
       </div>
       <div id="pos-list" class="item-list"></div>
+      </details>
     </section>
 
     <!-- Variables -->
@@ -306,5 +311,7 @@
   <script src="declaration-renderer.js"></script>
   <script src="story-vars.js"></script>
   <script src="declaration-variables.js"></script>
+  <script src="positions.js"></script>
+  <script src="position-editor.js"></script>
 </body>
 </html>

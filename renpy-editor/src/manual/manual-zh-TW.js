@@ -56,6 +56,7 @@
     <li><strong>{{tab_expressions}}：</strong>伴隨對話出現的側邊頭像（side image）。</li>
     <li><strong>{{tab_backgrounds}}</strong>和<strong>{{tab_scenes}}：</strong>各個地點的背景，以及特定時刻的插圖（CG）。</li>
     <li><strong>{{tab_animations}}</strong>和<strong>{{tab_positions}}：</strong>顯示角色時可以使用的 <code>transform</code> 和位置。</li>
+    <li><strong>視覺化位置：</strong>「位置」分頁會顯示一個舞台，帶有你選擇的背景和角色，所有位置都以參考線顯示。拖曳角色（或使用方向鍵）來設定位置，會自動儲存到 <code>positions.rpy</code>。<em>新增位置</em>可建立，垃圾桶可刪除（如有場景使用會提醒你），Ren'Py 內建的位置（<code>left</code>、<code>center</code>…）可以複製作為起點。</li>
     <li><strong>變數：</strong>故事需要記住的東西（與某個角色的友情、選擇的武器……）。填寫名稱、類型（<em>數字</em>、<em>是或否</em>或<em>文字</em>）、初始值以及選填的說明；編輯器會替你在 <code>variables.rpy</code> 中寫好 <code>default</code> 行。清單顯示小說中的所有變數、它們的位置和使用次數，並提示那些未宣告就被使用的變數。<em>在多次遊玩之間記住</em>會將其儲存為 <code>persistent</code>（例如用於已解鎖的額外內容）。</li>
   </ul>
   <p>在 <code>characters.rpy</code> 中，每個角色都有自己的區塊：<code># 名稱</code>、它的 <code>define</code>，下面是依類型分組的立繪，類型標題為 <code>## 名稱 類型</code>。新角色會依字母順序排在現有角色之後（如果你把主角放在最前面，他們仍然在最前面），標記為<em>未知</em>的角色則放在開頭的 <code># Unknown</code> 部分。</p>
@@ -138,6 +139,7 @@
   <h3>{{scene_preview}}</h3>
   <p>顯示所選區塊時的場景：背景、各就各位的角色、帶名字和文字的對話框，或選項選單。它使用你的 <code>gui.rpy</code> 中的解析度、顏色、字型和尺寸，因此與遊戲非常接近。不會播放轉場和動畫。</p>
   <p>拖曳下緣可以調整它的高度。</p>
+  <p><strong>移動角色：</strong>在預覽中拖曳角色即可把它放到別處。放開後可選擇為該區塊建立新位置，或移動它所用的位置（若是你的位置；所有使用它的場景都會改變）。</p>
   <h3>{{code_preview}}</h3>
   <p>顯示由你的區塊產生的 Ren'Py 程式碼。你可以<strong>直接編輯</strong>：區塊會跟著你輸入的內容更新。<kbd>Ctrl</kbd>+<kbd>Z</kbd> 復原，<kbd>Ctrl</kbd>+<kbd>Y</kbd> 重做。<em>{{copy_code}}</em>會複製到剪貼簿，<em>{{export}}</em>會另存成檔案。</p>
   <div class="man-tip"><strong>{{spellcheck}}：</strong>在{{settings}}中開啟後，故事文字中的拼寫錯誤會加上底線。在單字上按右鍵可查看建議或將其加入字典。</div>

@@ -588,7 +588,8 @@ function findImagePath(key) {
 function previewShowLayer(st, sp) {
   const tag = (sp.image || '').split(' ')[0];
   if (!tag) return;
-  const layer = { tag, key: sp.image, position: sp.position, flipH: sp.flipH, blur: sp.blur };
+  // src: the block (or sprite of a multiple show) that put it there, for dragging it in the preview
+  const layer = { tag, key: sp.image, position: sp.position, flipH: sp.flipH, blur: sp.blur, src: sp };
   const current = st.layers.findIndex(l => l.tag === tag);
   if (current >= 0) { st.layers[current] = layer; return; }
   const behind = sp.behind ? st.layers.findIndex(l => l.tag === sp.behind) : -1;
@@ -721,14 +722,14 @@ function sceneStageHtml(st) {
     html += previewImageHtml(st.background.key, findImagePath(st.background.key), blur, 'sp-bg');
   }
 
-  for (const l of st.layers) {
-    if (l.color) { html += `<div class="sp-solid" style="background:${escHtml(l.color)}"></div>`; continue; }
+  st.layers.forEach((l, li) => {
+    if (l.color) { html += `<div class="sp-solid" style="background:${escHtml(l.color)}"></div>`; return; }
     const pos = data.positionAligns[l.position] || BUILTIN_POSITIONS[l.position] || BUILTIN_POSITIONS.center;
     const imgStyle = (l.flipH ? 'transform:scaleX(-1);' : '') + (l.blur ? 'filter:blur(8px);' : '');
-    html += `<div class="sp-sprite" style="left:${pos.x * 100}%;top:${pos.y * 100}%;transform:translate(-${pos.x * 100}%,-${pos.y * 100}%)">
+    html += `<div class="sp-sprite" data-layer="${li}" title="${escHtml(t('pe_scene_drag_hint'))}" style="left:${pos.x * 100}%;top:${pos.y * 100}%;transform:translate(-${pos.x * 100}%,-${pos.y * 100}%)">
       ${previewImageHtml(l.key, findImagePath(l.key), imgStyle, 'sp-sprite-img')}
     </div>`;
-  }
+  });
 
   if (st.say) {
     const chr = st.say.charId ? data.characters.find(c => c.id === st.say.charId) : null;

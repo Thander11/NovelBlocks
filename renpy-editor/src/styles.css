@@ -1978,3 +1978,6 @@ body:has(#settings-panel.open)::before {
 .git-merge-head b { flex: 1; min-width: 0; }
 .git-merge-hint { margin: 0; color: var(--text3); font-size: 11.5px; line-height: 1.45; }
 .git-icon-btn:disabled { opacity: .4; cursor: default; }
+.sp-stage .sp-sprite[data-layer] { cursor: grab; touch-action: none; }
+.sp-stage .sp-sprite.dragging { cursor: grabbing; filter: drop-shadow(0 0 6px var(--accent)); z-index: 5; }
+.sp-stage .sp-textbox, .sp-stage .sp-menu, .sp-stage .sp-side { pointer-events: none; }

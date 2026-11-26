@@ -56,6 +56,7 @@
     <li><strong>{{tab_expressions}}：</strong>セリフに添えるサイドイメージ（side image）。</li>
     <li><strong>{{tab_backgrounds}}</strong>と<strong>{{tab_scenes}}：</strong>各場所の背景と、特定の場面のイラスト（CG）。</li>
     <li><strong>{{tab_animations}}</strong>と<strong>{{tab_positions}}：</strong>キャラクターを表示するときに使える <code>transform</code> と位置。</li>
+    <li><strong>位置を見ながら編集：</strong>「位置」タブには、選んだ背景とキャラクターのステージが表示され、すべての位置がガイド線で示されます。キャラクターをドラッグ（または矢印キー）して位置を決めると、<code>positions.rpy</code> に自動で保存されます。<em>新しい位置</em>で作成、ごみ箱で削除（使っているシーンがあれば警告）でき、Ren'Py の位置（<code>left</code>、<code>center</code>…）は出発点としてコピーできます。</li>
     <li><strong>変数：</strong>ストーリーが覚えておくこと（キャラクターとの友情、選んだ武器など）。名前、種類（<em>数値</em>、<em>はい／いいえ</em>、<em>テキスト</em>）、初期値、必要なら説明を入力すると、エディターが <code>variables.rpy</code> に <code>default</code> 行を書きます。一覧にはノベルのすべての変数、その場所と使用回数が表示され、宣言せずに使われている変数も知らせます。<em>プレイをまたいで記憶する</em>を選ぶと <code>persistent</code> として保存されます（解放したおまけなど）。</li>
   </ul>
   <p><code>characters.rpy</code> では、キャラクターごとにブロックがあります：<code># 名前</code>、その <code>define</code>、その下に種類ごとにまとめたスプライト（見出しは <code>## 名前 種類</code>）。新しいキャラクターは既存のキャラクターの後ろにアルファベット順で追加されます（主人公を先頭に置いていれば先頭のまま）。<em>不明</em>にしたキャラクターは先頭の <code># Unknown</code> セクションに入ります。</p>
@@ -138,6 +139,7 @@
   <h3>{{scene_preview}}</h3>
   <p>選択中のブロックの時点でのシーンを表示します。背景、所定の位置のキャラクター、名前と文章の入ったテキストボックス、または選択肢です。<code>gui.rpy</code> の解像度・色・フォント・サイズを使うので、ゲームとよく似た見た目になります。トランジションやアニメーションは再生しません。</p>
   <p>下端をドラッグすると高さを変えられます。</p>
+  <p><strong>キャラクターを動かす：</strong>プレビューでキャラクターをドラッグすると別の場所に置けます。離したときに、そのブロック用の新しい位置を作るか、使っている位置を移動するか（自分の位置の場合。使っているすべてのシーンで変わります）を選べます。</p>
   <h3>{{code_preview}}</h3>
   <p>ブロックから生成される Ren'Py のコードを表示します。<strong>直接編集</strong>でき、ブロックも入力に合わせて変わります。<kbd>Ctrl</kbd>+<kbd>Z</kbd> で元に戻し、<kbd>Ctrl</kbd>+<kbd>Y</kbd> でやり直します。<em>{{copy_code}}</em>はクリップボードにコピーし、<em>{{export}}</em>は別ファイルに保存します。</p>
   <div class="man-tip"><strong>{{spellcheck}}：</strong>{{settings}}で有効にすると、物語の文章の誤字に下線が引かれます。単語を右クリックすると候補の表示や辞書への追加ができます。</div>

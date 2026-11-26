@@ -21,7 +21,7 @@ function showDialog(opts) {
 
 function openDialog({
   title = '', message = '', detail = '', type = 'question',
-  buttons = [dialogText('dialog_ok', 'OK')], defaultId = 0, cancelId = -1, dangerId = -1
+  buttons = [dialogText('dialog_ok', 'OK')], defaultId = 0, cancelId = -1, dangerId = -1, input = null
 } = {}) {
   return new Promise(resolve => {
     const prevFocus = document.activeElement;
@@ -43,8 +43,20 @@ function openDialog({
     overlay.querySelector('.app-dialog-title').textContent = title;
     overlay.querySelector('.app-dialog-message').textContent = message;
     overlay.querySelector('.app-dialog-detail').textContent = detail;
+    // A text field (showPrompt): its value is left in input.result
+    let field = null;
+    if (input) {
+      field = document.createElement('input');
+      field.className = 'app-dialog-input';
+      field.value = input.value || '';
+      field.placeholder = input.placeholder || '';
+      field.spellcheck = false;
+      field.setAttribute('aria-label', message);
+      overlay.querySelector('.app-dialog-content').appendChild(field);
+    }
 
     const close = (idx) => {
+      if (input) input.result = field.value;
       document.removeEventListener('keydown', onKey, true);
       overlay.remove();
       prevFocus?.focus?.();
@@ -72,8 +84,25 @@ function openDialog({
     overlay.addEventListener('mousedown', (e) => { if (e.target === overlay) close(cancelId); });
     document.addEventListener('keydown', onKey, true);
     document.body.appendChild(overlay);
-    (btnEls[defaultId] || btnEls[0])?.focus();
+    if (field) { field.focus(); field.select(); } else (btnEls[defaultId] || btnEls[0])?.focus();
   });
+}
+
+// Async prompt(): the text typed, or null if cancelled. validate(value) returns an error
+// message to ask again, or '' when the value is fine
+async function showPrompt(message, { title = '', value = '', placeholder = '', okText, validate } = {}) {
+  let error = '';
+  for (;;) {
+    const input = { value, placeholder };
+    const response = await showDialog({
+      title, message, detail: error, type: error ? 'warning' : 'question', input,
+      buttons: [okText || dialogText('dialog_ok', 'OK'), dialogText('cancel', 'Cancel')], defaultId: 0, cancelId: 1
+    });
+    if (response !== 0) return null;
+    value = String(input.result || '').trim();
+    error = validate ? validate(value) : '';
+    if (!error) return value;
+  }
 }
 
 // Async confirm(): resolves true when accepted
