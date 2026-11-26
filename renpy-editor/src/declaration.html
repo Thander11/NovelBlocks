@@ -231,8 +231,12 @@
     <!-- Animations -->
     <section id="tab-animations" class="tab-content">
       <div class="section-header">
-        <h2 data-i18n="animations_title">Animaciones</h2>
+        <h2 data-i18n="animations_title">Efectos y animaciones</h2>
       </div>
+      <!-- Visual effects editor (src/effect-editor.js) -->
+      <div id="fx-visual" class="fx"></div>
+      <details class="pos-advanced">
+      <summary data-i18n="fx_advanced">Código de los efectos (avanzado)</summary>
       <div class="form-card">
         <div class="form-group">
           <label data-i18n="animation_code">Código de la animación</label>
@@ -254,6 +258,7 @@
         </div>
       </div>
       <div id="anim-list" class="item-list"></div>
+      </details>
     </section>
 
     <!-- Positions -->
@@ -313,5 +318,7 @@
   <script src="declaration-variables.js"></script>
   <script src="positions.js"></script>
   <script src="position-editor.js"></script>
+  <script src="effects.js"></script>
+  <script src="effect-editor.js"></script>
 </body>
 </html>

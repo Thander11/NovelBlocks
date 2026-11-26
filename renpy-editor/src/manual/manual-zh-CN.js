@@ -57,6 +57,7 @@
     <li><strong>{{tab_backgrounds}}</strong>和<strong>{{tab_scenes}}：</strong>各个地点的背景，以及特定时刻的插图（CG）。</li>
     <li><strong>{{tab_animations}}</strong>和<strong>{{tab_positions}}：</strong>显示角色时可以使用的 <code>transform</code> 和位置。</li>
     <li><strong>可视化位置：</strong>“位置”标签页会显示一个舞台，带有你选择的背景和角色，所有位置都以参考线显示。向任意方向拖动角色（或使用方向键）来设置位置，然后点击<em>保存</em>写入 <code>positions.rpy</code>；<em>恢复为已保存的</em>可撤销未保存的更改。上下移动与屏幕等高的角色时，位置会记录角色双脚的位置（<code>ypos</code> 加 <code>yanchor=1.0</code>），因为 <code>yalign</code> 无法移动它。<em>新建位置</em>可创建，垃圾桶可删除（如有场景使用会提醒你），Ren'Py 自带的位置（<code>left</code>、<code>center</code>…）可以复制作为起点。</li>
+    <li><strong>效果：</strong>在“效果”标签页中可以为角色和背景创建自己的效果（震动、模糊、心跳、漂浮、怀旧、夜晚……），预览会实时播放。效果由步骤组成：<em>立即变化</em>、<em>动画</em>（带节奏和时长）或<em>暂停</em>，每一步都可设置所需属性（不透明度、模糊、缩放、旋转、偏移、饱和度、亮度、对比度、色相、着色或位置），还可以重复。可以从模板或从零开始；点击<em>保存</em>后写入 <code>animations.rpy</code>。使用时，在“显示立绘”“显示多个”和“切换场景”块的<em>效果</em>字段中勾选一个或多个：场景预览会播放它们。</li>
     <li><strong>变量：</strong>故事需要记住的东西（与某个角色的友情、选择的武器……）。填写名称、类型（<em>数字</em>、<em>是或否</em>或<em>文本</em>）、初始值以及可选的说明；编辑器会替你在 <code>variables.rpy</code> 中写好 <code>default</code> 行。列表显示小说中的所有变量、它们的位置和使用次数，并提示那些未声明就被使用的变量。<em>在多次游玩之间记住</em>会将其保存为 <code>persistent</code>（例如用于已解锁的额外内容）。</li>
   </ul>
   <p>在 <code>characters.rpy</code> 中，每个角色都有自己的区块：<code># 名称</code>、它的 <code>define</code>，下面是按类型分组的立绘，类型标题为 <code>## 名称 类型</code>。新角色会按字母顺序排在已有角色之后（如果你把主角放在最前面，他们仍然在最前面），标记为<em>未知</em>的角色则放在开头的 <code># Unknown</code> 部分。</p>

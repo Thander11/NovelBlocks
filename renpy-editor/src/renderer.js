@@ -439,6 +439,9 @@ function parseAnimaciones(text) {
   const re = /^transform\s+(\w+)\s*:/gm;
   let m;
   while ((m = re.exec(text)) !== null) data.animations.push(m[1]);
+  // Their steps, for playing them in the scene preview (src/effects.js)
+  data.effectDefs = {};
+  for (const e of parseEffectsFile(text)) if (e.effect) data.effectDefs[e.name] = e.effect;
   if (!data.animations.includes('xflip')) data.animations.push('xflip');
   if (!data.animations.includes('appear_from_right')) data.animations.push('appear_from_right');
 }
@@ -581,7 +584,7 @@ function previewShowLayer(st, sp) {
   const tag = (sp.image || '').split(' ')[0];
   if (!tag) return;
   // src: the block (or sprite of a multiple show) that put it there, for dragging it in the preview
-  const layer = { tag, key: sp.image, position: sp.position, flipH: sp.flipH, blur: sp.blur, src: sp };
+  const layer = { tag, key: sp.image, position: sp.position, flipH: sp.flipH, blur: sp.blur, effects: sp.effects || [], src: sp };
   const current = st.layers.findIndex(l => l.tag === tag);
   if (current >= 0) { st.layers[current] = layer; return; }
   const behind = sp.behind ? st.layers.findIndex(l => l.tag === sp.behind) : -1;
@@ -617,7 +620,7 @@ function applySceneBlock(st, b) {
         if (b.patch) (previewWithPatch ? b.blocks : b.elseBlocks || []).forEach(ib => applySceneBlock(st, ib));
         break;
       case 'scene':
-        st.background = { key: b.background, blur: b.blur };
+        st.background = { key: b.background, blur: b.blur, effects: b.effects || [] };
         st.layers = [];
         break;
       case 'show':       previewShowLayer(st, b); break;
@@ -670,6 +673,38 @@ function previewImageHtml(key, path, style, cls) {
     : `<div class="sp-missing ${cls}-missing">${escHtml(key)}</div>`;
 }
 
+// A picture with effects goes in a box the effects play on (startSceneEffects), with a
+// tint layer shaped like the picture
+function previewWithEffects(html, effects, cls, path) {
+  const names = (effects || []).filter(n => data.effectDefs && data.effectDefs[n]);
+  if (!names.length) return html;
+  const url = path ? getImageURL(path) : '';
+  const mask = url ? `-webkit-mask-image:url('${url}');mask-image:url('${url}');` : '';
+  return `<div class="sp-fx ${cls}" data-fx="${escHtml(names.join(','))}">${html}<div class="fx-tint" style="${mask}"></div></div>`;
+}
+
+// Plays the effects of the preview's pictures; the sprite's box follows effects that place it
+let sceneFxStop = null;
+function startSceneEffects(box) {
+  if (sceneFxStop) { sceneFxStop(); sceneFxStop = null; }
+  const targets = [...box.querySelectorAll('.sp-fx[data-fx]')].map(el => {
+    const sprite = el.closest('.sp-sprite');
+    const base = sprite ? { left: sprite.style.left, top: sprite.style.top, transform: sprite.style.transform } : null;
+    return {
+      el, effects: el.dataset.fx.split(',').map(n => data.effectDefs[n]).filter(Boolean),
+      onPlace: sprite ? (p) => {
+        if (!p || (p.xpos === undefined && p.ypos === undefined)) { Object.assign(sprite.style, base); return; }
+        const cur = /translate\(-?([\d.]+)%,\s*-?([\d.]+)%\)/.exec(base.transform) || [0, 50, 100];
+        const xa = p.xanchor !== undefined ? p.xanchor : cur[1] / 100, ya = p.yanchor !== undefined ? p.yanchor : cur[2] / 100;
+        if (p.xpos !== undefined) sprite.style.left = p.xpos * 100 + '%';
+        if (p.ypos !== undefined) sprite.style.top = p.ypos * 100 + '%';
+        sprite.style.transform = `translate(-${xa * 100}%,-${ya * 100}%)`;
+      } : null
+    };
+  }).filter(tg => tg.effects.length);
+  if (targets.length) sceneFxStop = playEffects(targets);
+}
+
 function previewImageError(img) {
   const ph = document.createElement('div');
   ph.className = `sp-missing ${img.className}-missing`;
@@ -700,6 +735,7 @@ function updateScenePreview() {
   }
   box.innerHTML = sceneStageHtml(st);
   scaleScenePreview();
+  startSceneEffects(box);
   info.textContent = t('scene_preview_block', idx + 1, blocks.length) + (st.music ? ' · ' + t('scene_preview_music', st.music) : '');
 }
 
@@ -711,7 +747,7 @@ function sceneStageHtml(st) {
 
   if (st.background) {
     const blur = st.background.blur ? 'filter:blur(8px);' : '';
-    html += previewImageHtml(st.background.key, findImagePath(st.background.key), blur, 'sp-bg');
+    html += previewWithEffects(previewImageHtml(st.background.key, findImagePath(st.background.key), blur, 'sp-bg'), st.background.effects, 'sp-fx-bg', findImagePath(st.background.key));
   }
 
   st.layers.forEach((l, li) => {
@@ -719,7 +755,7 @@ function sceneStageHtml(st) {
     const pos = data.positionAligns[l.position] || BUILTIN_POSITIONS[l.position] || BUILTIN_POSITIONS.center;
     const imgStyle = (l.flipH ? 'transform:scaleX(-1);' : '') + (l.blur ? 'filter:blur(8px);' : '');
     html += `<div class="sp-sprite" data-layer="${li}" title="${escHtml(t('pe_scene_drag_hint'))}" style="left:${pos.xpos * 100}%;top:${pos.ypos * 100}%;transform:translate(-${pos.xanchor * 100}%,-${pos.yanchor * 100}%)">
-      ${previewImageHtml(l.key, findImagePath(l.key), imgStyle, 'sp-sprite-img')}
+      ${previewWithEffects(previewImageHtml(l.key, findImagePath(l.key), imgStyle, 'sp-sprite-img'), [...(data.effectDefs && data.effectDefs[l.position] ? [l.position] : []), ...(l.effects || [])], '', findImagePath(l.key))}
     </div>`;
   });
 
@@ -1353,25 +1389,49 @@ function blockToCode(b, indent = '    ') {
   }
 }
 
-// " at <position>, xflip, blur" for the transforms enabled in a show/scene block
+// " at <position>, <effects…>, xflip, blur" for the transforms of a show/scene block
 function buildAtClause(b) {
   const parts = [];
   if (b.position) parts.push(b.position);
+  for (const e of b.effects || []) if (e && !parts.includes(e)) parts.push(e);
   if (b.flipH) parts.push('xflip');
   if (b.blur) parts.push('blur');
   return parts.length ? ` at ${parts.join(', ')}` : '';
 }
 
-// Split an "at" list into { position, flipH, blur }
+// Split an "at" list into { position, effects, flipH, blur }. A position of the project
+// or of Ren'Py is the position; anything else is an effect (or, alone, the position field,
+// as the editor always did with animations there)
 function parseAtClause(atPart) {
-  const res = { position: '', flipH: false, blur: false };
+  const res = { position: '', flipH: false, blur: false, effects: [] };
+  const isPosition = (p) => !!(BUILTIN_POSITIONS[p] || (data.positionAligns && data.positionAligns[p]));
   for (const p of (atPart || '').split(',').map(s => s.trim()).filter(Boolean)) {
     if (p === 'xflip') res.flipH = true;
     else if (p === 'blur') res.blur = true;
-    else res.position = p;
+    else if (isPosition(p)) {
+      if (res.position && !isPosition(res.position)) res.effects.unshift(res.position);
+      res.position = p;
+    } else if (!res.position) res.position = p;
+    else res.effects.push(p);
   }
   return res;
 }
+
+// The effects a show/scene can use: the transforms of animations.rpy (src/effects.js)
+const blockEffectNames = () => (data.animations || []).filter(n => n !== 'xflip' && n !== 'blur');
+
+// Checkboxes to pick effects (several at once); read with readEffectsPicker(id)
+function effectsPickerHtml(id, selected = []) {
+  const names = [...new Set([...blockEffectNames(), ...selected])];
+  return `<div class="form-group">
+      <label class="form-label">${t('fx_block_label')}</label>
+      <div class="fx-picker" id="${id}">${names.length ? names.map(n => `<label class="fx-chip"><input type="checkbox" value="${escHtml(n)}" ${selected.includes(n) ? 'checked' : ''}><span>${escHtml(n)}</span></label>`).join('')
+        : `<span class="fx-picker-empty">${t('fx_block_none')}</span>`}
+        <button type="button" class="btn btn-secondary btn-sm fx-picker-edit" onclick="openDeclarations()">${icon('edit', 12)}${t('fx_block_edit')}</button>
+      </div>
+    </div>`;
+}
+const readEffectsPicker = (id) => [...document.querySelectorAll(`#${id} input[type="checkbox"]:checked`)].map(i => i.value);
 
 // FIX: % → %% in dialogue text
 function escRpy(s) {
@@ -1760,9 +1820,10 @@ function parseLabelContentToBlocks(labelText) {
       const at = parseAtClause(sceneM[2]);
       const scene = { type: 'scene', background: sceneM[1], transition: sceneM[3] || '' };
       if (at.blur) scene.blur = true;
-      // Keep other transforms in the name so they aren't lost
+      // Effects of the project go in their field; other transforms stay in the name so they aren't lost
       const extra = sceneM[2] ? sceneM[2].split(',').map(s => s.trim()).filter(p => p && p !== 'blur') : [];
-      if (extra.length) scene.background += ' at ' + extra.join(', ');
+      if (extra.length && extra.every(p => blockEffectNames().includes(p))) scene.effects = extra;
+      else if (extra.length) scene.background += ' at ' + extra.join(', ');
       result.push(scene);
       i++; continue;
     }
@@ -1786,9 +1847,9 @@ function parseLabelContentToBlocks(labelText) {
       const atPart = showM[2] || '';
       const behind = showM[3] || '';
       const transition = showM[4] || '';
-      const { position, flipH, blur } = parseAtClause(atPart);
+      const { position, flipH, blur, effects } = parseAtClause(atPart);
       let j = i + 1;
-      const showGroup = [{ image: imgName, position, behind, flipH, blur }];
+      const showGroup = [{ image: imgName, position, behind, flipH, blur, effects }];
       let multiTrans = transition;
       while (j < lines.length) {
         const nextTrimmed = lines[j].trim();
@@ -1796,7 +1857,7 @@ function parseLabelContentToBlocks(labelText) {
         const nextShow = nextTrimmed.match(/^show\s+(.+?)(?:\s+at\s+(.+?))?(?:\s+behind\s+(\w+))?$/);
         if (nextShow) {
           const nat = parseAtClause(nextShow[2]);
-          showGroup.push({ image: nextShow[1], position: nat.position, behind: nextShow[3] || '', flipH: nat.flipH, blur: nat.blur });
+          showGroup.push({ image: nextShow[1], position: nat.position, behind: nextShow[3] || '', flipH: nat.flipH, blur: nat.blur, effects: nat.effects });
           j++;
         } else {
           const withM = nextTrimmed.match(/^with\s+(\w+)$/);
@@ -2526,6 +2587,7 @@ function buildSpriteRowHtml(sp, i, prefix) {
       <label class="radio-option"><input type="checkbox" id="${prefix}-flip-${i}" ${sp.flipH ? 'checked' : ''}> ${t('flip_image')}</label>
       <label class="radio-option"><input type="checkbox" id="${prefix}-blur-${i}" ${sp.blur ? 'checked' : ''}> ${t('blur_image')}</label>
     </div>
+    ${effectsPickerHtml(`${prefix}-fx-${i}`, sp.effects || [])}
   </div>`;
 }
 
@@ -2631,6 +2693,7 @@ function readSpriteRows(prefix, withPos) {
       sp.behind = document.getElementById(`${prefix}-beh-${i}`)?.value.trim() || '';
       sp.flipH = document.getElementById(`${prefix}-flip-${i}`)?.checked || false;
       sp.blur = document.getElementById(`${prefix}-blur-${i}`)?.checked || false;
+      sp.effects = readEffectsPicker(`${prefix}-fx-${i}`);
     }
     sprites.push(sp);
   }
@@ -2723,7 +2786,8 @@ function buildModalBody(type, b) {
           <label class="radio-option" style="margin-top:24px;"><input type="checkbox" id="f-flip" ${b.flipH ? 'checked' : ''}> ${t('flip_image')}</label>
           <label class="radio-option" style="margin-top:6px;"><input type="checkbox" id="f-blur" ${b.blur ? 'checked' : ''}> ${t('blur_image')}</label>
         </div>
-      </div>`;
+      </div>
+      ${effectsPickerHtml('f-effects', b.effects || [])}`;
     }
 
     case 'hide': return `
@@ -2753,6 +2817,7 @@ function buildModalBody(type, b) {
           <label class="radio-option" style="margin-bottom:10px;"><input type="checkbox" id="f-blur" ${b.blur ? 'checked' : ''}> ${t('blur_image')}</label>
         </div>
       </div>
+      ${effectsPickerHtml('f-effects', b.effects || [])}
       <div class="form-group">
         <label class="form-label">${t('select_scene_asset')}</label>
         <div class="scene-picker-tabs">
@@ -3950,6 +4015,7 @@ function readModalValues() {
       b.transition = g('f-trans') || '';
       b.flipH = gb('f-flip');
       b.blur = gb('f-blur');
+      b.effects = readEffectsPicker('f-effects');
       if (!b.image) { notify(t('select_image'), 'err'); return null; }
       break;
     case 'show_multi': {
@@ -3976,6 +4042,7 @@ function readModalValues() {
       if (!b.background) { notify(t('select_background'), 'err'); return null; }
       b.transition = g('f-trans') || '';
       b.blur = gb('f-blur');
+      b.effects = readEffectsPicker('f-effects');
       break;
     case 'solid': {
       let color = (g('f-solid-hex') || '').trim();

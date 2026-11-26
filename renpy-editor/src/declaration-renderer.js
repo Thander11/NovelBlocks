@@ -69,6 +69,8 @@ function switchTab(name) {
   if (name === 'backgrounds') loadBackgrounds();
   if (name === 'scenes') loadScenes();
   if (name === 'animations') loadAnimations();
+  // The effects preview only plays while its tab is shown
+  else if (typeof fxStop === 'function' && fxStop) { fxStop(); fxStop = null; }
   if (name === 'positions') loadPositions();
   if (name === 'variables') loadVariables();
 }
@@ -1036,6 +1038,8 @@ function loadAnimations() {
         <button onclick="deleteTransform('${tf.name}', 'animations.rpy')" title="${t('delete_item')}" aria-label="${t('delete_item')}">${icon('trash', 14)}</button>
       </span>
     </div>`).join('');
+  // The visual editor follows the file (src/effect-editor.js)
+  if (typeof renderEffectEditor === 'function') renderEffectEditor();
 }
 
 function loadPositions() {

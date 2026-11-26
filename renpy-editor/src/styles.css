@@ -1981,3 +1981,13 @@ body:has(#settings-panel.open)::before {
 .sp-stage .sp-sprite[data-layer] { cursor: grab; touch-action: none; }
 .sp-stage .sp-sprite.dragging { cursor: grabbing; filter: drop-shadow(0 0 6px var(--accent)); z-index: 5; }
 .sp-stage .sp-textbox, .sp-stage .sp-menu, .sp-stage .sp-side { pointer-events: none; }
+.sp-fx { position: relative; transform-origin: 50% 100%; }
+.sp-fx-bg { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.sp-fx > .fx-tint { position: absolute; inset: 0; mix-blend-mode: multiply; pointer-events: none; display: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.sp-fx-bg > .fx-tint { -webkit-mask-size: cover; mask-size: cover; }
+.fx-picker { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.fx-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 12px; font-family: var(--font-mono); cursor: pointer; }
+.fx-chip:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.fx-chip input { margin: 0; accent-color: var(--accent); }
+.fx-picker-empty { font-size: 12px; color: var(--text3); }
+.fx-picker-edit { display: inline-flex; align-items: center; gap: 4px; }
