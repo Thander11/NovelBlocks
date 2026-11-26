@@ -93,9 +93,9 @@ function fxStepsHtml(effect) {
   const propRow = (i, k, v) => {
     const p = EFFECT_PROPS[k];
     const input = p.color
-      ? `<input type="color" value="${escHtml(v)}" oninput="fxSetProp(${i}, '${k}', this.value)" aria-label="${escHtml(t('fx_prop_' + k))}">`
-      : `<input type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${v}" oninput="fxSetProp(${i}, '${k}', +this.value, true)" aria-label="${escHtml(t('fx_prop_' + k))}">
-         <input type="number" step="${p.step}" value="${v}" onchange="fxSetProp(${i}, '${k}', +this.value)" aria-label="${escHtml(t('fx_prop_' + k))}">`;
+      ? `<input type="color" data-fx="${i}:${k}:color" value="${escHtml(v)}" oninput="fxSlide(${i}, '${k}', this.value)" onchange="fxSetProp(${i}, '${k}', this.value)" aria-label="${escHtml(t('fx_prop_' + k))}">`
+      : `<input type="range" min="${p.min}" max="${p.max}" step="${p.step}" data-fx="${i}:${k}:range" value="${v}" oninput="fxSlide(${i}, '${k}', +this.value, this)" onchange="fxSetProp(${i}, '${k}', +this.value)" aria-label="${escHtml(t('fx_prop_' + k))}">
+         <input type="number" step="${p.step}" data-fx="${i}:${k}:number" value="${v}" onchange="fxSetProp(${i}, '${k}', +this.value)" aria-label="${escHtml(t('fx_prop_' + k))}">`;
     return `<div class="fx-prop"><span>${escHtml(t('fx_prop_' + k))}</span>${input}
       <button class="pe-del" onclick="fxRemoveProp(${i}, '${k}')" title="${escHtml(t('delete_item'))}" aria-label="${escHtml(t('delete_item'))}">${icon('close', 12)}</button></div>`;
   };
@@ -141,11 +141,11 @@ function fxStepsHtml(effect) {
       <button class="btn btn-secondary btn-sm" onclick="fxAddStep('pause')">${icon('plus', 12)}${escHtml(t('fx_step_pause'))}</button>
     </div>
     <div class="fx-repeat"><label>${escHtml(t('fx_repeat'))}
-      <select class="form-select" onchange="fxSetRepeat(this.value)">
+      <select class="form-select" onchange="fxSetRepeat(this.value)" ${effectLength(effect) > 0 ? '' : `disabled title="${escHtml(t('fx_repeat_needs_time'))}"`}>
         <option value="0"${rep === 0 ? ' selected' : ''}>${escHtml(t('fx_repeat_no'))}</option>
         <option value="-1"${rep === -1 ? ' selected' : ''}>${escHtml(t('fx_repeat_forever'))}</option>
         ${[2, 3, 4, 5, 10].map(n => `<option value="${n}"${rep === n ? ' selected' : ''}>${escHtml(t('fx_repeat_times', n))}</option>`).join('')}
-      </select></label></div>
+      </select></label>${effectLength(effect) > 0 ? "" : `<span class="fx-step-hint fx-repeat-hint">${escHtml(t("fx_repeat_needs_time"))}</span>`}</div>
     <details class="fx-code-box"><summary>${escHtml(t('fx_see_code'))}</summary><pre class="fx-code">${escHtml(effectCode(effect))}</pre></details>`;
 }
 
@@ -192,12 +192,29 @@ function fxSelect(name) { fxSelected = name; renderEffectEditor(); }
 
 function fxSetStep(i, key, value) { fxEdit(e => { e.steps[i][key] = key === 'time' ? Math.max(0, value || 0) : value; }); renderEffectEditor(); }
 
-// Sliders change the draft as they move; the page redraws when they're let go
+// While a slider (or color) moves: the draft, the number next to it and the preview follow
+// it, and nothing is redrawn (that would take the slider from under the mouse)
+function fxSlide(i, k, value, input) {
+  fxEdit(e => { e.steps[i].props[k] = value; });
+  const number = input && input.parentElement.querySelector('input[type="number"]');
+  if (number) number.value = value;
+  if (fxLastPlay) {
+    if (fxStop) { fxStop(); fxStop = null; }
+    fxLastPlay.effect = fxEffect(fxSelected);
+    fxPlay(fxLastPlay.effect, fxLastPlay.sprite, fxLastPlay.W, fxLastPlay.H);
+  }
+}
+
+// A value set (slider let go, number typed): the page redraws with it
 let fxSlideTimer = null;
 function fxSetProp(i, k, value, sliding) {
   fxEdit(e => { e.steps[i].props[k] = value; });
+  // The control in use keeps the focus after the redraw (arrow keys on a slider go on working)
+  const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fx : '';
   clearTimeout(fxSlideTimer);
-  fxSlideTimer = setTimeout(renderEffectEditor, sliding ? 250 : 0);
+  fxSlideTimer = setTimeout(() => renderEffectEditor().then(() => {
+    if (focused) document.querySelector(`[data-fx="${focused}"]`)?.focus();
+  }), sliding ? 250 : 0);
 }
 const hasAppearStep = (e) => e.steps[0] && e.steps[0].kind === 'set';
 // i = -1: the empty "When it appears" card, which becomes the first step

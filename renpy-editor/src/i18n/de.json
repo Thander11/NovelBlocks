@@ -524,6 +524,7 @@
   "new_project_title": "Neues Ren'Py-Projekt",
   "create_project": "Projekt erstellen",
   "projects_dir": "Projektordner",
+  "fx_repeat_needs_time": "Zum Wiederholen braucht der Effekt mindestens eine Animation oder Pause (sonst würde er sich sofort endlos wiederholen und das Spiel würde hängen).",
   "fx_step_set_first_empty": "Es sieht normal aus. Füge Eigenschaften hinzu, um das Aussehen beim Erscheinen zu ändern",
   "fx_step_set_first": "Beim Erscheinen",
   "fx_step_set_first_hint": "So sieht es direkt beim Erscheinen aus",

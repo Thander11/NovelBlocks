@@ -524,6 +524,7 @@
   "new_project_title": "New Ren'Py project",
   "create_project": "Create project",
   "projects_dir": "Projects folder",
+  "fx_repeat_needs_time": "To repeat, the effect needs at least one animation or pause (otherwise it would repeat endlessly at once and the game would freeze).",
   "fx_step_set_first_empty": "It looks as usual. Add properties to change how it looks as soon as it appears",
   "fx_step_set_first": "When it appears",
   "fx_step_set_first_hint": "How it looks as soon as it appears",

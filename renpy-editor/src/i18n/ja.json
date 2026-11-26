@@ -524,6 +524,7 @@
   "new_project_title": "新しい Ren'Py プロジェクト",
   "create_project": "プロジェクトを作成",
   "projects_dir": "プロジェクトフォルダー",
+  "fx_repeat_needs_time": "繰り返すには、アニメーションか一時停止が少なくとも 1 つ必要です（ないと一瞬で無限に繰り返し、ゲームが固まってしまいます）。",
   "fx_step_set_first_empty": "通常どおりに表示されます。プロパティを追加すると登場時の見た目を変えられます",
   "fx_step_set_first": "登場時",
   "fx_step_set_first_hint": "登場した瞬間の見た目",

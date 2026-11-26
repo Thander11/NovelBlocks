@@ -524,6 +524,7 @@
   "new_project_title": "Nouveau projet Ren'Py",
   "create_project": "Créer le projet",
   "projects_dir": "Dossier des projets",
+  "fx_repeat_needs_time": "Pour se répéter, l'effet a besoin d'au moins une animation ou une pause (sinon il se répéterait à l'infini d'un coup et le jeu se figerait).",
   "fx_step_set_first_empty": "Il s'affiche normalement. Ajoute des propriétés pour changer son aspect dès qu'il apparaît",
   "fx_step_set_first": "À l'apparition",
   "fx_step_set_first_hint": "Son aspect dès qu'il apparaît",

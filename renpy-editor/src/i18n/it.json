@@ -524,6 +524,7 @@
   "new_project_title": "Nuovo progetto Ren'Py",
   "create_project": "Crea progetto",
   "projects_dir": "Cartella dei progetti",
+  "fx_repeat_needs_time": "Per ripetersi, l'effetto ha bisogno di almeno un'animazione o una pausa (altrimenti si ripeterebbe all'infinito all'istante e il gioco si bloccherebbe).",
   "fx_step_set_first_empty": "Appare normale. Aggiungi proprietà per cambiare come appare appena compare",
   "fx_step_set_first": "Quando compare",
   "fx_step_set_first_hint": "Come appare appena compare",

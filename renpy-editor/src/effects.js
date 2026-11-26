@@ -94,7 +94,9 @@ function effectCode(effect) {
     else if (s.kind === 'tween') { const p = props(s.props); lines.push(p ? `${s.warper} ${effectTime(s.time)} ${p}` : `pause ${effectTime(s.time)}`); }
     else { const p = props(s.props); if (p) lines.push(p); }
   }
-  if (effect.repeat === -1) lines.push('repeat');
+  // Repeating steps that take no time would never end (Ren'Py would freeze): no repeat then
+  if (effectLength(effect) <= 0) { /* nothing to repeat */ }
+  else if (effect.repeat === -1) lines.push('repeat');
   else if (effect.repeat > 0) lines.push(`repeat ${effect.repeat}`);
   if (!lines.length) lines.push('pass');
   return `transform ${effect.name}:\n` + lines.map(l => '    ' + l).join('\n');
