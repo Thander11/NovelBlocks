@@ -1447,7 +1447,7 @@ function effectsPickerInner(id, selected) {
           <option value="">${t(free.length ? 'fx_block_add' : 'fx_block_none')}</option>
           ${free.map(n => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join('')}
         </select>
-        <button type="button" class="btn btn-secondary btn-sm fx-picker-edit" onclick="openDeclarations()">${icon('edit', 12)}${t('fx_block_edit')}</button>
+        <button type="button" class="btn btn-secondary btn-sm fx-picker-edit" onclick="openDeclarations('animations')">${icon('edit', 12)}${t('fx_block_edit')}</button>
       </div>`;
 }
 const readEffectsPicker = (id) => [...document.querySelectorAll(`#${id} .fx-chosen-item`)].map(li => li.dataset.name);
@@ -4472,9 +4472,10 @@ function populateCharSelect(type, b) {
 // ═══════════════════════════════════════════════════════════════════
 // DECLARATIONS — opens separate window
 // ═══════════════════════════════════════════════════════════════════
-function openDeclarations() {
+// tab: the tab to show (e.g. 'animations', the effects); none: as it was
+function openDeclarations(tab) {
   if (!gamePath) { notify(t('open_project_first'), 'err'); return; }
-  window.api.openDeclarationWindow();
+  window.api.openDeclarationWindow(tab);
 }
 
 // ═══════════════════════════════════════════════════════════════════

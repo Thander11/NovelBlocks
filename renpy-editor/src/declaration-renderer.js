@@ -1240,6 +1240,10 @@ function notify(msg, type = 'ok') {
 
   await loadAllData();
   renderCharList();
+  // Opened to show a tab (e.g. "Create or edit effects" in a block); or asked to, when open
+  const startTab = new URLSearchParams(location.search).get('tab');
+  if (startTab) switchTab(startTab);
+  window.declApi.onOpenTab((tab) => switchTab(tab));
 
   window.declApi.onSettingsChanged((s) => {
     applyTheme(s);

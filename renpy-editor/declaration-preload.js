@@ -16,4 +16,5 @@ contextBridge.exposeInMainWorld('declApi', {
   listImagesInDir: (relDir) => ipcRenderer.invoke('list-images-in-dir', relDir),
   deleteImage: (relativePath) => ipcRenderer.invoke('delete-image', relativePath),
   onSettingsChanged: (cb) => ipcRenderer.on('settings-changed', (_, s) => cb(s)),
+  onOpenTab: (cb) => ipcRenderer.on('decl-open-tab', (_, tab) => cb(tab)),
 });

@@ -258,9 +258,15 @@ function createMainWindow() {
   mainWindow.on('closed', () => { mainWindow = null; });
 }
 
-// ── Create Declaration Window ──
-function createDeclarationWindow() {
-  if (declWindow) { declWindow.focus(); return; }
+// ── Create Declaration Window ── (tab: the one to show, e.g. 'animations' for the effects)
+const DECL_TABS = ['characters', 'sprites', 'expressions', 'backgrounds', 'scenes', 'animations', 'positions', 'variables'];
+function createDeclarationWindow(tab) {
+  if (!DECL_TABS.includes(tab)) tab = '';
+  if (declWindow) {
+    declWindow.focus();
+    if (tab) declWindow.webContents.send('decl-open-tab', tab);
+    return;
+  }
   declWindow = new BrowserWindow({
     width: 1000, height: 750,
     minWidth: 700, minHeight: 500,
@@ -272,7 +278,7 @@ function createDeclarationWindow() {
       nodeIntegration: false
     }
   });
-  declWindow.loadFile(path.join(__dirname, 'src', 'declaration.html'));
+  declWindow.loadFile(path.join(__dirname, 'src', 'declaration.html'), tab ? { query: { tab } } : undefined);
   attachEditContextMenu(declWindow);
   declWindow.on('closed', () => { declWindow = null; });
 }
@@ -875,8 +881,8 @@ ipcMain.handle('list-images-in-dir', (_, dirPathOrRel) => {
 });
 
 // ── Open declaration window ──
-ipcMain.handle('open-declaration-window', () => {
-  createDeclarationWindow();
+ipcMain.handle('open-declaration-window', (_, tab) => {
+  createDeclarationWindow(tab);
 });
 
 // ═════════════════════════════════════════════════════════════════════

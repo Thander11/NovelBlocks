@@ -85,7 +85,7 @@ contextBridge.exposeInMainWorld('api', {
   onBuildProgress: (cb) => ipcRenderer.on('build-progress', (_, msg) => cb(msg)),
 
   // Declaration window
-  openDeclarationWindow: () => ipcRenderer.invoke('open-declaration-window'),
+  openDeclarationWindow: (tab) => ipcRenderer.invoke('open-declaration-window', tab),
 
   // Closing the app: the page checks the embedded editors for unsaved changes first
   onConfirmClose: (cb) => ipcRenderer.on('confirm-close', () => cb()),
