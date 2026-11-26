@@ -106,7 +106,7 @@ function fxStepsHtml(effect) {
           <option value="">${escHtml(t('fx_add_prop'))}</option>${propOptions(props)}</select>`;
   const appearProps = hasAppear ? effect.steps[0].props : {};
   const appear = `
-    <div class="fx-step set appear">
+    <div class="fx-step set appear" ondragover="fxDragOver(event, ${hasAppear ? 0 : -1}, true)" ondragleave="fxDragLeave(event)" ondrop="fxDrop(event, ${hasAppear ? 0 : -1}, true)">
       <div class="fx-step-head">
         <span class="fx-step-n" aria-hidden="true">${icon('play', 10)}</span>
         <b>${escHtml(t('fx_step_set_first'))}</b>
@@ -117,17 +117,19 @@ function fxStepsHtml(effect) {
     </div>`;
   const first = hasAppear ? 1 : 0;
   const steps = effect.steps.map((s, i) => i < first ? '' : `
-    <div class="fx-step ${s.kind}">
+    <div class="fx-step ${s.kind}" ondragstart="fxDragStart(event, ${i})" ondragend="fxDragEnd(event)"
+      ondragover="fxDragOver(event, ${i})" ondragleave="fxDragLeave(event)" ondrop="fxDrop(event, ${i})">
       <div class="fx-step-head">
+        <span class="fx-grip" title="${escHtml(t('fx_drag_hint'))}" aria-hidden="true" onmousedown="this.closest('.fx-step').draggable = true">${icon('grip', 14)}</span>
         <span class="fx-step-n">${i - first + 1}</span>
         <b>${escHtml(t('fx_step_' + s.kind))}</b>
         <span class="fx-step-hint">${escHtml(t('fx_step_' + s.kind + '_hint'))}</span>
         ${s.kind === 'tween' ? `<select class="form-select" onchange="fxSetStep(${i}, 'warper', this.value)" aria-label="${escHtml(t('fx_warper'))}">${EFFECT_WARPERS.map(w => `<option value="${w}"${w === s.warper ? ' selected' : ''}>${escHtml(t('fx_warper_' + w))}</option>`).join('')}</select>` : ''}
         ${s.kind !== 'set' ? `<label class="fx-time">${escHtml(t('fx_seconds'))} <input type="number" min="0" step="0.05" value="${s.time}" onchange="fxSetStep(${i}, 'time', +this.value)"></label>` : ''}
-        <span class="fx-step-acts">
-          <button class="pe-del" onclick="fxMoveStep(${i}, -1)" ${i > first ? '' : 'disabled'} title="${escHtml(t('fx_up'))}" aria-label="${escHtml(t('fx_up'))}">${icon('arrow-up', 12)}</button>
-          <button class="pe-del" onclick="fxMoveStep(${i}, 1)" ${i < effect.steps.length - 1 ? '' : 'disabled'} title="${escHtml(t('fx_down'))}" aria-label="${escHtml(t('fx_down'))}">${icon('arrow-down', 12)}</button>
-          <button class="pe-del" onclick="fxRemoveStep(${i})" title="${escHtml(t('delete_item'))}" aria-label="${escHtml(t('delete_item'))}">${icon('trash', 12)}</button>
+        <span class="fx-step-acts" role="group" aria-label="${escHtml(t('fx_step_actions'))}">
+          <button class="fx-act" onclick="fxMoveStep(${i}, -1)" ${i > first ? '' : 'disabled'} title="${escHtml(t('fx_up'))}" aria-label="${escHtml(t('fx_up'))}">${icon('arrow-up', 14)}</button>
+          <button class="fx-act" onclick="fxMoveStep(${i}, 1)" ${i < effect.steps.length - 1 ? '' : 'disabled'} title="${escHtml(t('fx_down'))}" aria-label="${escHtml(t('fx_down'))}">${icon('arrow-down', 14)}</button>
+          <button class="fx-act danger" onclick="fxRemoveStep(${i})" title="${escHtml(t('fx_delete_step'))}" aria-label="${escHtml(t('fx_delete_step'))}">${icon('trash', 14)}</button>
         </span>
       </div>
       ${s.kind !== 'pause' ? `${Object.entries(s.props).map(([k, v]) => propRow(i, k, v)).join('')}${addProp(i, s.props)}` : ''}
@@ -235,6 +237,52 @@ function fxAddStep(kind) {
   });
   renderEffectEditor();
 }
+// ── Dragging steps (by their grip), as with the blocks ──
+let fxDragFrom = null;
+function fxDragStart(e, i) {
+  fxDragFrom = i;
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', String(i));
+  requestAnimationFrame(() => e.target.classList.add('dragging'));
+}
+function fxDragEnd(e) {
+  e.currentTarget.draggable = false;
+  e.currentTarget.classList.remove('dragging');
+  document.querySelectorAll('.fx-step.drag-over, .fx-step.drag-over-after').forEach(el => el.classList.remove('drag-over', 'drag-over-after'));
+  fxDragFrom = null;
+}
+// Where a drop lands: before or after the card, by the half of it under the mouse.
+// "When it appears" only takes drops after it
+function fxDropAfter(e, fixed) {
+  if (fixed) return true;
+  const r = e.currentTarget.getBoundingClientRect();
+  return e.clientY > r.top + r.height / 2;
+}
+function fxDragOver(e, i, fixed) {
+  if (fxDragFrom === null) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  const after = fxDropAfter(e, fixed);
+  e.currentTarget.classList.toggle('drag-over', !after);
+  e.currentTarget.classList.toggle('drag-over-after', after);
+}
+function fxDragLeave(e) { e.currentTarget.classList.remove('drag-over', 'drag-over-after'); }
+function fxDrop(e, i, fixed) {
+  e.preventDefault();
+  if (fxDragFrom === null) return;
+  const from = fxDragFrom;
+  // The place among the steps; i = -1 is the empty "When it appears" card (the very start)
+  let to = (fixed ? i : (fxDropAfter(e, fixed) ? i : i - 1)) + 1;
+  if (to > from) to--;
+  fxDragFrom = null;
+  if (to === from) { renderEffectEditor(); return; }
+  fxEdit(ef => {
+    const [s] = ef.steps.splice(from, 1);
+    ef.steps.splice(Math.max(hasAppearStep(ef) ? 1 : 0, to), 0, s);
+  });
+  renderEffectEditor();
+}
+
 function fxRemoveStep(i) { fxEdit(e => e.steps.splice(i, 1)); renderEffectEditor(); }
 function fxMoveStep(i, d) { fxEdit(e => { const [s] = e.steps.splice(i, 1); e.steps.splice(i + d, 0, s); }); renderEffectEditor(); }
 function fxSetRepeat(v) { fxEdit(e => { e.repeat = +v; }); renderEffectEditor(); }
@@ -317,3 +365,8 @@ async function fxDelete(name) {
   await fxWrite(removeEffectFromFile(transformsAnim, name));
   notify(t('fx_deleted', name), 'ok');
 }
+
+// A grip pressed without dragging leaves its card as it was (so sliders inside don't drag it)
+document.addEventListener('mouseup', () => {
+  if (fxDragFrom === null) document.querySelectorAll('.fx-step[draggable="true"]').forEach(el => { el.draggable = false; });
+});

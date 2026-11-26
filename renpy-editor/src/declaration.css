@@ -276,3 +276,14 @@ main { padding: 16px 20px; }
 .fx-step-hint { font-size: 11.5px; color: var(--text3); }
 .fx-step.appear { border-left-color: var(--accent2, var(--accent)); background: color-mix(in srgb, var(--accent) 6%, var(--card-bg)); }
 .fx-step.appear .fx-step-n { background: var(--accent); color: var(--on-accent, #fff); }
+/* Step actions and dragging */
+.fx-step-acts { margin-left: auto; display: flex; gap: 4px; }
+.fx-act { width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text2); cursor: pointer; transition: background .12s, color .12s, border-color .12s; }
+.fx-act:hover:not(:disabled), .fx-act:focus-visible { border-color: var(--accent); color: var(--text); background: color-mix(in srgb, var(--accent) 10%, var(--bg)); outline: none; }
+.fx-act.danger:hover:not(:disabled), .fx-act.danger:focus-visible { border-color: var(--red); color: #fff; background: var(--red); }
+.fx-act:disabled { opacity: .35; cursor: default; }
+.fx-grip { display: grid; place-items: center; width: 22px; height: 30px; margin-left: -4px; color: var(--text3); cursor: grab; border-radius: 6px; }
+.fx-grip:hover { color: var(--text); background: var(--surface2); }
+.fx-step.dragging { opacity: .45; }
+.fx-step.drag-over { box-shadow: 0 -3px 0 var(--accent); }
+.fx-step.drag-over-after { box-shadow: 0 3px 0 var(--accent); }
