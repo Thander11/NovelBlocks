@@ -45,6 +45,8 @@
       "acp-agents.js",
       "console-window.js",
       "git.js",
+    "translations-main.js",
+    "translations-preload.js",
       "report.config.json",
       "src/**/*",
       "package.json",
