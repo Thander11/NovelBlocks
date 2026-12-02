@@ -26,7 +26,7 @@
   <p>Du kannst das jederzeit unter <a href="#settings">{{settings}}</a> → Ren'Py → <em>{{renpy_change_or_install}}</em> ändern.</p>
   <h3>Der Hauptbildschirm</h3>
   <ul>
-    <li><strong>Seitenleiste (links):</strong> die Bereiche des Editors (<em>{{map_button}}, {{nav_scenes}}, {{declarations}}, {{main_menu_button}}, {{gui_editor_title}}, {{menus_editor_title}}, {{tl_title}}</em>), die Projektaktionen (<em>{{open_project}}, {{new_project}}, {{game_settings}}, {{build_game}}</em>) und unten <em>{{launch_project}}</em>, dieses <em>{{manual}}</em> und die <em>{{settings}}</em> des Editors. Darunter steht der Ordner des geöffneten Projekts.</li>
+    <li><strong>Seitenleiste (links):</strong> die Bereiche des Editors (<em>{{map_button}}, {{nav_scenes}}, {{declarations}}</em>), die Gruppe <strong>{{nav_interface}}</strong> (<em>{{main_menu_button}}, {{gui_editor_title}}, {{menus_editor_title}}</em>), die Projektaktionen (<em>{{open_project}}, {{new_project}}, {{game_settings}}, {{tl_title}}, {{build_game}}</em>) und unten <em>{{launch_project}}</em>, dieses <em>{{manual}}</em> und die <em>{{settings}}</em> des Editors. Darunter steht der Ordner des geöffneten Projekts.</li>
     <li><strong>Kopfzeile:</strong> die aktive <code>.rpy</code>-Datei, das <em>{{target_label}}</em>, das Menü <em>{{panels_show}}</em> zur Auswahl der Bereiche, <em>{{clear_all}}</em> und <em>{{save_to_file}}</em>.</li>
     <li><strong>Arbeitsbereich:</strong> die Dateiliste, die Blockpalette, die Blockliste der Szene, die Szenenvorschau und die Codevorschau.</li>
   </ul>

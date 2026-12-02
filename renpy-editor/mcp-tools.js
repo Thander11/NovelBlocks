@@ -603,7 +603,7 @@ function buildWriteTools({ gamePathOrThrow, rpyFiles, resolveRpy, findLabel, cha
       annotations: READ_ONLY,
       handler: ({ language, status = 'pending', file, scene, offset = 0, limit = 100 }) => {
         const gp = gamePathOrThrow();
-        if (!tlLanguages(gp).includes(language)) throw new Error(`There is no language "${language}" in game/tl. The user adds languages from NovelBlocks (Languages).`);
+        if (!tlLanguages(gp).includes(language)) throw new Error(`There is no language "${language}" in game/tl. The user adds languages from NovelBlocks (Translate).`);
         let entries = tlEntries(gp, language).filter(e => (!file || e.file === file) && (!scene || (e.kind === 'dialogue' && e.id.replace(/_[0-9a-f]{8}(_\d+)?$/, '') === scene)));
         if (status === 'pending') entries = entries.filter(e => !Translations.isTranslated(e));
         else if (status === 'translated') entries = entries.filter(Translations.isTranslated);

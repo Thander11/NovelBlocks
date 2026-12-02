@@ -26,7 +26,7 @@
   <p>之後隨時可以在 <a href="#settings">{{settings}}</a> → Ren'Py → <em>{{renpy_change_or_install}}</em> 中變更。</p>
   <h3>主畫面</h3>
   <ul>
-    <li><strong>側邊欄（左側）：</strong>編輯器的各個部分（<em>{{map_button}}、{{nav_scenes}}、{{declarations}}、{{main_menu_button}}、{{gui_editor_title}}、{{menus_editor_title}}、{{tl_title}}</em>）、專案操作（<em>{{open_project}}、{{new_project}}、{{game_settings}}、{{build_game}}</em>），底部是<em>{{launch_project}}</em>、本<em>{{manual}}</em>和編輯器的<em>{{settings}}</em>。下方顯示目前開啟的專案資料夾。</li>
+    <li><strong>側邊欄（左側）：</strong>編輯器的各個部分（<em>{{map_button}}、{{nav_scenes}}、{{declarations}}</em>）、<strong>{{nav_interface}}</strong>群組（<em>{{main_menu_button}}、{{gui_editor_title}}、{{menus_editor_title}}</em>）、專案操作（<em>{{open_project}}、{{new_project}}、{{game_settings}}、{{tl_title}}、{{build_game}}</em>），底部是<em>{{launch_project}}</em>、本<em>{{manual}}</em>和編輯器的<em>{{settings}}</em>。下方顯示目前開啟的專案資料夾。</li>
     <li><strong>頂端列：</strong>目前的 <code>.rpy</code> 檔案、<em>{{target_label}}</em>、用來選擇面板的<em>{{panels_show}}</em>選單、<em>{{clear_all}}</em>和<em>{{save_to_file}}</em>。</li>
     <li><strong>工作區：</strong>檔案清單、區塊面板、場景的區塊清單、場景預覽和程式碼預覽。</li>
   </ul>

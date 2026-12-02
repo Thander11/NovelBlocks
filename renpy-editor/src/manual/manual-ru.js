@@ -26,7 +26,7 @@
   <p>Это можно изменить в любой момент: <a href="#settings">{{settings}}</a> → Ren'Py → <em>{{renpy_change_or_install}}</em>.</p>
   <h3>Главный экран</h3>
   <ul>
-    <li><strong>Боковая панель (слева):</strong> разделы редактора (<em>{{map_button}}, {{nav_scenes}}, {{declarations}}, {{main_menu_button}}, {{gui_editor_title}}, {{menus_editor_title}}, {{tl_title}}</em>), действия с проектом (<em>{{open_project}}, {{new_project}}, {{game_settings}}, {{build_game}}</em>) и внизу — <em>{{launch_project}}</em>, это <em>{{manual}}</em> и <em>{{settings}}</em> редактора. Под ними показана папка открытого проекта.</li>
+    <li><strong>Боковая панель (слева):</strong> разделы редактора (<em>{{map_button}}, {{nav_scenes}}, {{declarations}}</em>), группа <strong>{{nav_interface}}</strong> (<em>{{main_menu_button}}, {{gui_editor_title}}, {{menus_editor_title}}</em>), действия с проектом (<em>{{open_project}}, {{new_project}}, {{game_settings}}, {{tl_title}}, {{build_game}}</em>) и внизу — <em>{{launch_project}}</em>, это <em>{{manual}}</em> и <em>{{settings}}</em> редактора. Под ними показана папка открытого проекта.</li>
     <li><strong>Заголовок:</strong> активный файл <code>.rpy</code>, <em>{{target_label}}</em>, меню <em>{{panels_show}}</em> для выбора панелей, <em>{{clear_all}}</em> и <em>{{save_to_file}}</em>.</li>
     <li><strong>Рабочая область:</strong> список файлов, палитра блоков, список блоков сцены, предпросмотр сцены и предпросмотр кода.</li>
   </ul>

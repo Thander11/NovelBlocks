@@ -26,7 +26,7 @@
   <p>あとからいつでも <a href="#settings">{{settings}}</a> → Ren'Py → <em>{{renpy_change_or_install}}</em> で変更できます。</p>
   <h3>メイン画面</h3>
   <ul>
-    <li><strong>サイドバー（左）：</strong>エディターの各セクション（<em>{{map_button}}、{{nav_scenes}}、{{declarations}}、{{main_menu_button}}、{{gui_editor_title}}、{{menus_editor_title}}、{{tl_title}}</em>）、プロジェクトの操作（<em>{{open_project}}、{{new_project}}、{{game_settings}}、{{build_game}}</em>）、下部に<em>{{launch_project}}</em>、この<em>{{manual}}</em>、エディターの<em>{{settings}}</em>があります。その下に開いているプロジェクトのフォルダーが表示されます。</li>
+    <li><strong>サイドバー（左）：</strong>エディターの各セクション（<em>{{map_button}}、{{nav_scenes}}、{{declarations}}</em>）、<strong>{{nav_interface}}</strong>グループ（<em>{{main_menu_button}}、{{gui_editor_title}}、{{menus_editor_title}}</em>）、プロジェクトの操作（<em>{{open_project}}、{{new_project}}、{{game_settings}}、{{tl_title}}、{{build_game}}</em>）、下部に<em>{{launch_project}}</em>、この<em>{{manual}}</em>、エディターの<em>{{settings}}</em>があります。その下に開いているプロジェクトのフォルダーが表示されます。</li>
     <li><strong>ヘッダー：</strong>作業中の <code>.rpy</code> ファイル、<em>{{target_label}}</em>、表示するパネルを選ぶ<em>{{panels_show}}</em>メニュー、<em>{{clear_all}}</em>、<em>{{save_to_file}}</em>。</li>
     <li><strong>作業エリア：</strong>ファイル一覧、ブロックパレット、シーンのブロック一覧、シーンのプレビュー、コードのプレビュー。</li>
   </ul>

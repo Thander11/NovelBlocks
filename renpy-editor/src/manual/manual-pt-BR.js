@@ -26,7 +26,7 @@
   <p>Dá para mudar isso quando quiser em <a href="#settings">{{settings}}</a> → Ren'Py → <em>{{renpy_change_or_install}}</em>.</p>
   <h3>A tela principal</h3>
   <ul>
-    <li><strong>Barra lateral (esquerda):</strong> as seções do editor (<em>{{map_button}}, {{nav_scenes}}, {{declarations}}, {{main_menu_button}}, {{gui_editor_title}}, {{menus_editor_title}}, {{tl_title}}</em>), as ações do projeto (<em>{{open_project}}, {{new_project}}, {{game_settings}}, {{build_game}}</em>) e, embaixo, <em>{{launch_project}}</em>, este <em>{{manual}}</em> e as <em>{{settings}}</em> do editor. Logo abaixo aparece a pasta do projeto aberto.</li>
+    <li><strong>Barra lateral (esquerda):</strong> as seções do editor (<em>{{map_button}}, {{nav_scenes}}, {{declarations}}</em>), o grupo <strong>{{nav_interface}}</strong> (<em>{{main_menu_button}}, {{gui_editor_title}}, {{menus_editor_title}}</em>), as ações do projeto (<em>{{open_project}}, {{new_project}}, {{game_settings}}, {{tl_title}}, {{build_game}}</em>) e, embaixo, <em>{{launch_project}}</em>, este <em>{{manual}}</em> e as <em>{{settings}}</em> do editor. Logo abaixo aparece a pasta do projeto aberto.</li>
     <li><strong>Cabeçalho:</strong> o arquivo <code>.rpy</code> ativo, o <em>{{target_label}}</em>, o menu <em>{{panels_show}}</em> para escolher os painéis, <em>{{clear_all}}</em> e <em>{{save_to_file}}</em>.</li>
     <li><strong>Área de trabalho:</strong> a lista de arquivos, a paleta de blocos, a lista de blocos da cena, a pré-visualização da cena e a do código.</li>
   </ul>

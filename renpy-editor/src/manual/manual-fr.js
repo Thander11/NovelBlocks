@@ -26,7 +26,7 @@
   <p>Tu peux le changer à tout moment dans <a href="#settings">{{settings}}</a> → Ren'Py → <em>{{renpy_change_or_install}}</em>.</p>
   <h3>L'écran principal</h3>
   <ul>
-    <li><strong>Barre latérale (à gauche) :</strong> les sections de l'éditeur (<em>{{map_button}}, {{nav_scenes}}, {{declarations}}, {{main_menu_button}}, {{gui_editor_title}}, {{menus_editor_title}}, {{tl_title}}</em>), les actions du projet (<em>{{open_project}}, {{new_project}}, {{game_settings}}, {{build_game}}</em>) et, en bas, <em>{{launch_project}}</em>, ce <em>{{manual}}</em> et les <em>{{settings}}</em> de l'éditeur. Le dossier du projet ouvert s'affiche en dessous.</li>
+    <li><strong>Barre latérale (à gauche) :</strong> les sections de l'éditeur (<em>{{map_button}}, {{nav_scenes}}, {{declarations}}</em>), le groupe <strong>{{nav_interface}}</strong> (<em>{{main_menu_button}}, {{gui_editor_title}}, {{menus_editor_title}}</em>), les actions du projet (<em>{{open_project}}, {{new_project}}, {{game_settings}}, {{tl_title}}, {{build_game}}</em>) et, en bas, <em>{{launch_project}}</em>, ce <em>{{manual}}</em> et les <em>{{settings}}</em> de l'éditeur. Le dossier du projet ouvert s'affiche en dessous.</li>
     <li><strong>En-tête :</strong> le fichier <code>.rpy</code> actif, le <em>{{target_label}}</em>, le menu <em>{{panels_show}}</em> pour choisir les panneaux, <em>{{clear_all}}</em> et <em>{{save_to_file}}</em>.</li>
     <li><strong>Zone de travail :</strong> la liste des fichiers, la palette de blocs, la liste des blocs de la scène, l'aperçu de la scène et l'aperçu du code.</li>
   </ul>

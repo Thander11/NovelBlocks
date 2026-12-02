@@ -26,7 +26,7 @@
   <p>You can change it any time in <a href="#settings">Settings</a> → Ren'Py → <em>Change or install</em>.</p>
   <h3>The main screen</h3>
   <ul>
-    <li><strong>Sidebar (left):</strong> the editor's sections (<em>Map, Scenes, Declarations, Main menu, Game interface, Game menus, Languages</em>), the project actions (<em>Open project folder, New project, Game settings, Build game</em>) and, at the bottom, <em>Launch game</em>, this <em>Manual</em> and the editor's <em>Settings</em>. The open project's folder appears underneath.</li>
+    <li><strong>Sidebar (left):</strong> the editor's sections (<em>Map, Scenes, Declarations</em>), the <strong>Interface</strong> group (<em>Main menu, Game interface, Game menus</em>), the project actions (<em>Open project folder, New project, Game settings, Translate, Build game</em>) and, at the bottom, <em>Launch game</em>, this <em>Manual</em> and the editor's <em>Settings</em>. The open project's folder appears underneath.</li>
     <li><strong>Header:</strong> the active <code>.rpy</code> file, the <em>Target label</em>, the <em>Show</em> menu to choose which panels to see, <em>Clear all</em> and <em>Save to file</em>.</li>
     <li><strong>Work area:</strong> the file list, the block palette, the scene's block list, the scene preview and the code preview.</li>
   </ul>

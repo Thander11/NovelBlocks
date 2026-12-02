@@ -26,7 +26,7 @@
   <p>Puedes cambiarlo cuando quieras en <a href="#settings">Ajustes</a> → Ren'Py → <em>Cambiar o instalar</em>.</p>
   <h3>La pantalla principal</h3>
   <ul>
-    <li><strong>Barra lateral (izquierda):</strong> las secciones del editor (<em>Mapa, Escenas, Declaraciones, Menú principal, Interfaz del juego, Menús del juego, Idiomas</em>), las acciones del proyecto (<em>Abrir carpeta del proyecto, Nuevo proyecto, Ajustes del juego, Compilar juego</em>) y, abajo, <em>Iniciar juego</em>, este <em>Manual</em> y los <em>Ajustes</em> del editor. Debajo aparece la carpeta del proyecto abierto.</li>
+    <li><strong>Barra lateral (izquierda):</strong> las secciones del editor (<em>Mapa, Escenas, Declaraciones</em>), el grupo <strong>Interfaz</strong> (<em>Menú principal, Interfaz del juego, Menús del juego</em>), las acciones del proyecto (<em>Abrir carpeta del proyecto, Nuevo proyecto, Ajustes del juego, Traducir, Compilar juego</em>) y, abajo, <em>Iniciar juego</em>, este <em>Manual</em> y los <em>Ajustes</em> del editor. Debajo aparece la carpeta del proyecto abierto.</li>
     <li><strong>Cabecera:</strong> el archivo <code>.rpy</code> activo, el <em>Label destino</em>, el menú <em>Mostrar</em> para elegir qué paneles ver, <em>Limpiar todo</em> y <em>Guardar en archivo</em>.</li>
     <li><strong>Zona de trabajo:</strong> la lista de archivos, la paleta de bloques, la lista de bloques de la escena, la vista previa de la escena y la vista previa del código.</li>
   </ul>
