@@ -329,6 +329,31 @@ async function changeLanguage(lang) {
 // ═══════════════════════════════════════════════════════════════════
 // PROJECT
 // ═══════════════════════════════════════════════════════════════════
+// ── Tutorial: played with Ren'Py, or opened in the editor to see how it's made ──
+async function openTutorial() {
+  const r = await showDialog({
+    title: t('tut_title'), message: t('tut_message'),
+    // (only in Spanish for now)
+    detail: currentLang !== 'es' ? t('tut_spanish_only') : '',
+    buttons: [t('tut_play'), t('tut_open'), t('cancel')], defaultId: 0, cancelId: 2
+  });
+  if (r === 0) {
+    const res = await window.api.tutorialPlay();
+    notify(res.ok ? t('tut_playing') : t('tut_error'), res.ok ? 'ok' : 'err');
+  } else if (r === 1) {
+    const folder = await window.api.tutorialFolder();
+    const opened = folder && await window.api.openProjectPath(folder);
+    if (!opened) { notify(t('tut_error'), 'err'); return; }
+    gamePath = opened;
+    await loadProjectData();
+    renderAssetBrowser();
+    renderBlocks();
+    updateCodePreview();
+    setStatus(gamePath, 'ok');
+    notify(t('tut_opened'), 'ok');
+  }
+}
+
 async function openProjectFolder() {
   const result = await window.api.selectProjectFolder();
   if (!result) return;

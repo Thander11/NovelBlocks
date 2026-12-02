@@ -23,6 +23,13 @@
   "productName": "NovelBlocks",
   "author": "Thander",
   "build": {
+    "extraResources": [
+      {
+        "from": "tutorial",
+        "to": "tutorial",
+        "filter": ["**/*", "!**/*.rpyc", "!**/*.rpymc", "!log.txt", "!traceback.txt", "!**/cache/**", "!**/saves/**"]
+      }
+    ],
     "appId": "com.thander.novelblocks",
     "productName": "NovelBlocks",
     "artifactName": "NovelBlocks-Setup-${version}.${ext}",

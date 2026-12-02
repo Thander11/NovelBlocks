@@ -754,6 +754,43 @@ ipcMain.handle('select-project-folder', async () => {
   return openProjectAt(result.filePaths[0]);
 });
 
+// ═══════════════════════════════════════════════════════════════════
+// TUTORIAL — a novel made with NovelBlocks that teaches NovelBlocks
+// (tutorial/, in the installed app resources/tutorial). Ren'Py writes
+// next to the scripts, so it's played and opened from a copy in the
+// user's data folder, made again when the tutorial changes.
+// ═══════════════════════════════════════════════════════════════════
+function tutorialSource() {
+  return app.isPackaged ? path.join(process.resourcesPath, 'tutorial') : path.join(__dirname, 'tutorial');
+}
+function tutorialFolder() {
+  const src = tutorialSource();
+  const dest = path.join(app.getPath('userData'), 'tutorial');
+  const stampFile = path.join(dest, '.novelblocks-tutorial');
+  const hash = crypto.createHash('sha1').update(app.getVersion());
+  for (const f of fs.readdirSync(path.join(src, 'game')).filter(f => f.endsWith('.rpy')).sort()) hash.update(fs.readFileSync(path.join(src, 'game', f)));
+  const stamp = hash.digest('hex');
+  let current = '';
+  try { current = fs.readFileSync(stampFile, 'utf-8'); } catch (e) { /* first time */ }
+  if (current !== stamp) {
+    fs.rmSync(path.join(dest, 'game'), { recursive: true, force: true });
+    fs.cpSync(src, dest, { recursive: true, filter: (s) => !/\.rpyc$|[\\/](cache|saves)([\\/]|$)|log\.txt$|traceback\.txt$/.test(s) });
+    fs.writeFileSync(stampFile, stamp);
+  }
+  return dest;
+}
+ipcMain.handle('tutorial-folder', () => {
+  try { return tutorialFolder(); } catch (e) { return null; }
+});
+ipcMain.handle('tutorial-play', async () => {
+  const renpy = await ensureRenpyExecutablePath();
+  if (!renpy || !fs.existsSync(renpy)) return { ok: false, error: 'no-renpy' };
+  try {
+    spawn(renpy, [tutorialFolder()], { detached: true, stdio: 'ignore' }).unref();
+    return { ok: true };
+  } catch (e) { return { ok: false, error: 'launch-failed', message: e.message }; }
+});
+
 // ── A project by its folder (e.g. one just cloned from GitHub) ──
 ipcMain.handle('open-project-path', (_, folder) => folder && fs.existsSync(folder) ? openProjectAt(folder) : null);
 
@@ -2067,6 +2104,34 @@ function sendProjectProgress(step) {
   if (mainWindow) mainWindow.webContents.send('project-creation-progress', step);
 }
 
+// The launcher's name for the editor's language (its folder in launcher/game/tl); English needs none
+const LAUNCHER_LANGUAGES = { es: 'spanish', de: 'german', fr: 'french', it: 'italian', 'pt-BR': 'portuguese', ru: 'russian', 'zh-CN': 'schinese', 'zh-TW': 'tchinese', ja: 'japanese' };
+
+// Ren'Py's own texts (Yes, No, confirmations…) in that language, as the launcher's
+// "update_renpy_strings_common" leaves them: in game/tl/None for the project's language
+async function addCommonStrings(renpyExecutable, projectDir, launcherLanguage) {
+  const sdkDir = path.dirname(renpyExecutable);
+  // The launcher's translations of that language, in all its files (common.rpy, gui.rpy, error.rpy…)
+  const dir = path.join(sdkDir, 'launcher', 'game', 'tl', launcherLanguage);
+  let files = [];
+  try { files = fs.readdirSync(dir).filter(f => f.endsWith('.rpy')); } catch (e) { return; }
+  const Translations = require('./src/translations');
+  const strings = {};
+  for (const f of files) {
+    for (const e of Translations.parseTlFile(fs.readFileSync(path.join(dir, f), 'utf-8')).entries) {
+      if (e.kind === 'string' && Translations.isTranslated(e)) strings[e.original] = e.translation;
+    }
+  }
+  const json = path.join(app.getPath('temp'), `novelblocks-strings-${Date.now()}.json`);
+  fs.writeFileSync(json, JSON.stringify(strings), 'utf-8');
+  try {
+    await runProcess(renpyExecutable, [projectDir, 'translate', 'None', '--common-only', '--strings-only', '--max-priority', '399', '--no-todo'], { cwd: sdkDir });
+    await runProcess(renpyExecutable, [projectDir, 'merge_strings', 'None', json], { cwd: sdkDir });
+  } finally {
+    try { fs.rmSync(json, { force: true }); } catch (e) { /* temp */ }
+  }
+}
+
 // ── Create a new project the same way the Ren'Py launcher does, then add the editor files ──
 // opts: { name, width, height, accent, boring, light }
 ipcMain.handle('create-renpy-project', async (_, opts) => {
@@ -2107,6 +2172,9 @@ ipcMain.handle('create-renpy-project', async (_, opts) => {
     '--template', templateDir
   ];
   if (opts.light) genArgs.push('--light');
+  // In the editor's language, as the launcher makes them in its own
+  const launcherLanguage = LAUNCHER_LANGUAGES[opts.language || settings.language];
+  if (launcherLanguage && fs.existsSync(path.join(launcherDir, 'game', 'tl', launcherLanguage))) genArgs.push('--language', launcherLanguage);
   const gen = await runProcess(renpyExecutable, genArgs, { cwd: sdkDir });
   const gamePath = path.join(projectDir, 'game');
   if (gen.code !== 0 || !fs.existsSync(path.join(gamePath, 'options.rpy'))) {
@@ -2119,6 +2187,7 @@ ipcMain.handle('create-renpy-project', async (_, opts) => {
     cwd: sdkDir, env: { ...process.env, RENPY_VARIANT: 'small phone' }
   });
   await runProcess(renpyExecutable, [projectDir, 'gui_images'], { cwd: sdkDir });
+  if (launcherLanguage) await addCommonStrings(renpyExecutable, projectDir, launcherLanguage);
 
   // 3. Add the files and folders used by this editor and open the project
   sendProjectProgress('editor-files');

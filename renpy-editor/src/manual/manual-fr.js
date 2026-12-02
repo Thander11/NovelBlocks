@@ -9,6 +9,7 @@
   <h2>Bienvenue</h2>
   <p>NovelBlocks est un éditeur visuel pour créer des visual novels avec <a href="https://www.renpy.org" target="_blank" rel="noopener">Ren'Py</a>. Au lieu d'écrire tout le code à la main, tu construis chaque scène avec des <strong>blocs</strong> (dialogues, changements de décor, personnages qui entrent et sortent, choix…) et l'éditeur écrit le code Ren'Py pour toi. Le code reste toujours visible si tu le souhaites, et tu peux le modifier directement.</p>
   <p>L'éditeur travaille sur les fichiers de ton projet Ren'Py : ce que tu enregistres ici est un projet normal, que tu peux aussi ouvrir avec le lanceur de Ren'Py ou n'importe quel éditeur de texte.</p>
+  <p><strong>Vous débutez ?</strong> Cliquez sur <em>{{tut_button}}</em> dans la barre latérale : c'est un visual novel fait avec NovelBlocks où le professeur Sloth vous demande ce que vous voulez savoir et vous l'explique. Vous pouvez y jouer, ou l'ouvrir dans l'éditeur pour voir comment chaque partie est faite (pour l'instant en espagnol uniquement).</p>
   <div class="man-note"><strong>Mots du code.</strong> Les noms qui viennent du code de Ren'Py (<code>label</code>, <code>jump</code>, <code>call</code>, <code>Solid</code>…) restent identiques dans toutes les langues, pour correspondre à ce que tu vois dans le code.</div>
   <p>NovelBlocks est un outil indépendant et non officiel : il n'est ni affilié ni approuvé par le projet Ren'Py. Les crédits et licences se trouvent dans <em>Paramètres → À propos et crédits</em>.</p>
 </section>

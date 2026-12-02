@@ -123,6 +123,8 @@ contextBridge.exposeInMainWorld('api', {
   onSettingsChanged: (cb) => ipcRenderer.on('settings-changed', (_, s) => cb(s)),
   onFileChanged: (cb) => ipcRenderer.on('file-changed', (_, filename) => cb(filename)),
   openProjectPath: (folder) => ipcRenderer.invoke('open-project-path', folder),
+  tutorialFolder: () => ipcRenderer.invoke('tutorial-folder'),
+  tutorialPlay: () => ipcRenderer.invoke('tutorial-play'),
   // Git and GitHub (git.js): git(name, ...args) calls 'git-<name>'
   git: (name, ...args) => GIT_CALLS.includes(name) ? ipcRenderer.invoke('git-' + name, ...args) : Promise.reject(new Error('unknown git call')),
   onGitProgress: (cb) => ipcRenderer.on('git-progress', (_, p) => cb(p)),

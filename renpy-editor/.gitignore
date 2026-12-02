@@ -23,6 +23,15 @@ desktop.ini
 # Ajustes locales del editor (se generan automáticamente en cada PC)
 settings.json
 
+# Lo que Ren'Py crea al jugar o comprobar el tutorial
+tutorial/log.txt
+tutorial/traceback.txt
+tutorial/errors.txt
+tutorial/game/cache/
+tutorial/game/saves/
+tutorial/**/*.rpyc
+tutorial/**/*.rpymc
+
 # Archivos temporales
 tmp/
 *.tmp
