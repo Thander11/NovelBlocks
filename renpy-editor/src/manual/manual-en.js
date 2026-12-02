@@ -26,7 +26,7 @@
   <p>You can change it any time in <a href="#settings">Settings</a> → Ren'Py → <em>Change or install</em>.</p>
   <h3>The main screen</h3>
   <ul>
-    <li><strong>Sidebar (left):</strong> the editor's sections (<em>Map, Scenes, Declarations, Main menu, Game interface, Game menus</em>), the project actions (<em>Open project folder, New project, Game settings, Build game</em>) and, at the bottom, <em>Launch game</em>, this <em>Manual</em> and the editor's <em>Settings</em>. The open project's folder appears underneath.</li>
+    <li><strong>Sidebar (left):</strong> the editor's sections (<em>Map, Scenes, Declarations, Main menu, Game interface, Game menus, Languages</em>), the project actions (<em>Open project folder, New project, Game settings, Build game</em>) and, at the bottom, <em>Launch game</em>, this <em>Manual</em> and the editor's <em>Settings</em>. The open project's folder appears underneath.</li>
     <li><strong>Header:</strong> the active <code>.rpy</code> file, the <em>Target label</em>, the <em>Show</em> menu to choose which panels to see, <em>Clear all</em> and <em>Save to file</em>.</li>
     <li><strong>Work area:</strong> the file list, the block palette, the scene's block list, the scene preview and the code preview.</li>
   </ul>
@@ -218,6 +218,31 @@
   <p><strong>Each button on its own.</strong> In the navigation and the quick menu, click a button (or its pencil in the list) to edit it alone: its text, turning it into an <strong>image</strong> (normal and on hover, with its size), its own text style and background, and <strong>{{gm_btn_own_position}}</strong>. Drag a button in the preview and it leaves the group: it stays where you drop it, so each one can go anywhere. To move the whole group, use the handle that shows at its corner (or drag the space between buttons). Untick <strong>{{gm_btn_own_position}}</strong> to put a button back in its group. Whatever you don't change in a button stays as in the rest of the group.</p>
   <p>In <strong>{{gm_section_global}}</strong> ({{gui_tab_common}} tab) you choose the <strong>transitions</strong> when opening, switching and closing menus, the <strong>sounds</strong> of every button and your own <strong>mouse cursor</strong>.</p>
   <p>All of it is saved in <code>game/game_menus_custom.rpy</code>, like the main menu in <code>main_menu_custom.rpy</code>. Your <code>screens.rpy</code> is not changed: when needed (moving the slots, putting the navigation in a row, renaming buttons…), the file holds a copy of that screen of your project with the change. Delete the file and the usual menus come back. If a screen of your <code>screens.rpy</code> has been changed a lot, the editor says so and leaves that part alone.</p>
+</section>
+
+<section id="languages">
+  <h2>{{tl_title}}</h2>
+  <p>Publish the novel in other languages with Ren'Py's translation system. You write the scenes in one language, the original, and each language you add keeps its translated texts in <code>game/tl/&lt;language&gt;/</code>. Whatever is not translated shows in the original, so you can publish even with something missing.</p>
+  <ol>
+    <li><strong>{{tl_add}}:</strong> pick the language and Ren'Py prepares every text of the novel for translating (it takes a few seconds). Ren'Py's own texts (Yes, No, notices…) are filled in by themselves when the SDK has them in that language.</li>
+    <li><strong>Translate in the list:</strong> the original on the left and the translation on the right. Filter by <em>{{tl_filter_pending}}</em>, <em>{{tl_filter_done}}</em> or <em>{{tl_filter_all}}</em>, pick a part (each scene, or <em>{{tl_strings}}</em>) or search a text. Press <em>{{mm_save}}</em> to write it.</li>
+    <li><strong>{{tl_update}}:</strong> when you change the story, it adds the new lines. Lines you edited become <em>{{tl_filter_old}}</em>: when you translate the new version, the editor offers the earlier translation if they are alike, and then you can delete the old ones.</li>
+    <li><strong>{{tl_test}}:</strong> opens the game straight in that language.</li>
+  </ol>
+  <h3>Help with translating</h3>
+  <ul>
+    <li><strong>{{tl_export}}</strong> makes a table (CSV) that opens in Excel, LibreOffice or Google Sheets, for a translator. With <strong>{{tl_import}}</strong> the translations of the <em>translation</em> column go into the list for you to check before saving.</li>
+    <li><strong>{{tl_ai}}</strong> asks the agent of the AI chat to translate what is pending (or the chosen scene) with NovelBlocks' tools. Every change is logged and can be undone.</li>
+  </ul>
+  <h3>{{tl_settings}}</h3>
+  <ul>
+    <li><strong>{{tl_source}}</strong>: the language you write the novel in.</li>
+    <li><strong>{{tl_selector}}</strong>: adds to Preferences a group of buttons to change the language, with the name you choose for each.</li>
+    <li><strong>{{tl_start}}</strong>: the original, the player's system language (if translated) or a given one. Only the first time: afterwards the game remembers the player's choice.</li>
+    <li><strong>{{tl_font}}</strong> per language: Chinese, Japanese or Korean need a font with their characters.</li>
+    <li><strong>{{tl_names}}</strong>: Ren'Py only translates names written as <code>Character(_("Name"))</code>; a button prepares the ones you have, and new characters are made that way.</li>
+  </ul>
+  <p>These settings are saved in <code>game/languages_custom.rpy</code>; your <code>screens.rpy</code> is not changed.</p>
 </section>
 
 <section id="game-settings">

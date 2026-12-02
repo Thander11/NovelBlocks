@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <title>NovelBlocks</title>
+  <link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="declaration.css">
+  <link rel="stylesheet" href="translations.css">
+  <link rel="stylesheet" href="dialog.css">
+</head>
+<body>
+  <header class="tl-header">
+    <h1 data-i18n="tl_title">Idiomas</h1>
+    <span id="tl-dirty" class="tl-dirty" data-i18n="mm_unsaved">Cambios sin guardar</span>
+    <div class="tl-header-actions">
+      <button class="btn btn-secondary" id="tl-settings-btn" onclick="toggleSettings()"><span class="icon" data-icon="settings" data-icon-size="13"></span><span data-i18n="tl_settings">Ajustes de idiomas</span></button>
+      <button class="btn btn-secondary" id="tl-discard" onclick="discardChanges()" disabled><span data-i18n="discard_changes">Cancelar cambios</span></button>
+      <button class="btn btn-primary" onclick="saveAll()"><span class="icon" data-icon="save" data-icon-size="15"></span><span data-i18n="mm_save">Guardar</span></button>
+    </div>
+  </header>
+
+  <div class="tl-layout">
+    <!-- Languages and the scenes of the selected one -->
+    <aside class="tl-side">
+      <div class="tl-side-title" data-i18n="tl_languages">Idiomas de la novela</div>
+      <div id="tl-langs"></div>
+      <button class="btn btn-secondary btn-sm tl-add" onclick="toggleAddLanguage()"><span class="icon" data-icon="plus" data-icon-size="13"></span><span data-i18n="tl_add">Añadir idioma</span></button>
+      <div id="tl-add-box" class="tl-add-box" hidden></div>
+      <div class="tl-side-title" data-i18n="tl_parts">Partes</div>
+      <div id="tl-groups"></div>
+    </aside>
+
+    <!-- The texts of the language -->
+    <main class="tl-main" id="tl-main">
+      <div id="tl-empty" class="tl-empty" hidden></div>
+      <div id="tl-work">
+        <div class="tl-toolbar">
+          <div class="tl-filters" role="tablist" id="tl-filters"></div>
+          <input class="form-input tl-search" id="tl-search" type="search" data-i18n-placeholder="tl_search" placeholder="Buscar…" oninput="onSearch()">
+        </div>
+        <div class="tl-actions">
+          <button class="btn btn-secondary btn-sm" onclick="updateFromStory()"><span class="icon" data-icon="history" data-icon-size="13"></span><span data-i18n="tl_update">Actualizar con la historia</span></button>
+          <button class="btn btn-secondary btn-sm" onclick="testInLanguage()"><span class="icon" data-icon="play" data-icon-size="11"></span><span data-i18n="tl_test">Probar en este idioma</span></button>
+          <button class="btn btn-secondary btn-sm" onclick="exportCsv()"><span class="icon" data-icon="external" data-icon-size="13"></span><span data-i18n="tl_export">Exportar para traducir</span></button>
+          <button class="btn btn-secondary btn-sm" onclick="importCsv()"><span class="icon" data-icon="folder-open" data-icon-size="13"></span><span data-i18n="tl_import">Importar traducción</span></button>
+          <button class="btn btn-secondary btn-sm tl-ai" onclick="translateWithAi()"><span class="icon" data-icon="message" data-icon-size="13"></span><span data-i18n="tl_ai">Traducir con IA</span></button>
+        </div>
+        <div class="tl-status" id="tl-status"></div>
+        <div class="tl-list" id="tl-list"></div>
+      </div>
+      <div id="tl-settings" class="tl-settings" hidden></div>
+    </main>
+  </div>
+
+  <div id="notif" class="notification"></div>
+
+  <script src="theme.js"></script>
+  <script src="icons.js"></script>
+  <script src="dialog.js"></script>
+  <script src="translations.js"></script>
+  <script src="translations-renderer.js"></script>
+</body>
+</html>

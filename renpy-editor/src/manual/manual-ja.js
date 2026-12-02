@@ -26,7 +26,7 @@
   <p>あとからいつでも <a href="#settings">{{settings}}</a> → Ren'Py → <em>{{renpy_change_or_install}}</em> で変更できます。</p>
   <h3>メイン画面</h3>
   <ul>
-    <li><strong>サイドバー（左）：</strong>エディターの各セクション（<em>{{map_button}}、{{nav_scenes}}、{{declarations}}、{{main_menu_button}}、{{gui_editor_title}}、{{menus_editor_title}}</em>）、プロジェクトの操作（<em>{{open_project}}、{{new_project}}、{{game_settings}}、{{build_game}}</em>）、下部に<em>{{launch_project}}</em>、この<em>{{manual}}</em>、エディターの<em>{{settings}}</em>があります。その下に開いているプロジェクトのフォルダーが表示されます。</li>
+    <li><strong>サイドバー（左）：</strong>エディターの各セクション（<em>{{map_button}}、{{nav_scenes}}、{{declarations}}、{{main_menu_button}}、{{gui_editor_title}}、{{menus_editor_title}}、{{tl_title}}</em>）、プロジェクトの操作（<em>{{open_project}}、{{new_project}}、{{game_settings}}、{{build_game}}</em>）、下部に<em>{{launch_project}}</em>、この<em>{{manual}}</em>、エディターの<em>{{settings}}</em>があります。その下に開いているプロジェクトのフォルダーが表示されます。</li>
     <li><strong>ヘッダー：</strong>作業中の <code>.rpy</code> ファイル、<em>{{target_label}}</em>、表示するパネルを選ぶ<em>{{panels_show}}</em>メニュー、<em>{{clear_all}}</em>、<em>{{save_to_file}}</em>。</li>
     <li><strong>作業エリア：</strong>ファイル一覧、ブロックパレット、シーンのブロック一覧、シーンのプレビュー、コードのプレビュー。</li>
   </ul>
@@ -218,6 +218,31 @@
   <p><strong>ボタンを 1 つずつ。</strong>ナビゲーションとクイックメニューでは、ボタン（またはリストの鉛筆）をクリックするとそのボタンだけを編集できます：文字、<strong>画像</strong>への置き換え（通常とホバー時、サイズ付き）、独自の文字スタイルと背景、そして<strong>{{gm_btn_own_position}}</strong>。プレビューでボタンをドラッグするとグループから外れ、離した場所に残ります。こうして 1 つずつ好きな場所に置けます。グループ全体を動かすには、角に出るハンドルを使います（ボタンの間の隙間をドラッグしても動きます）。<strong>{{gm_btn_own_position}}</strong>のチェックを外すとボタンはグループに戻ります。ボタンで変えない部分は、グループのほかのボタンと同じです。</p>
   <p><strong>{{gm_section_global}}</strong>（{{gui_tab_common}}タブ）では、メニューを開く・切り替える・閉じるときの<strong>トランジション</strong>、すべてのボタンの<strong>効果音</strong>、自分の<strong>マウスカーソル</strong>を選べます。</p>
   <p>すべて <code>game/game_menus_custom.rpy</code> に保存されます（メインメニューの <code>main_menu_custom.rpy</code> と同じ仕組み）。<code>screens.rpy</code> は変更しません。必要なとき（スロットの移動、ナビゲーションを横並びにする、ボタン名の変更…）は、プロジェクトのその画面のコピーに変更を加えて入れます。ファイルを削除するといつものメニューに戻ります。<code>screens.rpy</code> の画面が大きく変更されている場合は、エディターがそれを知らせ、その部分には手を付けません。</p>
+</section>
+
+<section id="languages">
+  <h2>{{tl_title}}</h2>
+  <p>Ren'Py の翻訳システムで、ノベルを他の言語でも公開できます。シーンは 1 つの言語（原文）で書き、追加した言語ごとに翻訳文が <code>game/tl/&lt;言語&gt;/</code> に保存されます。未翻訳の部分は原文で表示されるので、途中でも公開できます。</p>
+  <ol>
+    <li><strong>{{tl_add}}：</strong>言語を選ぶと、Ren'Py がノベルのすべての文章を翻訳できる状態にします（数秒かかります）。Ren'Py 自身の文章（はい、いいえ、お知らせ…）は、SDK にその言語があれば自動で入ります。</li>
+    <li><strong>リストで翻訳：</strong>左が原文、右が翻訳です。「{{tl_filter_pending}}」「{{tl_filter_done}}」「{{tl_filter_all}}」で絞り込み、パート（各シーンや「{{tl_strings}}」）を選んだり、文章を検索したりできます。「{{mm_save}}」で書き込みます。</li>
+    <li><strong>{{tl_update}}：</strong>ストーリーを変えたら、新しいセリフを追加します。編集したセリフは「{{tl_filter_old}}」になります。新しい版を翻訳するとき、似ていれば以前の翻訳を提案し、その後古いものを削除できます。</li>
+    <li><strong>{{tl_test}}：</strong>その言語でゲームを直接開きます。</li>
+  </ol>
+  <h3>翻訳のための機能</h3>
+  <ul>
+    <li><strong>{{tl_export}}</strong>は、Excel、LibreOffice、Google スプレッドシートで開ける表（CSV）を翻訳者向けに作ります。<strong>{{tl_import}}</strong>で「translation」列の翻訳がリストに入り、保存前に確認できます。</li>
+    <li><strong>{{tl_ai}}</strong>は、AI チャットのエージェントに、未翻訳の部分（または選んだシーン）を NovelBlocks のツールで翻訳するよう頼みます。変更はすべて記録され、元に戻せます。</li>
+  </ul>
+  <h3>{{tl_settings}}</h3>
+  <ul>
+    <li><strong>{{tl_source}}</strong>：ノベルを書いている言語。</li>
+    <li><strong>{{tl_selector}}</strong>：設定画面に言語を切り替えるボタンのグループを追加します。各言語の名前は自由に決められます。</li>
+    <li><strong>{{tl_start}}</strong>：原文、プレイヤーのシステムの言語（翻訳があれば）、または特定の言語。最初だけで、その後はプレイヤーの選択を覚えます。</li>
+    <li>言語ごとの<strong>{{tl_font}}</strong>：中国語・日本語・韓国語には、その文字を含むフォントが必要です。</li>
+    <li><strong>{{tl_names}}</strong>：Ren'Py が翻訳するのは <code>Character(_("名前"))</code> と書かれた名前だけです。ボタン 1 つで既存の名前を準備でき、新しいキャラクターは最初からこの形で作られます。</li>
+  </ul>
+  <p>これらの設定は <code>game/languages_custom.rpy</code> に保存され、<code>screens.rpy</code> は変更しません。</p>
 </section>
 
 <section id="game-settings">

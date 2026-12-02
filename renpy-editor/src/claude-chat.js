@@ -547,6 +547,14 @@ function openClaudeChat() {
   setTimeout(() => document.getElementById('chat-input')?.focus(), 100);
 }
 
+// Another window asks the AI something (e.g. "Translate with AI" in Languages): it is sent
+// now, or left in the box when a reply is still coming
+window.api.onExternalChatPrompt?.((text) => {
+  openClaudeChat();
+  if (!chatBusy) sendChat(text);
+  else { const input = document.getElementById('chat-input'); input.value = text; autosizeChatInput(); }
+});
+
 window.api.onClaudeChatEvent(onChatEvent);
 window.api.onClaudeChatPermission(onChatPermission);
 window.api.onClaudeChange(onChatChange);

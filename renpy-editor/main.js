@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, protocol, net, Menu, shell, session, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, protocol, net, Menu, shell, session, nativeImage, webContents } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -11,6 +11,7 @@ const { setupUpdates } = require('./updater');
 const { setupAndroid } = require('./android');
 const { setupClaudeChat } = require('./claude-chat');
 const { setupGit } = require('./git');
+const { setupTranslations } = require('./translations-main');
 const CharactersFile = require('./src/characters-file');
 
 let mainWindow = null;
@@ -18,7 +19,7 @@ let declWindow = null;
 let closeConfirmed = false;  // set once the page has checked the editors for unsaved changes
 
 // Editors shown as <webview> screens of the main window, with the preload each one uses
-const EMBEDDED_EDITORS = { 'main-menu.html': 'main-menu-preload.js', 'gui-editor.html': 'gui-editor-preload.js' };
+const EMBEDDED_EDITORS = { 'main-menu.html': 'main-menu-preload.js', 'gui-editor.html': 'gui-editor-preload.js', 'translations.html': 'translations-preload.js' };
 let currentGamePath = '';
 let settings = {
   theme: 'dark',
@@ -141,6 +142,15 @@ app.whenReady().then(() => {
     getWindow: () => mainWindow,
     getProjectRoot: () => currentGamePath ? getProjectRootFromGamePath(currentGamePath) : '',
     onFilesChanged: () => { if (mainWindow) mainWindow.webContents.send('git-files-changed'); }
+  });
+  // Languages: translations of the novel (src/translations-renderer.js)
+  setupTranslations({
+    ipcMain, dialog, mt,
+    getWindow: () => mainWindow,
+    getGamePath: () => currentGamePath,
+    getProjectRoot: () => currentGamePath ? getProjectRootFromGamePath(currentGamePath) : '',
+    ensureRenpy: ensureRenpyExecutablePath,
+    renpyCommand: renpyBuildCommand
   });
   setupAndroid({
     getWindow: () => mainWindow,
@@ -2455,7 +2465,9 @@ const mcpOptions = {
   instructions: MCP_INSTRUCTIONS,
   tools: buildMcpTools({
     getGamePath: () => currentGamePath, askRenderer, readGameInfo: () => readGameInfo() || {},
-    changes: claudeChanges, saveGameInfo, renderSceneImage, launchGame: launchRenpyProject
+    changes: claudeChanges, saveGameInfo, renderSceneImage, launchGame: launchRenpyProject,
+    // The Languages window shows what the AI translated
+    onTranslationsChanged: (language) => { for (const wc of webContents.getAllWebContents()) wc.send('tl-changed', language); }
   }),
   onEvent: (ev) => {
     if (ev.type === 'connected') {

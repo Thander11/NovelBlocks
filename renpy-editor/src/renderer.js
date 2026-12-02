@@ -394,7 +394,7 @@ function parsePersonajes(text) {
   const chars = {};
   const charOrder = [];
 
-  const defineRe = /define\s+(\w+)\s*=\s*Character\s*\(\s*"([^"]+)"(?:.*?image\s*=\s*"([^"]+)")?/g;
+  const defineRe = /define\s+(\w+)\s*=\s*Character\s*\(\s*(?:_\(\s*)?"([^"]+)"(?:.*?image\s*=\s*"([^"]+)")?/g;
   let m;
   while ((m = defineRe.exec(text)) !== null) {
     const id = m[1], name = m[2], imageAttr = m[3] || '';
@@ -4490,7 +4490,9 @@ const EMBEDDED_EDITORS = {
   'main-menu': { page: 'main-menu.html', nav: 'nav-main-menu' },
   'gui': { page: 'gui-editor.html', nav: 'nav-gui' },
   // The same editor, with the game menus (save/load, preferences…)
-  'menus': { page: 'gui-editor.html?section=menus', nav: 'nav-menus' }
+  'menus': { page: 'gui-editor.html?section=menus', nav: 'nav-menus' },
+  // Translations of the novel (src/translations-renderer.js)
+  'languages': { page: 'translations.html', nav: 'nav-languages' }
 };
 let embeddedProject = '';  // project the open editors were loaded for
 
@@ -4531,6 +4533,7 @@ function showScenes() {
 function openMainMenuEditor() { showEmbeddedEditor('main-menu'); }
 function openGuiEditor() { showEmbeddedEditor('gui'); }
 function openMenusEditor() { showEmbeddedEditor('menus'); }
+function openLanguagesEditor() { showEmbeddedEditor('languages'); }
 
 // Editors with unsaved changes (their pages keep a global "dirty" flag)
 async function dirtyEmbeddedEditors() {

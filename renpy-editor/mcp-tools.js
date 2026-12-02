@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const CharactersFile = require('./src/characters-file');
+const Translations = require('./src/translations');
 
 const INSTRUCTIONS = `This server is NovelBlocks, a visual editor for Ren'Py visual novels that the user has open on their computer.
 Use these tools to understand the user's novel: its scenes (Ren'Py labels), the jumps, calls and decisions between them, characters, images, audio, story variables and GUI settings.
@@ -15,11 +16,12 @@ Ren'Py terms such as label, jump, call, menu, scene, show and define keep their 
 You can also change the novel: write_label for whole scenes, edit_script for small changes, and tools to add characters, images, variables and GUI settings. Read the code before changing it and keep Ren'Py's indentation (4 spaces, never tabs).
 Before every change the editor backs up the files it touches and logs it; the user can undo any change from the app, and so can you with undo_change. Tell the user briefly what you changed.
 If the novel has a patch (content left out of a version such as the Steam one), a scene calls it with "if patch_installed: call expression "patch_<label>_<n>"", and that label is in game/patch/<label>.rpy; images only in the patch are in game/images/patch/. Read and edit those files with read_script_file and edit_script.
+Translations live in game/tl/<language>/ (Ren'Py's system): list_languages shows them with their progress, get_translations gives the texts still to translate, and set_translations writes them. Translate naturally, keep Ren'Py text tags ({b}, {i}, {w}…) and [variables] exactly as they are, and keep each character's voice.
 To check how a moment looks in the game, use preview_scene. To show the user what you are talking about, use open_in_editor or show_in_map; launch_game starts the novel so they can play it.`;
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
 
-function buildMcpTools({ getGamePath, askRenderer, readGameInfo, changes, saveGameInfo, renderSceneImage, launchGame }) {
+function buildMcpTools({ getGamePath, askRenderer, readGameInfo, changes, saveGameInfo, renderSceneImage, launchGame, onTranslationsChanged }) {
   function gamePathOrThrow() {
     const gp = getGamePath();
     if (!gp || !fs.existsSync(gp)) throw new Error('No project is open in NovelBlocks. Ask the user to open their novel first.');
@@ -190,7 +192,7 @@ function buildMcpTools({ getGamePath, askRenderer, readGameInfo, changes, saveGa
         return { ...flow, ...checkAssets(gp) };
       }
     },
-    ...buildWriteTools({ gamePathOrThrow, rpyFiles, resolveRpy, findLabel, changes, saveGameInfo }),
+    ...buildWriteTools({ gamePathOrThrow, rpyFiles, resolveRpy, findLabel, changes, saveGameInfo, onTranslationsChanged }),
     ...buildAppTools({ fromEditor, gamePathOrThrow, askRenderer, renderSceneImage, launchGame })
   ];
 }
@@ -283,7 +285,7 @@ function definedIn(gp, files, kind, name) {
   return files.find(f => re.test(readText(path.join(gp, f))));
 }
 
-function buildWriteTools({ gamePathOrThrow, rpyFiles, resolveRpy, findLabel, changes, saveGameInfo }) {
+function buildWriteTools({ gamePathOrThrow, rpyFiles, resolveRpy, findLabel, changes, saveGameInfo, onTranslationsChanged }) {
   // One change at a time, so two requests never write the same file at once
   let queue = Promise.resolve();
   const serial = (fn) => (args) => {
@@ -402,7 +404,8 @@ function buildWriteTools({ gamePathOrThrow, rpyFiles, resolveRpy, findLabel, cha
         if (image && !/^[\w ]+$/.test(image)) throw new Error(`"${image}" is not a valid image tag.`);
         const where = definedIn(gp, rpyFiles(gp), 'define', variable);
         if (where) throw new Error(`"${variable}" is already defined in ${where}.`);
-        const args = [pyStr(name), color && `color="${color}"`, image && `image = "${image}"`].filter(Boolean).join(', ');
+        // The name inside _(), so it can be translated (Languages)
+        const args = [`_(${pyStr(name)})`, color && `color="${color}"`, image && `image = "${image}"`].filter(Boolean).join(', ');
         const fp = path.join(gp, 'characters.rpy');
         const raw = readText(fp);
         const entry = await changes.record({ tool: 'add_character', target: name }, ['characters.rpy'], () => {
@@ -568,6 +571,90 @@ function buildWriteTools({ gamePathOrThrow, rpyFiles, resolveRpy, findLabel, cha
       })
     },
     {
+      name: 'list_languages',
+      title: 'Languages of the novel',
+      description: 'The languages the novel is being translated into (folders of game/tl), with how many texts each has translated. The original language is the one the scripts are written in.',
+      inputSchema: { type: 'object', properties: {} },
+      annotations: READ_ONLY,
+      handler: () => {
+        const gp = gamePathOrThrow();
+        return tlLanguages(gp).map(language => {
+          const entries = tlEntries(gp, language);
+          return { language, texts: entries.length, translated: entries.filter(Translations.isTranslated).length };
+        });
+      }
+    },
+    {
+      name: 'get_translations',
+      title: 'Texts to translate',
+      description: 'Texts of a language of game/tl: by default the ones still to translate, in story order. Each has a key (use it in set_translations), the character who says it, the original and the current translation. Ren\'Py\'s own engine texts are left out.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          language: { type: 'string', description: 'Language folder name, e.g. english' },
+          status: { type: 'string', enum: ['pending', 'translated', 'all'], description: 'Default pending' },
+          file: { type: 'string', description: 'Only one file of tl/<language>, e.g. script.rpy' },
+          scene: { type: 'string', description: 'Only the lines of one label (scene)' },
+          offset: { type: 'number' },
+          limit: { type: 'number', description: 'Default 100, at most 300' }
+        },
+        required: ['language']
+      },
+      annotations: READ_ONLY,
+      handler: ({ language, status = 'pending', file, scene, offset = 0, limit = 100 }) => {
+        const gp = gamePathOrThrow();
+        if (!tlLanguages(gp).includes(language)) throw new Error(`There is no language "${language}" in game/tl. The user adds languages from NovelBlocks (Languages).`);
+        let entries = tlEntries(gp, language).filter(e => (!file || e.file === file) && (!scene || (e.kind === 'dialogue' && e.id.replace(/_[0-9a-f]{8}(_\d+)?$/, '') === scene)));
+        if (status === 'pending') entries = entries.filter(e => !Translations.isTranslated(e));
+        else if (status === 'translated') entries = entries.filter(Translations.isTranslated);
+        const n = Math.min(300, Math.max(1, limit));
+        return {
+          total: entries.length, offset,
+          texts: entries.slice(offset, offset + n).map(e => ({ key: tlKey(e), file: e.file, character: e.who || undefined, original: e.original, translation: Translations.isTranslated(e) ? e.translation : '' }))
+        };
+      }
+    },
+    {
+      name: 'set_translations',
+      title: 'Write translations',
+      description: 'Writes translations into game/tl/<language>/: each item is a key from get_translations and its translated text. Keep text tags and [variables] as in the original. An empty text puts the original back.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          language: { type: 'string' },
+          items: { type: 'array', items: { type: 'object', properties: { key: { type: 'string' }, text: { type: 'string' } }, required: ['key', 'text'] } }
+        },
+        required: ['language', 'items']
+      },
+      annotations: WRITE,
+      handler: serial(async ({ language, items }) => {
+        const gp = gamePathOrThrow();
+        if (!tlLanguages(gp).includes(language)) throw new Error(`There is no language "${language}" in game/tl.`);
+        const wanted = new Map((items || []).map(i => [String(i.key), String(i.text ?? '')]));
+        const dir = path.join(gp, 'tl', language);
+        const files = fs.readdirSync(dir).filter(f => f.endsWith('.rpy') && f !== 'common.rpy');
+        const touched = [];
+        const updates = [];
+        for (const f of files) {
+          const parsed = Translations.parseTlFile(fs.readFileSync(path.join(dir, f), 'utf-8'), f);
+          let n = 0;
+          for (const e of parsed.entries) {
+            const k = tlKey(e);
+            if (!wanted.has(k)) continue;
+            if (Translations.setTranslation(parsed, e, wanted.get(k))) { n++; wanted.delete(k); }
+          }
+          if (n) { touched.push(`tl/${language}/${f}`); updates.push([path.join(dir, f), parsed, n]); }
+        }
+        if (!touched.length) throw new Error('None of those keys is in this language. Use the keys from get_translations.');
+        const entry = await changes.record({ tool: 'set_translations', target: language }, touched, () => {
+          for (const [fp, parsed] of updates) fs.writeFileSync(fp, Translations.serialize(parsed), 'utf-8');
+        });
+        if (onTranslationsChanged) onTranslationsChanged(language);
+        const count = updates.reduce((a, u) => a + u[2], 0);
+        return done(entry, `${count} translations written to ${touched.join(', ')}.${wanted.size ? ` Not found: ${[...wanted.keys()].slice(0, 10).join(', ')}.` : ''}`);
+      })
+    },
+    {
       name: 'list_changes',
       title: 'Changes made by Claude',
       description: 'The latest changes made through these tools, newest first, with their id and whether they were undone.',
@@ -595,6 +682,23 @@ function buildWriteTools({ gamePathOrThrow, rpyFiles, resolveRpy, findLabel, cha
     }
   ];
 }
+
+// ── Translations (game/tl/<language>/), see src/translations.js ──
+function tlLanguages(gp) {
+  try {
+    return fs.readdirSync(path.join(gp, 'tl'), { withFileTypes: true })
+      .filter(d => d.isDirectory() && d.name !== 'None' && Translations.LANGUAGE_ID_RE.test(d.name)).map(d => d.name).sort();
+  } catch (e) { return []; }
+}
+// Texts of a language, Ren'Py's own (common.rpy) left out; script.rpy first, in story order
+function tlEntries(gp, language) {
+  const dir = path.join(gp, 'tl', language);
+  let files = [];
+  try { files = fs.readdirSync(dir).filter(f => f.endsWith('.rpy') && f !== 'common.rpy'); } catch (e) { return []; }
+  files.sort((a, b) => (a === 'script.rpy' ? -1 : b === 'script.rpy' ? 1 : a.localeCompare(b)));
+  return Translations.storyOrder(files.flatMap(f => Translations.parseTlFile(fs.readFileSync(path.join(dir, f), 'utf-8'), f).entries));
+}
+const tlKey = (e) => e.kind === 'dialogue' ? e.id : Translations.stringKey(e.original);
 
 // Every file under dir, as paths relative to dir with forward slashes
 function walk(dir, base = dir, out = []) {

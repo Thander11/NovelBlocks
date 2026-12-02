@@ -108,7 +108,7 @@ async function loadAllData() {
 function parsePersonajes(text) {
   const chars = {};
   const order = [];
-  const defineRe = /define\s+(\w+)\s*=\s*Character\s*\(\s*"([^"]+)"(?:.*?image\s*=\s*"([^"]+)")?/g;
+  const defineRe = /define\s+(\w+)\s*=\s*Character\s*\(\s*(?:_\(\s*)?"([^"]+)"(?:.*?image\s*=\s*"([^"]+)")?/g;
   let m;
   while ((m = defineRe.exec(text)) !== null) {
     const id = m[1], name = m[2], img = m[3] || '';
@@ -189,7 +189,7 @@ async function saveCharacter() {
   if (!id || !name) { notify(t('fill_all_fields'), 'err'); return; }
 
   const imgPart = imageAttr ? `, image = "${imageAttr}"` : '';
-  const defineLine = `define ${id} = Character("${name}"${imgPart})`;
+  const defineLine = `define ${id} = Character(_("${name}")${imgPart})`;
 
   if (editingCharIdx >= 0) {
     // ── EDIT existing character: its define, and with a new id its headers and sprites ──

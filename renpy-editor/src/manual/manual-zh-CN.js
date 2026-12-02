@@ -26,7 +26,7 @@
   <p>之后可以随时在 <a href="#settings">{{settings}}</a> → Ren'Py → <em>{{renpy_change_or_install}}</em> 中更改。</p>
   <h3>主界面</h3>
   <ul>
-    <li><strong>侧边栏（左侧）：</strong>编辑器的各个部分（<em>{{map_button}}、{{nav_scenes}}、{{declarations}}、{{main_menu_button}}、{{gui_editor_title}}、{{menus_editor_title}}</em>）、项目操作（<em>{{open_project}}、{{new_project}}、{{game_settings}}、{{build_game}}</em>），底部是<em>{{launch_project}}</em>、本<em>{{manual}}</em>和编辑器的<em>{{settings}}</em>。下方显示当前打开的项目文件夹。</li>
+    <li><strong>侧边栏（左侧）：</strong>编辑器的各个部分（<em>{{map_button}}、{{nav_scenes}}、{{declarations}}、{{main_menu_button}}、{{gui_editor_title}}、{{menus_editor_title}}、{{tl_title}}</em>）、项目操作（<em>{{open_project}}、{{new_project}}、{{game_settings}}、{{build_game}}</em>），底部是<em>{{launch_project}}</em>、本<em>{{manual}}</em>和编辑器的<em>{{settings}}</em>。下方显示当前打开的项目文件夹。</li>
     <li><strong>顶部栏：</strong>当前的 <code>.rpy</code> 文件、<em>{{target_label}}</em>、用于选择面板的<em>{{panels_show}}</em>菜单、<em>{{clear_all}}</em>和<em>{{save_to_file}}</em>。</li>
     <li><strong>工作区：</strong>文件列表、块面板、场景的块列表、场景预览和代码预览。</li>
   </ul>
@@ -218,6 +218,31 @@
   <p><strong>单独编辑每个按钮。</strong>在导航和快捷菜单中，点击某个按钮（或列表中它的铅笔图标）即可单独编辑：文字、改为<strong>图片</strong>（普通和悬停，可调大小）、专属的文字样式和背景，以及<strong>{{gm_btn_own_position}}</strong>。在预览中拖动按钮，它就会脱离组并停在你松开的地方，这样每个按钮都能放到任意位置。要移动整组，请使用其角上出现的把手（或拖动按钮之间的空隙）。取消勾选<strong>{{gm_btn_own_position}}</strong>即可把按钮放回组内。按钮中未更改的设置与组内其他按钮相同。</p>
   <p>在<strong>{{gm_section_global}}</strong>（{{gui_tab_common}}标签页）中，可以选择打开、切换和关闭菜单时的<strong>转场</strong>、所有按钮的<strong>音效</strong>以及自己的<strong>鼠标指针</strong>。</p>
   <p>所有设置都保存在 <code>game/game_menus_custom.rpy</code> 中，就像主菜单保存在 <code>main_menu_custom.rpy</code> 中一样。你的 <code>screens.rpy</code> 不会被修改：需要时（移动存档位、横向排列导航、重命名按钮…），该文件会包含你项目中那个画面的副本并加以修改。删除该文件即可恢复原来的菜单。如果你的 <code>screens.rpy</code> 中某个画面改动很大，编辑器会提示并不修改该部分。</p>
+</section>
+
+<section id="languages">
+  <h2>{{tl_title}}</h2>
+  <p>使用 Ren'Py 的翻译系统，以其他语言发布小说。你用一种语言（原文）撰写场景，每添加一种语言，其译文都保存在 <code>game/tl/&lt;语言&gt;/</code> 中。未翻译的内容会以原文显示，所以即使有缺漏也可以发布。</p>
+  <ol>
+    <li><strong>{{tl_add}}：</strong>选择语言，Ren'Py 会准备好小说的所有文字以供翻译（需要几秒钟）。如果 SDK 中有该语言的版本，Ren'Py 自身的文字（是、否、提示…）会自动填好。</li>
+    <li><strong>在列表中翻译：</strong>左边是原文，右边是译文。可按“{{tl_filter_pending}}”“{{tl_filter_done}}”“{{tl_filter_all}}”筛选，选择某个部分（各场景或“{{tl_strings}}”），或搜索文字。点击“{{mm_save}}”写入。</li>
+    <li><strong>{{tl_update}}：</strong>修改故事后，添加新的台词。你修改过的台词会变成“{{tl_filter_old}}”：翻译新版本时，如果相似，编辑器会提供之前的译文，之后可以删除旧译文。</li>
+    <li><strong>{{tl_test}}：</strong>直接以该语言打开游戏。</li>
+  </ol>
+  <h3>翻译辅助</h3>
+  <ul>
+    <li><strong>{{tl_export}}</strong>会生成一个表格（CSV），可用 Excel、LibreOffice 或 Google 表格打开，交给译者。用<strong>{{tl_import}}</strong>，“translation”列中的译文会进入列表，你可以在保存前检查。</li>
+    <li><strong>{{tl_ai}}</strong>会请 AI 聊天中的助手用 NovelBlocks 的工具翻译待翻译内容（或所选场景）。每处更改都会记录，并可撤销。</li>
+  </ul>
+  <h3>{{tl_settings}}</h3>
+  <ul>
+    <li><strong>{{tl_source}}</strong>：你撰写小说所用的语言。</li>
+    <li><strong>{{tl_selector}}</strong>：在设置中添加一组切换语言的按钮，名称由你为每种语言选择。</li>
+    <li><strong>{{tl_start}}</strong>：原文、玩家系统的语言（若有翻译）或指定的语言。仅首次有效：之后游戏会记住玩家的选择。</li>
+    <li>每种语言的<strong>{{tl_font}}</strong>：中文、日文或韩文需要包含其字符的字体。</li>
+    <li><strong>{{tl_names}}</strong>：Ren'Py 只翻译写成 <code>Character(_("名字"))</code> 的名字；一个按钮可以处理已有的名字，新角色也会按此方式创建。</li>
+  </ul>
+  <p>这些设置保存在 <code>game/languages_custom.rpy</code> 中；你的 <code>screens.rpy</code> 不会被修改。</p>
 </section>
 
 <section id="game-settings">

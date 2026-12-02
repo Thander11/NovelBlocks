@@ -62,6 +62,7 @@ function closeManual() {
   else if (manualPrevNav === 'nav-main-menu') openMainMenuEditor();
   else if (manualPrevNav === 'nav-gui') openGuiEditor();
   else if (manualPrevNav === 'nav-menus') openMenusEditor();
+  else if (manualPrevNav === 'nav-languages') openLanguagesEditor();
   else setActiveNav(manualPrevNav);
 }
 

@@ -26,7 +26,7 @@
   <p>Tu peux le changer à tout moment dans <a href="#settings">{{settings}}</a> → Ren'Py → <em>{{renpy_change_or_install}}</em>.</p>
   <h3>L'écran principal</h3>
   <ul>
-    <li><strong>Barre latérale (à gauche) :</strong> les sections de l'éditeur (<em>{{map_button}}, {{nav_scenes}}, {{declarations}}, {{main_menu_button}}, {{gui_editor_title}}, {{menus_editor_title}}</em>), les actions du projet (<em>{{open_project}}, {{new_project}}, {{game_settings}}, {{build_game}}</em>) et, en bas, <em>{{launch_project}}</em>, ce <em>{{manual}}</em> et les <em>{{settings}}</em> de l'éditeur. Le dossier du projet ouvert s'affiche en dessous.</li>
+    <li><strong>Barre latérale (à gauche) :</strong> les sections de l'éditeur (<em>{{map_button}}, {{nav_scenes}}, {{declarations}}, {{main_menu_button}}, {{gui_editor_title}}, {{menus_editor_title}}, {{tl_title}}</em>), les actions du projet (<em>{{open_project}}, {{new_project}}, {{game_settings}}, {{build_game}}</em>) et, en bas, <em>{{launch_project}}</em>, ce <em>{{manual}}</em> et les <em>{{settings}}</em> de l'éditeur. Le dossier du projet ouvert s'affiche en dessous.</li>
     <li><strong>En-tête :</strong> le fichier <code>.rpy</code> actif, le <em>{{target_label}}</em>, le menu <em>{{panels_show}}</em> pour choisir les panneaux, <em>{{clear_all}}</em> et <em>{{save_to_file}}</em>.</li>
     <li><strong>Zone de travail :</strong> la liste des fichiers, la palette de blocs, la liste des blocs de la scène, l'aperçu de la scène et l'aperçu du code.</li>
   </ul>
@@ -218,6 +218,31 @@
   <p><strong>Chaque bouton séparément.</strong> Dans la navigation et le menu rapide, cliquez sur un bouton (ou sur son crayon dans la liste) pour le modifier seul : son texte, le remplacer par une <strong>image</strong> (normale et au survol, avec sa taille), son propre style de texte et son fond, et <strong>{{gm_btn_own_position}}</strong>. Faites glisser un bouton dans l'aperçu et il sort du groupe : il reste là où vous le lâchez, pour placer chacun où vous voulez. Pour déplacer tout le groupe, utilisez la poignée qui apparaît à son coin (ou faites glisser l'espace entre les boutons). Décochez <strong>{{gm_btn_own_position}}</strong> pour remettre un bouton dans son groupe. Ce que vous ne changez pas dans un bouton reste comme le reste du groupe.</p>
   <p>Dans <strong>{{gm_section_global}}</strong> (onglet {{gui_tab_common}}), vous choisissez les <strong>transitions</strong> à l'ouverture, au changement et à la fermeture des menus, les <strong>sons</strong> de tous les boutons et votre propre <strong>curseur de souris</strong>.</p>
   <p>Tout est enregistré dans <code>game/game_menus_custom.rpy</code>, comme le menu principal dans <code>main_menu_custom.rpy</code>. Votre <code>screens.rpy</code> n'est pas modifié : au besoin (déplacer les emplacements, mettre la navigation en ligne, renommer des boutons…), le fichier contient une copie de cet écran de votre projet avec le changement. Supprimez le fichier et les menus habituels reviennent. Si un écran de votre <code>screens.rpy</code> a été très modifié, l'éditeur le signale et ne touche pas à cette partie.</p>
+</section>
+
+<section id="languages">
+  <h2>{{tl_title}}</h2>
+  <p>Publiez le roman dans d'autres langues avec le système de traduction de Ren'Py. Vous écrivez les scènes dans une langue, l'originale, et chaque langue ajoutée garde ses textes traduits dans <code>game/tl/&lt;langue&gt;/</code>. Ce qui n'est pas traduit s'affiche dans l'original : vous pouvez publier même s'il manque quelque chose.</p>
+  <ol>
+    <li><strong>{{tl_add}} :</strong> choisissez la langue et Ren'Py prépare tous les textes du roman à traduire (quelques secondes). Les textes propres à Ren'Py (Oui, Non, avertissements…) se remplissent seuls quand le SDK les a dans cette langue.</li>
+    <li><strong>Traduisez dans la liste :</strong> l'original à gauche, la traduction à droite. Filtrez par <em>{{tl_filter_pending}}</em>, <em>{{tl_filter_done}}</em> ou <em>{{tl_filter_all}}</em>, choisissez une partie (chaque scène, ou <em>{{tl_strings}}</em>) ou cherchez un texte. Cliquez sur <em>{{mm_save}}</em> pour l'écrire.</li>
+    <li><strong>{{tl_update}} :</strong> quand vous changez l'histoire, les nouvelles répliques sont ajoutées. Celles que vous avez modifiées deviennent <em>{{tl_filter_old}}</em> : en traduisant la nouvelle version, l'éditeur propose l'ancienne traduction si elles se ressemblent, puis vous pouvez supprimer les anciennes.</li>
+    <li><strong>{{tl_test}} :</strong> ouvre le jeu directement dans cette langue.</li>
+  </ol>
+  <h3>Aides à la traduction</h3>
+  <ul>
+    <li><strong>{{tl_export}}</strong> crée un tableau (CSV) qui s'ouvre dans Excel, LibreOffice ou Google Sheets, pour un traducteur. Avec <strong>{{tl_import}}</strong>, les traductions de la colonne <em>translation</em> entrent dans la liste pour que vous les vérifiiez avant d'enregistrer.</li>
+    <li><strong>{{tl_ai}}</strong> demande à l'agent du chat d'IA de traduire ce qui reste (ou la scène choisie) avec les outils de NovelBlocks. Chaque changement est consigné et peut être annulé.</li>
+  </ul>
+  <h3>{{tl_settings}}</h3>
+  <ul>
+    <li><strong>{{tl_source}}</strong> : la langue dans laquelle vous écrivez le roman.</li>
+    <li><strong>{{tl_selector}}</strong> : ajoute aux Préférences un groupe de boutons pour changer de langue, avec le nom choisi pour chacune.</li>
+    <li><strong>{{tl_start}}</strong> : l'original, la langue du système du joueur (si elle est traduite) ou une langue précise. Seulement la première fois : ensuite le jeu retient le choix du joueur.</li>
+    <li><strong>{{tl_font}}</strong> par langue : le chinois, le japonais ou le coréen ont besoin d'une police avec leurs caractères.</li>
+    <li><strong>{{tl_names}}</strong> : Ren'Py ne traduit que les noms écrits <code>Character(_("Nom"))</code> ; un bouton prépare ceux que vous avez, et les nouveaux personnages sont créés ainsi.</li>
+  </ul>
+  <p>Ces réglages sont enregistrés dans <code>game/languages_custom.rpy</code> ; votre <code>screens.rpy</code> n'est pas modifié.</p>
 </section>
 
 <section id="game-settings">

@@ -26,7 +26,7 @@
   <p>Du kannst das jederzeit unter <a href="#settings">{{settings}}</a> → Ren'Py → <em>{{renpy_change_or_install}}</em> ändern.</p>
   <h3>Der Hauptbildschirm</h3>
   <ul>
-    <li><strong>Seitenleiste (links):</strong> die Bereiche des Editors (<em>{{map_button}}, {{nav_scenes}}, {{declarations}}, {{main_menu_button}}, {{gui_editor_title}}, {{menus_editor_title}}</em>), die Projektaktionen (<em>{{open_project}}, {{new_project}}, {{game_settings}}, {{build_game}}</em>) und unten <em>{{launch_project}}</em>, dieses <em>{{manual}}</em> und die <em>{{settings}}</em> des Editors. Darunter steht der Ordner des geöffneten Projekts.</li>
+    <li><strong>Seitenleiste (links):</strong> die Bereiche des Editors (<em>{{map_button}}, {{nav_scenes}}, {{declarations}}, {{main_menu_button}}, {{gui_editor_title}}, {{menus_editor_title}}, {{tl_title}}</em>), die Projektaktionen (<em>{{open_project}}, {{new_project}}, {{game_settings}}, {{build_game}}</em>) und unten <em>{{launch_project}}</em>, dieses <em>{{manual}}</em> und die <em>{{settings}}</em> des Editors. Darunter steht der Ordner des geöffneten Projekts.</li>
     <li><strong>Kopfzeile:</strong> die aktive <code>.rpy</code>-Datei, das <em>{{target_label}}</em>, das Menü <em>{{panels_show}}</em> zur Auswahl der Bereiche, <em>{{clear_all}}</em> und <em>{{save_to_file}}</em>.</li>
     <li><strong>Arbeitsbereich:</strong> die Dateiliste, die Blockpalette, die Blockliste der Szene, die Szenenvorschau und die Codevorschau.</li>
   </ul>
@@ -218,6 +218,31 @@
   <p><strong>Jede Schaltfläche einzeln.</strong> Klicke in der Navigation und im Schnellmenü auf eine Schaltfläche (oder ihren Stift in der Liste), um sie allein zu bearbeiten: ihr Text, ein <strong>Bild</strong> statt Text (normal und bei Mauszeiger darüber, mit Größe), ihr eigener Textstil und Hintergrund und <strong>{{gm_btn_own_position}}</strong>. Ziehst du eine Schaltfläche in der Vorschau, verlässt sie die Gruppe und bleibt, wo du sie loslässt – so kommt jede an ihren eigenen Platz. Um die ganze Gruppe zu bewegen, nimm den Griff an ihrer Ecke (oder zieh den Raum zwischen den Schaltflächen). Entferne das Häkchen bei <strong>{{gm_btn_own_position}}</strong>, um eine Schaltfläche in ihre Gruppe zurückzulegen. Was du an einer Schaltfläche nicht änderst, bleibt wie beim Rest der Gruppe.</p>
   <p>Unter <strong>{{gm_section_global}}</strong> (Registerkarte {{gui_tab_common}}) wählst du die <strong>Übergänge</strong> beim Öffnen, Wechseln und Schließen der Menüs, die <strong>Klänge</strong> aller Schaltflächen und einen eigenen <strong>Mauszeiger</strong>.</p>
   <p>Alles wird in <code>game/game_menus_custom.rpy</code> gespeichert, wie das Hauptmenü in <code>main_menu_custom.rpy</code>. Deine <code>screens.rpy</code> bleibt unverändert: Wenn nötig (Speicherplätze verschieben, Navigation als Zeile, Schaltflächen umbenennen …), enthält die Datei eine Kopie dieses Bildschirms deines Projekts mit der Änderung. Löschst du die Datei, kommen die üblichen Menüs zurück. Ist ein Bildschirm deiner <code>screens.rpy</code> stark verändert, weist der Editor darauf hin und lässt diesen Teil in Ruhe.</p>
+</section>
+
+<section id="languages">
+  <h2>{{tl_title}}</h2>
+  <p>Veröffentliche die Novel mit dem Übersetzungssystem von Ren'Py in anderen Sprachen. Du schreibst die Szenen in einer Sprache, der Originalsprache, und jede hinzugefügte Sprache speichert ihre übersetzten Texte in <code>game/tl/&lt;sprache&gt;/</code>. Was nicht übersetzt ist, erscheint im Original – du kannst also veröffentlichen, auch wenn noch etwas fehlt.</p>
+  <ol>
+    <li><strong>{{tl_add}}:</strong> Wähle die Sprache, und Ren'Py bereitet alle Texte der Novel zum Übersetzen vor (das dauert ein paar Sekunden). Ren'Pys eigene Texte (Ja, Nein, Hinweise …) werden automatisch ausgefüllt, wenn das SDK sie in dieser Sprache hat.</li>
+    <li><strong>In der Liste übersetzen:</strong> links das Original, rechts die Übersetzung. Filtere nach <em>{{tl_filter_pending}}</em>, <em>{{tl_filter_done}}</em> oder <em>{{tl_filter_all}}</em>, wähle einen Teil (jede Szene oder <em>{{tl_strings}}</em>) oder suche einen Text. Klicke auf <em>{{mm_save}}</em>, um zu schreiben.</li>
+    <li><strong>{{tl_update}}:</strong> Wenn du die Geschichte änderst, kommen die neuen Zeilen hinzu. Bearbeitete Zeilen werden <em>{{tl_filter_old}}</em>: Beim Übersetzen der neuen Fassung bietet der Editor die frühere Übersetzung an, wenn sie sich ähneln, und danach kannst du die alten löschen.</li>
+    <li><strong>{{tl_test}}:</strong> öffnet das Spiel direkt in dieser Sprache.</li>
+  </ol>
+  <h3>Hilfen beim Übersetzen</h3>
+  <ul>
+    <li><strong>{{tl_export}}</strong> erstellt eine Tabelle (CSV), die sich in Excel, LibreOffice oder Google Sheets öffnen lässt – für eine Übersetzerin oder einen Übersetzer. Mit <strong>{{tl_import}}</strong> kommen die Übersetzungen der Spalte <em>translation</em> in die Liste, damit du sie vor dem Speichern prüfst.</li>
+    <li><strong>{{tl_ai}}</strong> bittet den Agenten im KI-Chat, das Offene (oder die gewählte Szene) mit den Werkzeugen von NovelBlocks zu übersetzen. Jede Änderung wird protokolliert und lässt sich rückgängig machen.</li>
+  </ul>
+  <h3>{{tl_settings}}</h3>
+  <ul>
+    <li><strong>{{tl_source}}</strong>: die Sprache, in der du die Novel schreibst.</li>
+    <li><strong>{{tl_selector}}</strong>: fügt den Einstellungen eine Gruppe von Schaltflächen zum Sprachwechsel hinzu, mit dem Namen, den du für jede wählst.</li>
+    <li><strong>{{tl_start}}</strong>: das Original, die Systemsprache des Spielers (falls übersetzt) oder eine bestimmte. Nur beim ersten Mal: Danach merkt sich das Spiel die Wahl.</li>
+    <li><strong>{{tl_font}}</strong> je Sprache: Chinesisch, Japanisch oder Koreanisch brauchen eine Schrift mit ihren Zeichen.</li>
+    <li><strong>{{tl_names}}</strong>: Ren'Py übersetzt nur Namen, die als <code>Character(_("Name"))</code> geschrieben sind; eine Schaltfläche bereitet die vorhandenen vor, und neue Figuren werden so angelegt.</li>
+  </ul>
+  <p>Diese Einstellungen werden in <code>game/languages_custom.rpy</code> gespeichert; deine <code>screens.rpy</code> bleibt unverändert.</p>
 </section>
 
 <section id="game-settings">
