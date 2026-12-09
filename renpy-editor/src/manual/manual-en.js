@@ -380,10 +380,10 @@
   <ul>
     <li><strong>Changes:</strong> the files changed since the last commit. Click one to see what changed (added in green, removed in red; for pictures, before and after). Check the ones to keep, write a summary and click <em>Commit</em>. Right-click a file to discard its changes.</li>
     <li><strong>History:</strong> every commit, with what changed in each. The last one, while it isn't on GitHub, can be <em>Undone</em>: its changes go back to the list.</li>
-    <li><strong>Branches:</strong> click the current branch to switch to another, create a new one (type its name and click <em>New branch</em>), merge another into the current one or delete it. If you have changes when switching, you choose to bring them or leave them on the branch you were on.</li>
-    <li><strong>Sync:</strong> the button next to the branch does what's needed: <em>Publish</em>, <em>Push</em> your commits, <em>Pull</em> GitHub's or <em>Fetch</em>.</li>
-    <li><strong>Conflicts:</strong> if a file changed on both branches when merging, choose which version stays and click <em>Finish merge</em>.</li>
-    <li><strong>Merge:</strong> click the merge button in the panel's bar (or <em>Merge another branch into…</em> in the branch menu) and choose the branch whose commits you want to add to the current one, also those only on GitHub.</li>
+    <li><strong>Branches:</strong> click the current branch to switch to another, create a new one (type its name and click <em>New branch</em>), merge another into the current one or delete it. If you have changes when switching, you choose to take them along or leave them stashed in the branch you were on.</li>
+    <li><strong>Sync:</strong> the button next to the branch does what's needed: <em>Publish</em>, <em>Push</em> your commits, <em>Pull</em> GitHub's or <em>Fetch</em> to see whether there are new commits. Pull, Push, Merge and Fetch keep GitHub's names in every language.</li>
+    <li><strong>Conflicts:</strong> if a file changed in both branches when merging, choose which version stays and click <em>Finish merge</em>.</li>
+    <li><strong>Merge:</strong> click the merge button in the panel's bar (or <em>Merge another branch into…</em> in the branch menu) and choose the branch whose commits you want to add to the current one, including those only on GitHub.</li>
     <li><strong>.gitignore:</strong> when creating the repository, the editor asks whether you want a <code>.gitignore</code> for Ren'Py (so the files Ren'Py makes by itself, saved games, logs and builds aren't pushed), or whether you have one or will write it. If your <code>.gitignore</code> lacks rules, or excluded files are still kept in Git (like <code>.rpyc</code>), the panel tells you and fixes it with a button.</li>
   </ul>
   <h3>Putting your novel on GitHub for the first time</h3>

@@ -380,10 +380,10 @@
   <ul>
     <li><strong>更改：</strong>自上次提交以来更改过的文件。点击文件可查看更改内容（绿色为新增，红色为删除；图片会显示前后对比）。勾选要保存的文件，填写摘要并点击<em>提交</em>。右键点击文件可放弃其更改。</li>
     <li><strong>历史：</strong>所有提交及每次提交的更改。最后一次提交在推送到 GitHub 之前可以<em>撤销</em>：其更改会回到列表中。</li>
-    <li><strong>分支：</strong>点击当前分支即可切换分支、新建分支（输入名称并点击<em>新建分支</em>）、将其他分支合并到当前分支或删除分支。切换分支时如果有更改，你可以选择把它们带走，或留在原来的分支上。</li>
-    <li><strong>同步：</strong>分支旁边的按钮会执行需要的操作：<em>发布</em>、<em>推送</em>你的提交、<em>拉取</em> GitHub 的提交或<em>检查更新</em>。</li>
-    <li><strong>冲突：</strong>合并时如果某个文件在两个分支中都被修改，请选择保留哪个版本，然后点击<em>完成合并</em>。</li>
-    <li><strong>合并：</strong>点击面板栏中的合并按钮（或分支菜单中的<em>将其他分支合并到…</em>），选择要把哪个分支的提交加入当前分支，也包括仅在 GitHub 上的分支。</li>
+    <li><strong>分支：</strong>点击当前分支即可切换到其他分支、新建分支（输入名称并点击<em>新分支</em>）、把另一个分支 merge 到当前分支或删除它。切换分支时如果有更改，可以选择带过去，或暂存在原来的分支里。</li>
+    <li><strong>同步：</strong>分支旁的按钮会做需要的事：<em>发布</em>、<em>Push</em> 你的提交、<em>Pull</em> GitHub 上的提交，或 <em>Fetch</em> 查看是否有新提交。Pull、Push、Merge 和 Fetch 在所有语言中都沿用 GitHub 的叫法。</li>
+    <li><strong>冲突：</strong>如果 merge 时某个文件在两个分支中都被修改，选择保留的版本并点击<em>完成 Merge</em>。</li>
+    <li><strong>Merge：</strong>点击面板栏中的 merge 按钮（或分支菜单中的<em>将其他分支 Merge 到…</em>），选择要把其提交加入当前分支的分支，包括只在 GitHub 上的分支。</li>
     <li><strong>.gitignore：</strong>创建仓库时，编辑器会询问你是否需要为 Ren'Py 创建 <code>.gitignore</code>（避免推送 Ren'Py 自动生成的文件、存档、日志和构建），或者你已有一个或会自己写。如果你的 <code>.gitignore</code> 缺少规则，或被排除的文件仍保存在 Git 中（如 <code>.rpyc</code>），面板会提示你并一键修复。</li>
   </ul>
   <h3>第一次把小说放到 GitHub</h3>

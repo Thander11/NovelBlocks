@@ -380,10 +380,10 @@
   <ul>
     <li><strong>Cambios:</strong> la lista de archivos que han cambiado desde el último commit. Pulsa uno para ver qué cambió (en verde lo añadido, en rojo lo quitado; en las imágenes, el antes y el después). Marca los que quieras guardar, escribe un resumen y pulsa <em>Commit</em>. Con clic derecho puedes descartar los cambios de un archivo.</li>
     <li><strong>Historial:</strong> todos los commits, con lo que cambió en cada uno. El último, mientras no esté en GitHub, se puede <em>Deshacer</em>: sus cambios vuelven a la lista.</li>
-    <li><strong>Ramas:</strong> pulsa la rama actual para cambiar a otra, crear una nueva (escribe su nombre y pulsa <em>Nueva rama</em>), fusionar otra en la actual o borrarla. Si tienes cambios al cambiar de rama, eliges llevártelos o dejarlos guardados en la rama donde estabas.</li>
-    <li><strong>Sincronizar:</strong> el botón de al lado de la rama hace lo que toque: <em>Publicar</em>, <em>Subir</em> tus commits, <em>Traer</em> los de GitHub o <em>Buscar cambios</em>.</li>
-    <li><strong>Conflictos:</strong> si al fusionar un archivo cambió en las dos ramas, elige qué versión se queda y pulsa <em>Terminar la fusión</em>.</li>
-    <li><strong>Fusionar:</strong> pulsa el botón de fusionar de la barra del panel (o <em>Fusionar otra rama en…</em> dentro del menú de ramas) y elige la rama cuyos commits quieres añadir a la actual, también las que solo están en GitHub.</li>
+    <li><strong>Ramas:</strong> pulsa la rama actual para cambiar a otra, crear una nueva (escribe su nombre y pulsa <em>Nueva rama</em>), hacer merge de otra en la actual o borrarla. Si tienes cambios al cambiar de rama, eliges llevártelos o dejarlos guardados en la rama donde estabas.</li>
+    <li><strong>Sincronizar:</strong> el botón de al lado de la rama hace lo que toque: <em>Publicar</em>, <em>Push</em> de tus commits, <em>Pull</em> de los de GitHub o <em>Fetch</em> para ver si hay commits nuevos. Pull, Push, Merge y Fetch se llaman igual que en GitHub, en todos los idiomas.</li>
+    <li><strong>Conflictos:</strong> si al hacer merge un archivo cambió en las dos ramas, elige qué versión se queda y pulsa <em>Terminar el merge</em>.</li>
+    <li><strong>Merge:</strong> pulsa el botón de merge de la barra del panel (o <em>Merge de otra rama en…</em> dentro del menú de ramas) y elige la rama cuyos commits quieres añadir a la actual, también las que solo están en GitHub.</li>
     <li><strong>.gitignore:</strong> al crear el repositorio, el editor pregunta si quieres un <code>.gitignore</code> para Ren'Py (para no subir los archivos que Ren'Py genera solo, las partidas guardadas, los registros ni las compilaciones), o si ya tienes uno o lo harás tú. Si a tu <code>.gitignore</code> le faltan reglas, o hay archivos excluidos que siguen guardados en Git (como los <code>.rpyc</code>), el panel te lo dice y lo arregla con un botón.</li>
   </ul>
   <h3>Subir tu novela a GitHub por primera vez</h3>
