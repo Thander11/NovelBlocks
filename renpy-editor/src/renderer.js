@@ -372,6 +372,9 @@ async function loadProjectData() {
   data.audioFiles = []; data.positionAligns = {};
   data.resolution = { width: 1920, height: 1080 };
 
+  // The choice screen of the project may blur the scene behind the choices
+  data.choiceBlur = parseChoiceBlur(await window.api.readFile('screens.rpy') || '', await window.api.readFile('animations.rpy') || '');
+
   const guiText = await window.api.readFile('gui.rpy');
   if (guiText) parseResolution(guiText);
 
@@ -779,6 +782,30 @@ function updateScenePreview() {
   info.textContent = t('scene_preview_block', idx + 1, blocks.length) + (st.music ? ' · ' + t('scene_preview_music', st.music) : '');
 }
 
+// How much the project's choice screen blurs the scene (0: not at all). The choice screen
+// shows a transform on the master layer, e.g.
+//   on "show" action Function(renpy.show_layer_at, blur_effect, layer="master", camera=True)
+// and that transform ends at "blur N" (it can be in screens.rpy or animations.rpy)
+function parseChoiceBlur(screensText, otherText = '') {
+  const lines = screensText.split(/\r?\n/);
+  const start = lines.findIndex(l => /^screen\s+choice\s*\(/.test(l));
+  if (start < 0) return 0;
+  let end = start + 1;
+  while (end < lines.length && (!lines[end].trim() || /^\s/.test(lines[end]))) end++;
+  const screen = lines.slice(start, end).join('\n');
+  const m = /on\s+["']show["'][^\n]*show_layer_at\s*,\s*\[?\s*(\w+)/.exec(screen);
+  if (!m) return /\bblur\s+(\d+(?:\.\d+)?)/.exec(screen) ? +/\bblur\s+(\d+(?:\.\d+)?)/.exec(screen)[1] : 0;
+  const all = (screensText + '\n' + otherText).split(/\r?\n/);
+  const at = all.findIndex(l => new RegExp(`^transform\\s+${m[1]}\\s*(\\(|:)`).test(l));
+  if (at < 0) return 0;
+  let blur = 0;
+  for (let i = at + 1; i < all.length && (!all[i].trim() || /^\s/.test(all[i])); i++) {
+    const b = /\bblur\s+(\d+(?:\.\d+)?)/.exec(all[i]);
+    if (b) blur = +b[1];   // the last one: where the transform ends
+  }
+  return blur;
+}
+
 // The stage of a scene state, drawn at the game's resolution
 function sceneStageHtml(st) {
   const { width: W, height: H } = data.resolution;
@@ -798,6 +825,9 @@ function sceneStageHtml(st) {
       ${previewWithEffects(previewImageHtml(l.key, findImagePath(l.key), imgStyle, 'sp-sprite-img'), [...(data.effectDefs && data.effectDefs[l.position] ? [l.position] : []), ...(l.effects || [])], '', findImagePath(l.key), l.fresh)}
     </div>`;
   });
+
+  // Behind a decision's choices, the scene blurs if the project's choice screen does it
+  if (st.menu && data.choiceBlur > 0 && html) html = `<div class="sp-master" style="filter:blur(${data.choiceBlur}px)">${html}</div>`;
 
   if (st.say) {
     const chr = st.say.charId ? data.characters.find(c => c.id === st.say.charId) : null;
