@@ -2280,12 +2280,25 @@ function exportToFile() {
 // ═══════════════════════════════════════════════════════════════════
 // SHOWN SPRITES DETECTION — FIX: also looks inside choice blocks
 // ═══════════════════════════════════════════════════════════════════
+// Where a new block of the scene goes when it is saved: the same rules as saving it
+// (the "+" between blocks or a drop from the palette, below the selected block, or at the end)
+function newBlockIndex() {
+  if (typeof insertAt !== 'undefined' && insertAt !== null) return insertAt;
+  if (previewIndex >= 0 && previewIndex < blocks.length - 1) return previewIndex + 1;
+  const last = blocks[blocks.length - 1];
+  if (last && last.type === 'custom' && last.code.trim() === 'return') return blocks.length - 1;
+  return blocks.length;
+}
+
+// Sprites on screen right before a block: the one being edited, or a new one where it will go
 function getShownSprites(blockList, limit) {
   if (!blockList) blockList = blocks;
-  
+
   if (limit === undefined) {
     if (choiceBlockContext && blockList === blocks) {
-      limit = choiceBlockContext.savedEditingIndex >= 0 ? choiceBlockContext.savedEditingIndex : blocks.length;
+      limit = choiceBlockContext.savedEditingIndex >= 0 ? choiceBlockContext.savedEditingIndex : newBlockIndex();
+    } else if (blockList === blocks) {
+      limit = editingIndex >= 0 ? editingIndex : newBlockIndex();
     } else {
       limit = editingIndex >= 0 ? editingIndex : blockList.length;
     }
