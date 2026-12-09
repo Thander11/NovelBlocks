@@ -4631,11 +4631,34 @@ async function dirtyEmbeddedEditors() {
   return dirty;
 }
 
+// Before the app closes: what isn't saved (the open scene, the embedded editors and the
+// declarations window) is listed; a scene alone can be saved from the same question
+const EMBEDDED_NAMES = { 'main-menu': 'main_menu_button', gui: 'gui_editor_title', menus: 'menus_editor_title', languages: 'tl_title' };
 window.api.onConfirmClose(async () => {
+  const scene = typeof hasUnsavedBlocks === 'function' && hasUnsavedBlocks();
   const dirty = await dirtyEmbeddedEditors();
-  if (dirty.length) {
-    showEmbeddedEditor(dirty[0].id.slice(3));
-    if (!await showConfirm(t('close_unsaved_confirm'), { danger: true, okText: t('close_anyway') })) return;
+  const decl = window.api.declarationsUnsaved ? await window.api.declarationsUnsaved().catch(() => false) : false;
+  if (!scene && !dirty.length && !decl) { window.api.closeConfirmed(); return; }
+  const label = document.getElementById('target-label')?.value || '';
+  const where = [
+    scene && t('unsaved_scene', label || activeRpyFile),
+    ...dirty.map(v => t(EMBEDDED_NAMES[v.id.slice(3)] || 'close_unsaved_confirm')),
+    decl && t('unsaved_declarations')
+  ].filter(Boolean);
+  // What isn't saved is shown: the editor, or the scene
+  if (dirty.length) showEmbeddedEditor(dirty[0].id.slice(3));
+  else if (scene && typeof showScenes === 'function') showScenes();
+  const onlyScene = scene && !dirty.length && !decl;
+  const buttons = onlyScene ? [t('save_and_close'), t('close_anyway'), t('cancel')] : [t('close_anyway'), t('cancel')];
+  const r = await showDialog({
+    type: 'warning', title: t('close_unsaved_title'), message: t('close_unsaved_list'),
+    detail: where.map(w => '• ' + w).join('\n'),
+    buttons, defaultId: 0, cancelId: buttons.length - 1, dangerId: onlyScene ? 1 : 0
+  });
+  if (r === buttons.length - 1 || r < 0) return;
+  if (onlyScene && r === 0) {
+    await appendToScript();
+    if (hasUnsavedBlocks()) return;   // not saved (an error, or the user cancelled)
   }
   window.api.closeConfirmed();
 });

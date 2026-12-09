@@ -211,7 +211,7 @@ function renderChat() {
             <button class="btn btn-primary btn-sm" onclick="sendChat(document.getElementById('chat-edit-text').value, ${i})">${escHtml(t('chat_edit_send'))}</button>
           </div></div></div>`;
       return `<div class="chat-msg user"><div class="chat-acts">${chatBusy ? '' : act(`editChatMessage(${i})`, 'edit', 'chat_edit')}</div>
-        <div class="chat-bubble">${m.scene ? `<span class="chat-scene-chip">${icon('scenes', 11)}${escHtml(m.scene)}</span>` : ''}${escHtml(m.text).replace(/\n/g, '<br>')}</div></div>`;
+        <div class="chat-bubble">${m.scene ? `<span class="chat-scene-chip">${icon('scenes', 11)}${escHtml(m.scene)}</span>` : ''}${(m.images || []).length ? `<div class="chat-bubble-images">${m.images.map(src => /^data:image\//.test(src) ? `<img src="${src}" alt="">` : '').join('')}</div>` : ''}${escHtml(m.text).replace(/\n/g, '<br>')}</div></div>`;
     }
     if (m.role === 'tool') return `<div class="chat-tool">${icon(m.done ? 'check' : 'history', 13)}<span>${escHtml(m.text)}</span></div>`;
     if (m.role === 'error') return `<div class="chat-msg error"><div class="chat-bubble">${icon('alert', 14)}<span>${escHtml(m.text)}</span>
@@ -302,8 +302,11 @@ function sceneContext(scene) {
 // the conversation goes back to that point and goes on from there
 async function sendChat(text, from) {
   const input = document.getElementById('chat-input');
-  const message = String(text ?? input.value).trim();
-  if (!message || chatBusy) return;
+  // The pictures added below go with a message written there (not with a retry or an edit)
+  const images = text === undefined ? chatImages.slice() : [];
+  let message = String(text ?? input.value).trim();
+  if ((!message && !images.length) || chatBusy) return;
+  if (!message) message = t('chat_image_default');
   if (!gamePath) { notify(t('open_project_first'), 'err'); return; }
   chatShowHistory = false;
   chatEditing = -1;
@@ -319,12 +322,13 @@ async function sendChat(text, from) {
   const history = chatMessages.filter(m => (m.role === 'user' || m.role === 'assistant') && m.text).map(m => ({ role: m.role, text: m.text }));
   if (text === undefined) { input.value = ''; autosizeChatInput(); }
   const scene = chatAttach ? openSceneForChat() : null;
-  chatMessages.push({ role: 'user', text: message, base, scene: scene ? (scene.label || t('chat_new_scene')) : null });
+  chatMessages.push({ role: 'user', text: message, base, scene: scene ? (scene.label || t('chat_new_scene')) : null, images: images.length ? images.map(i => i.thumb) : undefined });
+  if (images.length) { chatImages = []; renderChatImages(); }
   chatDraft = '';
   chatBusy = true;
   chatTurnChanges = [];
   renderChat();
-  const r = await window.api.claudeChatSend((scene ? sceneContext(scene) : '') + message, { agent, session: base, ask: chatAsk, history });
+  const r = await window.api.claudeChatSend((scene ? sceneContext(scene) : '') + message, { agent, session: base, ask: chatAsk, history, images: images.map(i => ({ mime: i.mime, data: i.data })) });
   if (!r.ok) {
     chatBusy = false;
     chatDraft = null;
@@ -513,7 +517,8 @@ function onChatEvent(msg) {
   if (msg.type === 'nb-done') {
     chatBusy = false;
     chatDraft = null;
-    if (msg.kind === 'login') {
+    if (msg.kind === 'no_images') chatMessages.push({ role: 'error', text: t('chat_error_no_images', agentName()), retry: false });
+    else if (msg.kind === 'login') {
       // The sign-in screen comes back, with its button
       chatMessages.push({ role: 'error', text: t('chat_error_login', agentName()), retry: true });
       if (chatState) chatState.loggedIn = false;
@@ -545,6 +550,76 @@ function openClaudeChat() {
   if (typeof showDockPanel === 'function' && dock) showDockPanel('claude', 'right');
   refreshChatStatus();
   setTimeout(() => document.getElementById('chat-input')?.focus(), 100);
+}
+
+// ── Pictures for the AI: pasted, dropped on the chat or chosen; they go with the next message ──
+let chatImages = [];                // [{ mime, data (base64), thumb (small data URL) }]
+const CHAT_IMAGE_SIDE = 1568;       // longest side the models work with; bigger ones are made smaller
+const CHAT_IMAGES_MAX = 6;
+
+const loadChatImage = (url) => new Promise((resolve, reject) => { const img = new Image(); img.onload = () => resolve(img); img.onerror = reject; img.src = url; });
+const readAsDataUrl = (file) => new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(file); });
+function drawScaled(img, side, mime, quality) {
+  const k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(img.naturalWidth * k));
+  c.height = Math.max(1, Math.round(img.naturalHeight * k));
+  const ctx = c.getContext('2d');
+  if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); }
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL(mime, quality);
+}
+
+async function addChatImageFile(file) {
+  if (!file || !/^image\/(png|jpeg|gif|webp)$/i.test(file.type)) { notify(t('chat_image_bad'), 'err'); return; }
+  if (chatImages.length >= CHAT_IMAGES_MAX) { notify(t('chat_image_too_many', CHAT_IMAGES_MAX), 'err'); return; }
+  try {
+    let url = await readAsDataUrl(file);
+    const img = await loadChatImage(url);
+    let mime = file.type.toLowerCase();
+    // Big pictures are made smaller (PNG stays PNG if it's still light, else JPEG)
+    if (Math.max(img.naturalWidth, img.naturalHeight) > CHAT_IMAGE_SIDE || file.size > 3.5e6) {
+      url = drawScaled(img, CHAT_IMAGE_SIDE, mime === 'image/png' ? 'image/png' : 'image/jpeg', 0.9);
+      if (url.length > 4.5e6) url = drawScaled(img, CHAT_IMAGE_SIDE, 'image/jpeg', 0.85);
+      mime = /^data:(image\/\w+)/.exec(url)[1];
+    }
+    chatImages.push({ mime, data: url.slice(url.indexOf(',') + 1), thumb: drawScaled(img, 160, 'image/jpeg', 0.75) });
+    renderChatImages();
+  } catch (e) { notify(t('chat_image_bad'), 'err'); }
+}
+
+function renderChatImages() {
+  const box = document.getElementById('chat-images');
+  if (!box) return;
+  box.hidden = !chatImages.length;
+  box.innerHTML = chatImages.map((im, i) => `<div class="chat-image"><img src="${im.thumb}" alt="">
+    <button type="button" onclick="removeChatImage(${i})" title="${escHtml(t('chat_image_remove'))}" aria-label="${escHtml(t('chat_image_remove'))}">${icon('close', 11)}</button></div>`).join('');
+}
+function removeChatImage(i) { chatImages.splice(i, 1); renderChatImages(); }
+function pickChatImages() { document.getElementById('chat-image-input')?.click(); }
+async function onChatImageFiles(input) {
+  for (const f of [...input.files]) await addChatImageFile(f);
+  input.value = '';
+}
+
+// Pasted in the box (Ctrl+V) or dropped on the chat
+document.getElementById('chat-input')?.addEventListener('paste', async (e) => {
+  const files = [...(e.clipboardData?.files || [])].filter(f => f.type.startsWith('image/'));
+  if (!files.length) return;
+  e.preventDefault();
+  for (const f of files) await addChatImageFile(f);
+});
+{
+  const panel = document.getElementById('claude-chat');
+  panel?.addEventListener('dragover', (e) => { if ([...e.dataTransfer.items].some(i => i.kind === 'file')) { e.preventDefault(); panel.classList.add('chat-drop'); } });
+  panel?.addEventListener('dragleave', (e) => { if (!panel.contains(e.relatedTarget)) panel.classList.remove('chat-drop'); });
+  panel?.addEventListener('drop', async (e) => {
+    const files = [...e.dataTransfer.files].filter(f => f.type.startsWith('image/'));
+    panel.classList.remove('chat-drop');
+    if (!files.length) return;
+    e.preventDefault();
+    for (const f of files) await addChatImageFile(f);
+  });
 }
 
 // Another window asks the AI something (e.g. "Translate with AI" in Languages): it is sent

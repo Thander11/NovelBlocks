@@ -356,6 +356,7 @@
   <li><strong>Editar, copiar y reintentar:</strong> pasa el ratón por un mensaje tuyo y pulsa el lápiz para cambiarlo y volver a enviarlo; la conversación sigue desde ese punto. En las respuestas de Claude, el botón de copiar las copia, y si algo falla, <em>Reintentar</em> vuelve a enviar tu último mensaje.</li>
     <li><strong>Agente de IA:</strong> arriba del chat eliges con quién hablar: <em>Claude</em> (con tu suscripción de Claude), <em>Gemini</em> (gratis con tu cuenta de Google), <em>OpenCode</em> (gratis, sin cuenta, con sus modelos gratuitos) o <em>Codex</em> (con tu suscripción de ChatGPT). Cada conversación sigue con el agente con el que empezó. Si falta instalarlo o iniciar sesión, el chat te lo indica con un botón; Gemini, OpenCode y Codex necesitan Node.js para instalarse.</li>
   <li>Con cualquier agente, la novela solo se cambia con las herramientas del editor: el agente no ejecuta comandos ni escribe archivos por su cuenta, y todo lo que cambie se puede deshacer.</li>
+    <li><strong>Imágenes:</strong> pega una imagen en el cuadro de texto (Ctrl+V), arrástrala al chat o pulsa el botón de imagen para enviarla con tu mensaje, por ejemplo una captura de tu juego o un boceto. Hasta 6 por mensaje; las muy grandes se reducen solas. Claude las ve siempre; Gemini, OpenCode y Codex, si el agente acepta imágenes (si no, te lo dice).</li>
   </ul>
   <h3>Activarla</h3>
   <ol>

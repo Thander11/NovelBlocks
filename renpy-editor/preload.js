@@ -91,6 +91,7 @@ contextBridge.exposeInMainWorld('api', {
 
   // Closing the app: the page checks the embedded editors for unsaved changes first
   onConfirmClose: (cb) => ipcRenderer.on('confirm-close', () => cb()),
+  declarationsUnsaved: () => ipcRenderer.invoke('declarations-unsaved'),
   closeConfirmed: () => ipcRenderer.invoke('close-confirmed'),
 
   // Settings

@@ -78,14 +78,21 @@ function setupClaudeChat({ getWindow, getProjectRoot, ensureMcp, setAskChanges, 
   const console_ = (command) => { if (!openConsole(command)) shell.openExternal(DOCS_URL); };
 
   // session: the reply to go on from (none: a new conversation). ask: changes need the user's yes
-  async function sendMessage(text, { agent = 'claude', session, ask, history } = {}) {
+  // Pictures the user added to the message: [{ mime, data (base64) }], checked
+  const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+  const cleanImages = (images) => (Array.isArray(images) ? images : [])
+    .filter(i => i && IMAGE_TYPES.includes(i.mime) && typeof i.data === 'string' && i.data.length < 8e6 && /^[A-Za-z0-9+/=]+$/.test(i.data.slice(0, 200)))
+    .slice(0, 6);
+
+  async function sendMessage(text, { agent = 'claude', session, ask, history, images } = {}) {
+    images = cleanImages(images);
     if (busy()) return { ok: false, error: 'busy' };
     const mcp = await ensureMcp();
     if (!mcp || !mcp.running) return { ok: false, error: 'mcp' };
     toolNamesCache = mcp.toolNames;
     setAskChanges(!!ask);
     const cwd = getProjectRoot() || os.homedir();
-    if (agent !== 'claude') return acp.sendMessage(agent, text, { session, history, cwd, mcp });
+    if (agent !== 'claude') return acp.sendMessage(agent, text, { session, history, cwd, mcp, images });
 
     const exe = findClaude();
     if (!exe) return { ok: false, error: 'not-installed' };
@@ -101,6 +108,8 @@ function setupClaudeChat({ getWindow, getProjectRoot, ensureMcp, setAskChanges, 
       '--append-system-prompt', SYSTEM_NOTE,
     ];
     if (session) args.push('--resume', session, '--fork-session');
+    // With pictures, the message goes as a JSON message with them in it
+    if (images.length) args.push('--input-format', 'stream-json');
     try {
       child = spawn(exe, args, { cwd, windowsHide: true, shell: /\.cmd$/i.test(exe), stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, PATH: programPath(path.dirname(exe)) } });
     } catch (e) {
@@ -108,7 +117,13 @@ function setupClaudeChat({ getWindow, getProjectRoot, ensureMcp, setAskChanges, 
       return { ok: false, error: 'launch', detail: e.message };
     }
     // The message goes through stdin: no quoting problems with any text
-    child.stdin.end(text);
+    if (images.length) {
+      const content = [
+        ...images.map(i => ({ type: 'image', source: { type: 'base64', media_type: i.mime, data: i.data } })),
+        { type: 'text', text }
+      ];
+      child.stdin.end(JSON.stringify({ type: 'user', message: { role: 'user', content } }) + '\n');
+    } else child.stdin.end(text);
     let buffer = '', errText = '';
     child.stdout.on('data', (d) => {
       buffer += d.toString('utf8');

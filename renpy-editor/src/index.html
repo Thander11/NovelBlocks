@@ -307,7 +307,10 @@
         <button class="btn btn-secondary btn-sm" onclick="newChat()"><span class="icon" data-icon="plus" data-icon-size="13"></span><span data-i18n="chat_new">Nueva conversación</span></button>
       </div>
       <div id="chat-messages" role="log" aria-live="polite"></div>
+      <div id="chat-images" class="chat-images" hidden></div>
       <div class="chat-compose">
+        <button type="button" class="chat-pic-btn" onclick="pickChatImages()" data-i18n-title="chat_image_add" title="Añadir imagen" aria-label="Añadir imagen"><span class="icon" data-icon="image" data-icon-size="16"></span></button>
+        <input type="file" id="chat-image-input" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden onchange="onChatImageFiles(this)">
         <textarea id="chat-input" rows="1" spellcheck="true" oninput="autosizeChatInput()" onkeydown="onChatInputKey(event)" data-i18n-aria="chat_placeholder"></textarea>
         <button id="chat-send" class="btn btn-primary chat-send" onclick="sendChat()" data-i18n-title="chat_send" aria-label="Enviar"><span class="icon" data-icon="arrow-up" data-icon-size="16"></span></button>
         <button id="chat-stop" class="btn btn-secondary chat-send" onclick="stopChat()" data-i18n-title="chat_stop" aria-label="Detener" hidden><span class="icon" data-icon="close" data-icon-size="15"></span></button>

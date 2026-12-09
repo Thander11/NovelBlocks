@@ -356,6 +356,7 @@
   <li><strong>Modifier, copier et réessayer :</strong> survole un de tes messages et clique sur le crayon pour le modifier et le renvoyer ; la conversation reprend à partir de ce point. Sur les réponses de Claude, le bouton copier les copie, et si quelque chose échoue, <em>Réessayer</em> renvoie ton dernier message.</li>
     <li><strong>Agent IA :</strong> en haut du chat, tu choisis à qui parler : <em>Claude</em> (avec ton abonnement Claude), <em>Gemini</em> (gratuit avec ton compte Google), <em>OpenCode</em> (gratuit, sans compte, avec ses modèles gratuits) ou <em>Codex</em> (avec ton abonnement ChatGPT). Chaque conversation reste avec l'agent avec lequel elle a commencé. S'il faut l'installer ou se connecter, le chat te l'indique avec un bouton ; Gemini, OpenCode et Codex ont besoin de Node.js pour s'installer.</li>
   <li>Avec n'importe quel agent, le visual novel ne se modifie qu'avec les outils de l'éditeur : l'agent n'exécute pas de commandes et n'écrit pas de fichiers lui-même, et tout peut être annulé.</li>
+    <li><strong>Images :</strong> collez une image dans la zone de texte (Ctrl+V), glissez-la dans le chat ou cliquez sur le bouton image pour l'envoyer avec votre message, par exemple une capture de votre jeu ou un croquis. Jusqu'à 6 par message ; les très grandes sont réduites automatiquement. Claude les voit toujours ; Gemini, OpenCode et Codex, si l'agent accepte les images (sinon, il vous le dit).</li>
   </ul>
   <h3>L'activer</h3>
   <ol>

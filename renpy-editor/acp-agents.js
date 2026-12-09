@@ -222,7 +222,7 @@ function createAcpChat({ send, toolNames, systemNote, clientVersion = '1.0.0' })
 
   // session: the agent's session to go on with; history: the conversation so far,
   // for a session that has to start again (an edited message, or one the agent lost)
-  async function sendMessage(agentId, text, { session, history, cwd, mcp }) {
+  async function sendMessage(agentId, text, { session, history, cwd, mcp, images = [] }) {
     if (turn) return { ok: false, error: 'busy' };
     const agent = AGENTS[agentId];
     if (!agent || !agent.find()) return { ok: false, error: 'not-installed' };
@@ -253,7 +253,11 @@ function createAcpChat({ send, toolNames, systemNote, clientVersion = '1.0.0' })
           const before = (history || []).map(m => `${m.role === 'user' ? 'User' : 'You'}: ${m.text}`).join('\n\n').slice(-20000);
           prompt = `[${systemNote}]\n\n` + (before ? `[The conversation so far:\n${before}]\n\n` : '') + text;
         }
-        await c.call('session/prompt', { sessionId, prompt: [{ type: 'text', text: prompt }] });
+        // Pictures only go to an agent that says it takes them
+        if (images.length && !(c.capabilities.promptCapabilities && c.capabilities.promptCapabilities.image)) {
+          const e = new Error('no-images'); e.kind = 'no_images'; throw e;
+        }
+        await c.call('session/prompt', { sessionId, prompt: [...images.map(i => ({ type: 'image', mimeType: i.mime, data: i.data })), { type: 'text', text: prompt }] });
         flushText();
         send({ type: 'result', session_id: sessionId });
         turn = null;
@@ -261,7 +265,7 @@ function createAcpChat({ send, toolNames, systemNote, clientVersion = '1.0.0' })
       } catch (e) {
         flushText();
         turn = null;
-        const kind = errorKind(e);
+        const kind = e && e.kind || errorKind(e);
         send({ type: 'nb-done', code: 1, kind, error: String(e && e.message || e) });
       }
     })();

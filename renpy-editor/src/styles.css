@@ -2004,3 +2004,15 @@ body:has(#settings-panel.open)::before {
 /* The character beside a decision's choices (show_character_choice): at the right edge, over the scene */
 .sp-stage .sp-choice-char { position: absolute; left: 100%; top: 100%; transform: translate(-100%, -100%); pointer-events: none; }
 .sp-stage .sp-master { position: absolute; inset: 0; }
+
+/* Pictures for the AI chat: the ones waiting to be sent, and those of a sent message */
+.chat-images { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 12px 0; }
+.chat-images[hidden] { display: none; }
+.chat-image { position: relative; width: 64px; height: 64px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--surface2); }
+.chat-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.chat-image button { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; border: 0; background: rgba(0,0,0,.65); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.chat-pic-btn { align-self: flex-end; border: 0; background: transparent; color: var(--text2); width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; margin-left: -6px; }
+.chat-pic-btn:hover { background: var(--surface2); color: var(--accent); }
+.chat-bubble-images { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.chat-bubble-images img { max-width: 120px; max-height: 120px; border-radius: 8px; display: block; }
+#claude-chat.chat-drop { outline: 2px dashed var(--accent); outline-offset: -6px; }

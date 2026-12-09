@@ -356,6 +356,7 @@
   <li><strong>編輯、複製和重試：</strong>將滑鼠移到你的訊息上並點選鉛筆，即可修改後重新傳送；對話會從那裡繼續。在 Claude 的回覆上，複製按鈕可複製回覆；如果出錯，<em>重試</em>會重新傳送你的最後一則訊息。</li>
     <li><strong>AI 代理：</strong>在聊天頂部選擇對話對象：<em>Claude</em>（使用你的 Claude 訂閱）、<em>Gemini</em>（使用 Google 帳戶免費）、<em>OpenCode</em>（免費，無需帳戶，使用其免費模型）或 <em>Codex</em>（使用你的 ChatGPT 訂閱）。每段對話都會繼續使用開始時的代理。如需安裝或登入，聊天會顯示相應按鈕；Gemini、OpenCode 和 Codex 需要 Node.js 才能安裝。</li>
   <li>無論使用哪個代理，小說都只能透過編輯器的工具變更：代理不會自行執行命令或寫入檔案，所有變更都可以復原。</li>
+    <li><strong>圖片：</strong>在輸入框中貼上圖片（Ctrl+V）、把圖片拖進聊天，或點擊圖片按鈕，即可隨訊息傳送，例如遊戲截圖或草圖。每則訊息最多 6 張；過大的圖片會自動縮小。Claude 總能看到圖片；Gemini、OpenCode 和 Codex 則要看助手是否支援圖片（不支援時會提示你）。</li>
   </ul>
   <h3>開啟</h3>
   <ol>

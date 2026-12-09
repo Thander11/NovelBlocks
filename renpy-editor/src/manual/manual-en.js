@@ -356,6 +356,7 @@
   <li><strong>Edit, copy and retry:</strong> hover one of your messages and click the pencil to change it and send it again; the conversation goes on from that point. On Claude's replies, the copy button copies them, and if something fails, <em>Retry</em> sends your last message again.</li>
     <li><strong>AI agent:</strong> at the top of the chat you choose who to talk to: <em>Claude</em> (with your Claude subscription), <em>Gemini</em> (free with your Google account), <em>OpenCode</em> (free, no account, with its free models) or <em>Codex</em> (with your ChatGPT subscription). Each conversation stays with the agent it started with. If it still needs installing or signing in, the chat tells you with a button; Gemini, OpenCode and Codex need Node.js to be installed.</li>
   <li>With any agent, the novel is only changed through the editor's tools: the agent doesn't run commands or write files on its own, and everything it changes can be undone.</li>
+    <li><strong>Pictures:</strong> paste a picture in the text box (Ctrl+V), drop it on the chat or press the picture button to send it with your message, such as a screenshot of your game or a sketch. Up to 6 per message; very big ones are made smaller by themselves. Claude always sees them; Gemini, OpenCode and Codex, if the agent takes pictures (if not, it tells you).</li>
   </ul>
   <h3>Turning it on</h3>
   <ol>

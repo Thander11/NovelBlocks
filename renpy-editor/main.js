@@ -268,6 +268,13 @@ function createMainWindow() {
   mainWindow.on('closed', () => { mainWindow = null; });
 }
 
+// Whether the declarations window has positions or effects edited and not saved
+ipcMain.handle('declarations-unsaved', async () => {
+  if (!declWindow || declWindow.isDestroyed()) return false;
+  try { return !!await declWindow.webContents.executeJavaScript('typeof hasUnsavedDeclarations === "function" && hasUnsavedDeclarations()'); }
+  catch (e) { return false; }
+});
+
 // ── Create Declaration Window ── (tab: the one to show, e.g. 'animations' for the effects)
 const DECL_TABS = ['characters', 'sprites', 'expressions', 'backgrounds', 'scenes', 'animations', 'positions', 'variables'];
 function createDeclarationWindow(tab) {

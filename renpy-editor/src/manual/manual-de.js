@@ -356,6 +356,7 @@
   <li><strong>Bearbeiten, kopieren und erneut versuchen:</strong> Fahre über eine deiner Nachrichten und klicke auf den Stift, um sie zu ändern und erneut zu senden; das Gespräch geht von dort aus weiter. Bei Claudes Antworten kopiert der Kopieren-Knopf sie, und wenn etwas fehlschlägt, sendet <em>Erneut versuchen</em> deine letzte Nachricht noch einmal.</li>
     <li><strong>KI-Agent:</strong> Oben im Chat wählst du, mit wem du sprichst: <em>Claude</em> (mit deinem Claude-Abo), <em>Gemini</em> (kostenlos mit deinem Google-Konto), <em>OpenCode</em> (kostenlos, ohne Konto, mit seinen Gratis-Modellen) oder <em>Codex</em> (mit deinem ChatGPT-Abo). Jedes Gespräch bleibt beim Agenten, mit dem es begonnen hat. Fehlt die Installation oder Anmeldung, zeigt der Chat einen Knopf dafür; Gemini, OpenCode und Codex brauchen Node.js zur Installation.</li>
   <li>Mit jedem Agenten wird die Novel nur über die Werkzeuge des Editors geändert: Der Agent führt keine Befehle aus und schreibt keine Dateien selbst, und alles lässt sich rückgängig machen.</li>
+    <li><strong>Bilder:</strong> Füge ein Bild ins Textfeld ein (Strg+V), zieh es in den Chat oder klicke auf den Bild-Knopf, um es mit deiner Nachricht zu senden, z. B. einen Screenshot deines Spiels oder eine Skizze. Bis zu 6 pro Nachricht; sehr große werden automatisch verkleinert. Claude sieht sie immer; Gemini, OpenCode und Codex, wenn der Agent Bilder annimmt (sonst sagt er es dir).</li>
   </ul>
   <h3>Aktivieren</h3>
   <ol>

@@ -1283,3 +1283,8 @@ function handleCustomCodeKeydown(e) {
     }
   }
 }
+
+// Positions or effects edited and not saved (asked by the main window before the app closes)
+function hasUnsavedDeclarations() {
+  return (typeof peDraftCount === 'function' && peDraftCount() > 0) || (typeof fxDraft !== 'undefined' && Object.keys(fxDraft).length > 0);
+}
