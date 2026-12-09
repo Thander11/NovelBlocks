@@ -647,6 +647,8 @@ function computeSceneState(upTo, list = blocks) {
 function applySceneBlock(st, b) {
     st.say = null;
     st.menu = null;
+    st.menuChar = null;
+    st.menuLeft = false;
     switch (b.type) {
       case 'condition':
         if (b.patch) (previewWithPatch ? b.blocks : b.elseBlocks || []).forEach(ib => applySceneBlock(st, ib));
@@ -672,7 +674,12 @@ function applySceneBlock(st, b) {
         };
         break;
       case 'narration': st.say = { text: b.text }; break;
-      case 'menu':      st.menu = (b.choices || []).map(c => c.text); break;
+      case 'menu':
+        st.menu = (b.choices || []).map(c => c.text);
+        // The character beside the choices (call show_character_choice) and the choices on the left
+        st.menuChar = b.showCharacterChoice && b.choiceCharacter ? b.choiceCharacter : null;
+        st.menuLeft = !!st.menuChar || b.choicePosition === 'left';
+        break;
       case 'music':     st.music = b.action === 'stop' ? '' : (b.file || ''); break;
     }
 }
@@ -814,7 +821,13 @@ function sceneStageHtml(st) {
   if (st.menu) {
     const bg = guiImages.choice ? `background-image:url('${getGameFileURL('gui/button/choice_idle_background.png')}');` : 'background-color:rgba(0,0,0,.6);';
     const g = data.gui || parseGuiValues('');
-    html += `<div class="sp-menu" style="gap:${g.choiceSpacing}px">${st.menu.map(c =>
+    // The character enters from the right and stays at its edge, over the scene (as show_character_choice does)
+    if (st.menuChar) {
+      html += `<div class="sp-choice-char">${previewImageHtml(st.menuChar, findImagePath(st.menuChar), '', 'sp-sprite-img')}</div>`;
+    }
+    // On the left the choices go to xalign 0.15, as the choice screen puts them beside the character
+    const left = st.menuLeft ? `align-items:flex-start;padding-left:${Math.round(0.15 * (W - g.choiceWidth))}px;` : '';
+    html += `<div class="sp-menu" style="gap:${g.choiceSpacing}px;${left}">${st.menu.map(c =>
       `<div class="sp-choice" style="width:${g.choiceWidth}px;font-size:${g.choiceTextSize}px;padding:${8 * u}px 0;color:${escHtml(g.choiceColor)};font-family:${previewFont(g.interfaceFont)};${bg}">${escHtml(stripTextTags(c))}</div>`).join('')}</div>`;
   }
 

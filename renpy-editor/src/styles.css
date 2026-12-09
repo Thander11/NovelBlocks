@@ -2001,3 +2001,5 @@ body:has(#settings-panel.open)::before {
 .fx-chosen .fx-picker-empty { padding: 2px 0; }
 .fx-picker-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .fx-picker-row .fx-picker-add { flex: 1; min-width: 160px; }
+/* The character beside a decision's choices (show_character_choice): at the right edge, over the scene */
+.sp-stage .sp-choice-char { position: absolute; left: 100%; top: 100%; transform: translate(-100%, -100%); pointer-events: none; }
