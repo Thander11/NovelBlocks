@@ -611,7 +611,7 @@ function previewShowLayer(st, sp) {
   // src: the block (or sprite of a multiple show) that put it there, for dragging it in the preview
   // blur is an effect; only a project without it defined is drawn with the old fixed blur
   const effects = blockEffects(sp);
-  const layer = { tag, key: sp.image, position: sp.position, flipH: sp.flipH, blur: effects.includes('blur') && !(data.effectDefs || {}).blur, effects, src: sp };
+  const layer = { tag, key: sp.image, position: sp.position, flipH: sp.flipH, blur: effects.includes('blur') && !(data.effectDefs || {}).blur, effects, src: sp, fresh: !!st.current };
   const current = st.layers.findIndex(l => l.tag === tag);
   if (current >= 0) { st.layers[current] = layer; return; }
   const behind = sp.behind ? st.layers.findIndex(l => l.tag === sp.behind) : -1;
@@ -635,7 +635,12 @@ function setPreviewPatch(on) {
 // Stage after running the top-level blocks up to and including `upTo`
 function computeSceneState(upTo, list = blocks) {
   const st = { background: null, layers: [], say: null, menu: null, music: '' };
-  for (let i = 0; i <= upTo && i < list.length; i++) applySceneBlock(st, list[i]);
+  for (let i = 0; i <= upTo && i < list.length; i++) {
+    // What the previewed block itself shows plays its effects; what was there before shows how they end
+    st.current = i === upTo;
+    applySceneBlock(st, list[i]);
+  }
+  delete st.current;
   return st;
 }
 
@@ -647,7 +652,7 @@ function applySceneBlock(st, b) {
         if (b.patch) (previewWithPatch ? b.blocks : b.elseBlocks || []).forEach(ib => applySceneBlock(st, ib));
         break;
       case 'scene':
-        st.background = { key: b.background, blur: blockEffects(b).includes('blur') && !(data.effectDefs || {}).blur, effects: blockEffects(b) };
+        st.background = { key: b.background, blur: blockEffects(b).includes('blur') && !(data.effectDefs || {}).blur, effects: blockEffects(b), fresh: !!st.current };
         st.layers = [];
         break;
       case 'show':       previewShowLayer(st, b); break;
@@ -702,12 +707,13 @@ function previewImageHtml(key, path, style, cls) {
 
 // A picture with effects goes in a box the effects play on (startSceneEffects), with a
 // tint layer shaped like the picture
-function previewWithEffects(html, effects, cls, path) {
+// fresh: shown by the previewed block (its effects play once), else already on screen (shown as they end)
+function previewWithEffects(html, effects, cls, path, fresh) {
   const names = (effects || []).filter(n => data.effectDefs && data.effectDefs[n]);
   if (!names.length) return html;
   const url = path ? getImageURL(path) : '';
   const mask = url ? `-webkit-mask-image:url('${url}');mask-image:url('${url}');` : '';
-  return `<div class="sp-fx ${cls}" data-fx="${escHtml(names.join(','))}">${html}<div class="fx-tint" style="${mask}"></div></div>`;
+  return `<div class="sp-fx ${cls}" data-fx="${escHtml(names.join(','))}" data-fx-mode="${fresh ? 'once' : 'end'}">${html}<div class="fx-tint" style="${mask}"></div></div>`;
 }
 
 // Plays the effects of the preview's pictures; the sprite's box follows effects that place it
@@ -718,7 +724,7 @@ function startSceneEffects(box) {
     const sprite = el.closest('.sp-sprite');
     const base = sprite ? { left: sprite.style.left, top: sprite.style.top, transform: sprite.style.transform } : null;
     return {
-      el, effects: el.dataset.fx.split(',').map(n => data.effectDefs[n]).filter(Boolean),
+      el, effects: el.dataset.fx.split(',').map(n => data.effectDefs[n]).filter(Boolean), mode: el.dataset.fxMode || 'once',
       onPlace: sprite ? (p) => {
         if (!p || (p.xpos === undefined && p.ypos === undefined)) { Object.assign(sprite.style, base); return; }
         const cur = /translate\(-?([\d.]+)%,\s*-?([\d.]+)%\)/.exec(base.transform) || [0, 50, 100];
@@ -774,7 +780,7 @@ function sceneStageHtml(st) {
 
   if (st.background) {
     const blur = st.background.blur ? 'filter:blur(8px);' : '';
-    html += previewWithEffects(previewImageHtml(st.background.key, findImagePath(st.background.key), blur, 'sp-bg'), st.background.effects, 'sp-fx-bg', findImagePath(st.background.key));
+    html += previewWithEffects(previewImageHtml(st.background.key, findImagePath(st.background.key), blur, 'sp-bg'), st.background.effects, 'sp-fx-bg', findImagePath(st.background.key), st.background.fresh);
   }
 
   st.layers.forEach((l, li) => {
@@ -782,7 +788,7 @@ function sceneStageHtml(st) {
     const pos = data.positionAligns[l.position] || BUILTIN_POSITIONS[l.position] || BUILTIN_POSITIONS.center;
     const imgStyle = (l.flipH ? 'transform:scaleX(-1);' : '') + (l.blur ? 'filter:blur(8px);' : '');
     html += `<div class="sp-sprite" data-layer="${li}" title="${escHtml(t('pe_scene_drag_hint'))}" style="left:${pos.xpos * 100}%;top:${pos.ypos * 100}%;transform:translate(-${pos.xanchor * 100}%,-${pos.yanchor * 100}%)">
-      ${previewWithEffects(previewImageHtml(l.key, findImagePath(l.key), imgStyle, 'sp-sprite-img'), [...(data.effectDefs && data.effectDefs[l.position] ? [l.position] : []), ...(l.effects || [])], '', findImagePath(l.key))}
+      ${previewWithEffects(previewImageHtml(l.key, findImagePath(l.key), imgStyle, 'sp-sprite-img'), [...(data.effectDefs && data.effectDefs[l.position] ? [l.position] : []), ...(l.effects || [])], '', findImagePath(l.key), l.fresh)}
     </div>`;
   });
 

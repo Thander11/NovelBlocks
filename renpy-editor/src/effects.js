@@ -296,21 +296,37 @@ function applyEffectsAt(target, t) {
   if (target.onPlace) target.onPlace(css.place);
 }
 
-// Plays effects on elements: each { el, effects: [effect…], scale, onPlace(place) }.
-// Effects of one element apply one after the other (as "at a, b" does). Effects that end
-// start again after a moment, so they can be seen again. Returns a stop function.
+// How long an element's effects last (0 when one repeats forever)
+const targetLength = (tg) => tg.effects.some(e => e.repeat === -1) ? 0
+  : Math.max(0, ...tg.effects.map(e => effectLength(e) * Math.max(1, e.repeat || 1)));
+const targetEndless = (tg) => tg.effects.some(e => e.repeat === -1);
+
+// Plays effects on elements: each { el, effects: [effect…], scale, onPlace(place), mode }.
+// Effects of one element apply one after the other (as "at a, b" does).
+// mode: none — effects that end start again after a moment, so they can be seen again (the
+//   effects editor); 'once' — they play once and stay as they end (a sprite that appears);
+//   'end' — they are shown as they end (a sprite already on screen). As in the game, an
+//   effect that repeats forever keeps playing in every mode. Returns a stop function.
 function playEffects(targets, { loopPause = 1.2, onTime } = {}) {
   let raf = 0;
   const t0 = performance.now();
-  const total = Math.max(0, ...targets.flatMap(tg => tg.effects.map(e => e.repeat === -1 ? 0 : effectLength(e) * Math.max(1, e.repeat || 1))));
-  const finite = targets.every(tg => tg.effects.every(e => e.repeat !== -1));
+  const looping = targets.filter(tg => !tg.mode);
+  const total = Math.max(0, ...looping.flatMap(tg => tg.effects.map(e => e.repeat === -1 ? 0 : effectLength(e) * Math.max(1, e.repeat || 1))));
+  const finite = looping.every(tg => tg.effects.every(e => e.repeat !== -1));
+  // Without looping or endless effects, the animation stops once every effect has ended
+  const lastsUntil = targets.some(tg => !tg.mode || targetEndless(tg)) ? Infinity
+    : Math.max(0, ...targets.filter(tg => tg.mode === 'once').map(targetLength));
   const frame = (now) => {
-    let t = (now - t0) / 1000;
+    const real = (now - t0) / 1000;
+    let t = real;
     if (finite && total > 0) t = t % (total + loopPause);
-    for (const tg of targets) applyEffectsAt(tg, t);
+    for (const tg of targets) {
+      if (!tg.mode || targetEndless(tg)) applyEffectsAt(tg, tg.mode ? real : t);
+      else applyEffectsAt(tg, tg.mode === 'end' ? targetLength(tg) + 1 : Math.min(real, targetLength(tg) + 1));
+    }
     if (onTime) onTime(t);
-    raf = requestAnimationFrame(frame);
+    raf = real > lastsUntil + 0.05 ? 0 : requestAnimationFrame(frame);
   };
   raf = requestAnimationFrame(frame);
-  return () => cancelAnimationFrame(raf);
+  return () => { if (raf) cancelAnimationFrame(raf); };
 }
