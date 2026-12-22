@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Menú principal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,600;1,800&amp;family=Bebas+Neue&amp;family=M+PLUS+Rounded+1c:wght@500;800&amp;family=Nunito:wght@400;700;800&amp;family=Share+Tech+Mono&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#26307A}a:hover{color:#1B2350}
+.mm-btn{transition:transform .45s ease, margin .45s ease}
+.mm-btn:focus-visible{outline:3px solid #A8F5E6;outline-offset:4px}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #1B2350; font-family: Nunito, sans-serif">
+  <img src="/_blob/20652c7fb52a9183b97157f2634bd8ce" alt="Dormitorio del protagonista, fondo animado del menú" style="position: absolute; inset: 0; width: 1280px; height: 720px; object-fit: cover">
+
+  <div style="position: absolute; left: 368px; top: 471px; width: 159px; height: 53px; transform: skewY(-15.38deg); transform-origin: 0 0; display: flex; align-items: center; justify-content: center; font-family: 'Share Tech Mono', monospace; font-size: 40px; letter-spacing: 2px; color: #A8F5E6; text-shadow: 0 0 6px rgba(127,230,212,0.7), 0 0 14px rgba(127,230,212,0.35)">{{time}}</div>
+
+  <div style="position: absolute; left: 56px; top: 40px; transform: skewX(-8deg); display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+    <div style="font-family: {{titleFont}}; font-weight: 800; font-style: {{fontStyle}}; font-size: 104px; line-height: 0.9; color: #1B2350; letter-spacing: 1px">WILD SOUL</div>
+    <div style="background: #1B2350; color: {{accent}}; font-family: {{titleFont}}; font-weight: 600; font-style: {{fontStyle}}; font-size: 26px; letter-spacing: 9px; padding: 4px 18px 4px 14px; margin-left: 6px">HUNTERS ACADEMY</div>
+  </div>
+
+  <nav aria-label="Menú principal" style="position: absolute; right: 56px; top: 170px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; transform: skewX(-8deg)">
+    <sc-for list="{{items}}" as="item" hint-placeholder-count="6">
+      <button class="mm-btn" onMouseEnter="{{ item.pick }}" onFocus="{{ item.pick }}" onClick="{{ item.pick }}" style="position: relative; border: 0; background: transparent; cursor: pointer; padding: 0; margin-right: {{item.indent}}px">
+        <sc-if value="{{ item.selected }}" hint-placeholder-val="{{ false }}">
+          <span aria-hidden="true" style="position: absolute; left: -26px; right: -18px; top: 2px; bottom: 0; background: {{accent}}; clip-path: polygon(3% 0, 100% 8%, 97% 100%, 0 92%)"></span>
+          <span style="position: relative; display: block; padding: 2px 10px; font-family: {{menuFont}}; font-weight: {{menuWeight}}; font-style: {{fontStyle}}; font-size: 54px; line-height: 1.05; color: #1B2350">{{item.label}}</span>
+        </sc-if>
+        <sc-if value="{{ item.idle }}" hint-placeholder-val="{{ true }}">
+          <span aria-hidden="true" style="position: absolute; left: -10px; right: -8px; top: 6px; bottom: 4px; background: rgba(27,35,80,0.82); clip-path: polygon(2% 0, 100% 0, 98% 100%, 0 100%)"></span>
+          <span style="position: relative; display: block; padding: 2px 10px; font-family: {{menuFont}}; font-weight: {{menuWeight}}; font-style: {{fontStyle}}; font-size: 40px; line-height: 1.05; color: #FFF4E0">{{item.label}}</span>
+        </sc-if>
+      </button>
+    </sc-for>
+  </nav>
+
+  <div style="position: absolute; right: 56px; bottom: 26px; display: flex; gap: 18px; align-items: center; font-family: Nunito, sans-serif; font-weight: 700; font-size: 15px; color: #FFF4E0">
+    <span style="background: rgba(27,35,80,0.82); padding: 4px 12px">{{hint}}</span>
+    <span style="background: rgba(27,35,80,0.82); padding: 4px 12px">v1.0</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"fontPair":{"editor":"enum","options":["A · Barlow Condensed","B · Bebas Neue","C · M PLUS Rounded"],"default":"A · Barlow Condensed","section":"Estilo"},"accent":{"editor":"color","options":["#E8892B","#A8F5E6","#9BD15A","#F2C94C"],"default":"#E8892B","section":"Estilo"},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 0, time: this.now() };
+  }
+  now() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    return p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  componentDidMount() {
+    this.timer = setInterval(() => this.setState({ time: this.now() }), 1000);
+  }
+  componentWillUnmount() {
+    clearInterval(this.timer);
+  }
+  renderVals() {
+    const pair = this.props.fontPair ?? 'A · Barlow Condensed';
+    const fonts = {
+      'A · Barlow Condensed': { menu: "'Barlow Condensed', sans-serif", weight: 800, style: 'italic' },
+      'B · Bebas Neue': { menu: "'Bebas Neue', sans-serif", weight: 400, style: 'normal' },
+      'C · M PLUS Rounded': { menu: "'M PLUS Rounded 1c', sans-serif", weight: 800, style: 'normal' }
+    };
+    const f = fonts[pair] || fonts['A · Barlow Condensed'];
+    const labels = ['Nueva partida', 'Continuar', 'Cargar', 'Opciones', 'Extras', 'Salir'];
+    const sel = this.state.sel;
+    return {
+      time: this.state.time,
+      accent: this.props.accent ?? '#E8892B',
+      menuFont: f.menu,
+      titleFont: f.menu,
+      menuWeight: f.weight,
+      fontStyle: f.style,
+      hint: 'Pasa el ratón por el menú · el reloj usa tu hora real',
+      items: labels.map((label, i) => ({
+        label,
+        selected: i === sel,
+        idle: i !== sel,
+        indent: i * 26,
+        pick: () => this.setState({ sel: i })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

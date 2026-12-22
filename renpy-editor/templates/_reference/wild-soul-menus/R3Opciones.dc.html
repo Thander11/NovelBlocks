@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Opciones · Kito</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,600;1,700;1,800;1,900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0A3214}a:hover{color:#000}
+.sil{-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:left top;mask-position:left top}
+.sil-kito{-webkit-mask-image:url(/_blob/7f1f7552842eadba632fda58322ce4d0);mask-image:url(/_blob/7f1f7552842eadba632fda58322ce4d0)}
+.op-ctl:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: {{c900}}; font-family: Montserrat, sans-serif">
+  <img src="/_blob/9eb134effcd25a03bdbb1a6866e051ea" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 1280px; height: 720px; object-fit: cover; filter: grayscale(1) contrast(1.1) brightness(1.05)">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(115deg, {{c300}} 0%, {{c500}} 30%, {{c700}} 58%, {{c900}} 100%); mix-blend-mode: multiply"></div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: {{c700}}; opacity: 0.25"></div>
+
+  <div aria-hidden="true" style="position: absolute; left: -20px; top: 0; height: 720px; width: 220px; display: flex; align-items: center; justify-content: center">
+    <span style="transform: rotate(-90deg); font-style: italic; font-weight: 900; font-size: 230px; line-height: 1; color: {{c900}}; opacity: 0.6; letter-spacing: -6px; white-space: nowrap">{{name}}</span>
+  </div>
+
+  <div aria-hidden="true" class="sil sil-kito" style="position: absolute; left: 120px; top: 22px; width: 500px; height: 910px; background: {{c300}}; opacity: 0.5"></div>
+  <div aria-hidden="true" class="sil sil-kito" style="position: absolute; left: 80px; top: 58px; width: 500px; height: 910px; background: {{c100}}"></div>
+
+  <h1 style="position: absolute; left: 560px; top: 30px; margin: 0; transform: rotate(-5deg); transform-origin: left top; font-style: italic; font-weight: 900; font-size: 64px; color: #FFFFFF; text-shadow: 6px 6px 0 {{c900}}">OPCIONES</h1>
+
+  <div style="position: absolute; left: 580px; top: 140px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; transform: rotate(-5deg); transform-origin: left top">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+      <div onMouseEnter="{{ r.pick }}" style="position: relative; margin-left: {{r.indent}}px; padding: 6px 16px; width: 600px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 18px">
+        <sc-if value="{{ r.selected }}" hint-placeholder-val="{{ false }}">
+          <span aria-hidden="true" style="position: absolute; inset: 0 -8px; border: 2px solid {{c200}}; opacity: 0.7; transform: translate(8px, 6px) skewX(-14deg)"></span>
+          <span aria-hidden="true" style="position: absolute; inset: 0 -8px; background: {{c900}}; transform: skewX(-14deg)"></span>
+        </sc-if>
+        <span style="position: relative; font-style: italic; font-weight: 900; font-size: 26px; color: {{r.fg}}; text-transform: uppercase; white-space: nowrap">{{r.label}}</span>
+        <sc-if value="{{ r.isSlider }}" hint-placeholder-val="{{ true }}">
+          <div role="group" aria-label="{{r.label}}" style="position: relative; display: flex; gap: 4px">
+            <sc-for list="{{r.segs}}" as="g" hint-placeholder-count="10">
+              <button class="op-ctl" aria-label="{{g.aria}}" onClick="{{ g.pick }}" style="width: 18px; height: 26px; border: 0; padding: 0; cursor: pointer; transform: skewX(-14deg); background: {{g.bg}}"></button>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ r.isToggle }}" hint-placeholder-val="{{ false }}">
+          <div role="group" aria-label="{{r.label}}" style="position: relative; display: flex; gap: 6px">
+            <sc-for list="{{r.opts}}" as="o" hint-placeholder-count="2">
+              <button class="op-ctl" onClick="{{ o.pick }}" style="border: 0; cursor: pointer; padding: 2px 12px; transform: skewX(-14deg); background: {{o.bg}}; color: {{o.fg}}; font-family: Montserrat, sans-serif; font-style: italic; font-weight: 800; font-size: 16px">{{o.label}}</button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="position: absolute; right: 40px; bottom: 30px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; color: #FFFFFF">
+    <span style="font-style: italic; font-weight: 800; font-size: 22px">{{desc}}</span>
+    <span aria-hidden="true" style="width: 280px; height: 2px; background: {{c200}}"></span>
+    <span style="font-style: italic; font-weight: 700; font-size: 14px; color: {{c100}}">← → Ajustar · Esc Volver</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"hue":{"editor":"color","options":["#3CC85A","#E3A21A","#19B8E6","#F07A1F"],"default":"#3CC85A","section":"Color del personaje"},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 1, v: { text: 7, auto: 4, music: 8, sfx: 6 }, t: { screen: 0, skip: 0 } };
+  }
+  ramp(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    const mix = (t, w) => '#' + [r, g, b].map((c) => Math.round(t === 'w' ? c + (255 - c) * w : c * (1 - w)).toString(16).padStart(2, '0')).join('');
+    return { c100: mix('w', 0.85), c200: mix('w', 0.62), c300: mix('w', 0.4), c500: hex, c700: mix('k', 0.42), c900: mix('k', 0.75) };
+  }
+  renderVals() {
+    const pal = this.ramp(this.props.hue ?? '#3CC85A');
+    const defs = [
+      { key: 'screen', label: 'Pantalla', kind: 't', opts: ['Ventana', 'Completa'], desc: 'Jugar en ventana o a pantalla completa' },
+      { key: 'text', label: 'Velocidad del texto', kind: 's', desc: 'Lo rápido que aparecen las letras' },
+      { key: 'auto', label: 'Auto-avance', kind: 's', desc: 'Espera antes de pasar a la siguiente frase' },
+      { key: 'music', label: 'Música', kind: 's', desc: 'Volumen de la música' },
+      { key: 'sfx', label: 'Efectos', kind: 's', desc: 'Volumen de los sonidos' },
+      { key: 'skip', label: 'Saltar', kind: 't', opts: ['Solo leído', 'Todo'], desc: 'Qué texto se salta con Ctrl' }
+    ];
+    const offs = [0, 36, 12, 56, 24, 46];
+    const sel = this.state.sel;
+    return {
+      ...pal,
+      name: 'KITO',
+      desc: defs[sel].desc,
+      rows: defs.map((d, i) => {
+        const on = i === sel;
+        const val = this.state.v[d.key];
+        return {
+          label: d.label,
+          indent: offs[i],
+          selected: on,
+          fg: on ? '#FFFFFF' : pal.c100,
+          isSlider: d.kind === 's',
+          isToggle: d.kind === 't',
+          pick: () => this.setState({ sel: i }),
+          segs: d.kind === 's' ? Array.from({ length: 10 }, (_, k) => ({
+            aria: d.label + ' ' + (k + 1) + ' de 10',
+            bg: k < val ? (on ? '#FFFFFF' : pal.c200) : 'rgba(255,255,255,0.18)',
+            pick: () => this.setState({ sel: i, v: { ...this.state.v, [d.key]: k + 1 } })
+          })) : [],
+          opts: d.kind === 't' ? d.opts.map((o, k) => {
+            const act = this.state.t[d.key] === k;
+            return {
+              label: o,
+              bg: act ? '#FFFFFF' : 'rgba(255,255,255,0.15)',
+              fg: act ? pal.c900 : pal.c100,
+              pick: () => this.setState({ sel: i, t: { ...this.state.t, [d.key]: k } })
+            };
+          }) : []
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

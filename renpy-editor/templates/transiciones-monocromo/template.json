@@ -1,0 +1,47 @@
+{
+  "id": "transiciones-monocromo",
+  "kind": "transition",
+  "theme": "tema-monocromo-personaje",
+  "worksWith": ["menu-principal-marea-v2", "pausa-monocromo", "guardar-monocromo", "opciones-monocromo", "historial-monocromo"],
+  "name": { "es": "Transiciones del sistema monocromo", "en": "Monochrome system transitions" },
+  "description": {
+    "es": "Cómo se pasa de una pantalla a otra en el sistema «un color por personaje»: el color de cada personaje entra y sale como un barrido diagonal, la silueta y su eco llegan deslizándose con desfase, el nombre sube y las opciones entran en cascada. Entre el menú principal y el juego, una marea cubre la pantalla y se retira.",
+    "en": "How one screen leads to another in the «one colour per character» system: each character's colour sweeps in and out diagonally, the silhouette and its echo slide in staggered, the name rises and options cascade in. Between the main menu and the game, a tide covers the screen and recedes."
+  },
+  "params": {
+    "speed": { "type": "float", "default": 1.0, "min": 0.5, "max": 2.0, "label": { "es": "Multiplicador de duración", "en": "Duration multiplier" } },
+    "stagger": { "type": "float", "default": 0.05, "unit": "s entre opciones" },
+    "floodColors": { "type": "list", "default": ["#1F4FA0", "#0E2350"] }
+  },
+  "keyframes": {
+    "wipeInL": { "clip": ["polygon(0 0, 0% 0, -20% 100%, 0 100%)", "polygon(0 0, 125% 0, 100% 100%, 0 100%)"], "duration": 0.6, "ease": "cubic-bezier(.7,0,.2,1)", "note": "borde diagonal: la parte de abajo va un 20 % por detrás" },
+    "wipeInR": { "clip": ["polygon(125% 0, 125% 0, 125% 100%, 145% 100%)", "polygon(-25% 0, 125% 0, 125% 100%, -5% 100%)"], "duration": 0.6, "use": "cuando se abre desde el menú principal (viene de donde está la marea)" },
+    "wipeOut": { "clip": ["polygon(0 0, 125% 0, 100% 100%, 0 100%)", "polygon(0 0, 0% 0, -20% 100%, 0 100%)"], "duration": 0.55, "delay": 0.18 },
+    "silIn": { "from": { "x": -140, "alpha": 0 }, "to": { "x": 0, "alpha": 1 }, "duration": 0.75, "delay": 0.18, "ease": "cubic-bezier(.2,.8,.2,1)" },
+    "echoIn": { "from": { "x": -240, "alpha": 0 }, "to": { "x": 0, "alpha": 0.5 }, "duration": 1.0, "delay": 0.24 },
+    "nameIn": { "from": { "y": 160, "alpha": 0 }, "to": { "y": 0, "alpha": 0.6 }, "duration": 0.9, "delay": 0.12 },
+    "itemIn": { "from": { "x": 90, "alpha": 0 }, "to": { "x": 0, "alpha": 1 }, "duration": 0.45, "delay": "0.3 + i × stagger" },
+    "itemOut": { "to": { "x": 60, "alpha": 0 }, "duration": 0.28 },
+    "silOut": { "to": { "x": -120, "alpha": 0 }, "duration": 0.4 },
+    "flood": { "clip": { "0%": "polygon(120% 0,140% 0,140% 100%,100% 100%)", "45%": "polygon(-20% 0,140% 0,140% 100%,-40% 100%)", "58%": "igual que 45 % (pantalla cubierta: aquí se cambia de escena)", "100%": "polygon(-20% 0,-20% 0,-40% 100%,-40% 100%)" }, "duration": 1.4, "ease": "cubic-bezier(.65,0,.35,1)", "layers": "dos capas: floodColors[0] y floodColors[1] con 0,08 s de retraso" },
+    "menuSelect": { "property": "x", "to": -14, "duration": 0.45 }
+  },
+  "flows": [
+    { "from": "main_menu", "to": "game", "how": "flood; la escena cambia al 48 % (pantalla cubierta)" },
+    { "from": "game", "to": "pause", "how": "capa nueva con wipeInL + silIn + echoIn + nameIn + itemIn en cascada" },
+    { "from": "pause", "to": "save | history | preferences", "how": "la pausa se queda debajo y hace itemOut + silOut; la nueva capa entra encima con wipeInL y todo su contenido como arriba" },
+    { "from": "save | history | preferences", "to": "pause (Volver)", "how": "igual que el anterior, a la inversa de pantalla (la pausa vuelve a entrar con su barrido)" },
+    { "from": "pause", "to": "game (Continuar / Esc)", "how": "itemOut + silOut y la capa hace wipeOut descubriendo el juego" },
+    { "from": "pause", "to": "main_menu", "how": "flood" },
+    { "from": "main_menu", "to": "load | preferences", "how": "wipeInR; al volver, wipeOut" }
+  ],
+  "renpy": {
+    "wipe": "ImageDissolve con una imagen de degradado diagonal (generada al aplicar) o un transform con crop/AlphaMask animando una máscara inclinada; duración 0,6",
+    "layers": "cada pantalla del sistema en su propia screen con zorder creciente; on show / on hide con ATL",
+    "atlExample": "transform nb_silueta_entra:\n    on show:\n        xoffset -140 alpha 0.0\n        pause 0.18\n        easein_cubic 0.75 xoffset 0 alpha 1.0\n    on hide:\n        easeout 0.4 xoffset -120 alpha 0.0",
+    "cascade": "en la screen, para cada opción i: at nb_opcion_entra(0.3 + i * 0.05)",
+    "flood": "dos Solid con un AlphaMask de la ola que se desplaza en ATL; config.main_game_transition y config.game_main_transition apuntan a ella",
+    "speed": "multiplicar todas las duraciones por params.speed"
+  },
+  "reference": { "canvas": "https://claude.ai/artifact/WKrQaNFKCNCRc5deQp74re#play-R3Prototipo", "file": "_reference/wild-soul-menus/R3Prototipo.dc.html" }
+}

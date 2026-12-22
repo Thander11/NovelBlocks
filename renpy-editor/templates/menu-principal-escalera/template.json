@@ -1,0 +1,59 @@
+{
+  "id": "menu-principal-escalera",
+  "kind": "main_menu",
+  "theme": "tema-diagonal-sereno",
+  "name": { "es": "Menú en escalera", "en": "Staircase menu" },
+  "description": {
+    "es": "Título grande e inclinado en una esquina y las opciones apiladas en escalera en la esquina contraria, cada una sobre una placa oscura. La opción señalada crece y se ilumina con el color de acento. Pensado para fondos animados (vídeo o GIF).",
+    "en": "Big slanted title in one corner and the options stacked as a staircase in the opposite one, each on a dark plate. The focused option grows and lights up in the accent colour. Made for animated backgrounds (video or GIF)."
+  },
+  "params": {
+    "side":        { "type": "enum", "options": ["right", "left"], "default": "right", "label": { "es": "Lado del menú", "en": "Menu side" } },
+    "stepIndent":  { "type": "int", "default": 26, "min": 0, "max": 80, "unit": "px a 1280", "label": { "es": "Escalón entre opciones", "en": "Step between options" } },
+    "displayFont": { "type": "themeFont", "slot": "display", "default": "barlow" },
+    "accent":      { "type": "color", "default": "$accent", "presets": "theme.accentPresets" },
+    "subtitle":    { "type": "text", "default": "", "label": { "es": "Subtítulo bajo el título", "en": "Subtitle under the title" } },
+    "showClock":   { "type": "boolean", "default": false, "label": { "es": "Reloj con la hora real sobre el fondo", "en": "Real-time clock over the background" }, "uses": "reloj-sobre-fondo" }
+  },
+  "mainMenuConfig": {
+    "version": 1,
+    "enabled": true,
+    "background": { "type": "file", "color": "#1B2350", "file": "", "fileName": "", "fit": "cover", "frames": [] },
+    "overlay": { "sidePanel": false, "color": "#000000", "opacity": 0 },
+    "title": {
+      "show": true, "text": "", "size": 156, "color": "$ink",
+      "font": "fonts/BarlowCondensed-ExtraBoldItalic.ttf", "fontName": "Barlow Condensed ExtraBold Italic", "fontLicense": "OFL", "systemFont": null,
+      "outlineSize": 0, "outlineColor": "#000000",
+      "xalign": 0.03, "yalign": 0.05,
+      "showVersion": true, "versionSize": 22, "versionColor": "$paper"
+    },
+    "buttons": {
+      "layout": "vertical", "xalign": 0.97, "yalign": 0.4, "spacing": 15, "textAlign": "right",
+      "size": 60, "font": "fonts/BarlowCondensed-ExtraBoldItalic.ttf", "fontName": "Barlow Condensed ExtraBold Italic", "fontLicense": "OFL", "systemFont": null,
+      "idleColor": "$paper", "hoverColor": "$ink",
+      "outlineSize": 0, "outlineColor": "#000000",
+      "bgEnabled": true, "bgColor": "$ink", "bgHoverColor": "$accent", "bgOpacity": 82,
+      "bgKind": "color", "bgImg": { "image": "", "hoverImage": "", "fit": "image", "zoom": 100, "border": 18 },
+      "padding": 15, "minWidth": 0,
+      "items": [
+        { "id": "start", "show": true, "text": "Nueva partida" },
+        { "id": "load", "show": true, "text": "Cargar" },
+        { "id": "preferences", "show": true, "text": "Opciones" },
+        { "id": "about", "show": true, "text": "Extras" },
+        { "id": "help", "show": false, "text": "" },
+        { "id": "quit", "show": true, "text": "Salir" }
+      ]
+    },
+    "music": { "file": "" }
+  },
+  "extensions": {
+    "slant": { "deg": -8, "appliesTo": ["title", "buttons"], "how": "matrixtransform del tema (renpyNotes.slant) sobre el vbox entero" },
+    "staircase": { "param": "stepIndent", "how": "cada botón i se desplaza i × stepIndent hacia el centro de la pantalla (xoffset negativo si side = right)" },
+    "plates": { "idle": "theme.shapes.plateIdle", "hover": "theme.shapes.plateSelected", "how": "fondo del botón en paralelogramo en lugar de rectángulo" },
+    "hoverGrow": { "scale": 1.35, "duration": "theme.motion.select", "how": "el texto pasa de 40 a 54 px (a 1280) al señalarlo" },
+    "subtitleBand": { "param": "subtitle", "how": "banda $ink bajo el título con el texto en $accent, letter-spacing ancho (kerning 9 px a 1280)" },
+    "hintBar": { "how": "etiquetas pequeñas abajo a la derecha (versión, ayuda) sobre placa $ink al 82 %" }
+  },
+  "renpy": { "files": [], "uses": ["reloj-sobre-fondo (si showClock)"] },
+  "reference": { "canvas": "https://claude.ai/artifact/WKrQaNFKCNCRc5deQp74re#artboard-Main", "file": "_reference/wild-soul-menus/Main.dc.html", "measuredAt": "1280x720 (en el juego, ×1.5 a 1920x1080)" }
+}

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Guardar y Cargar · Lucco y Mario</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,600;1,700;1,800;1,900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#06304A}a:hover{color:#000}
+.sil{-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:left top;mask-position:left top}
+.sil-lucco{-webkit-mask-image:url(/_blob/8a09a5bb06d66f0a25be7fda833ee56d);mask-image:url(/_blob/8a09a5bb06d66f0a25be7fda833ee56d)}
+.sil-mario{-webkit-mask-image:url(/_blob/6387ef4cd5709783e7d85a9bfd7801b1);mask-image:url(/_blob/6387ef4cd5709783e7d85a9bfd7801b1)}
+.ma-bg,.ma-edge{clip-path:polygon(125% 0,125% 0,125% 100%,105% 100%)}
+.at-load .ma-bg,.at-load .ma-edge{clip-path:polygon(-5% 0,125% 0,125% 100%,-25% 100%)}
+.at-load .go-l{transform:translateX(-800px)}
+.at-save .go-r{transform:translateX(800px)}
+.at-load .ph{transform:translateX(-560px)}
+.at-load .pf{transform:translateX(-600px)}
+.at-load .pr{transform:translate(-557.9px,-48.8px)}
+.swap .panel{pointer-events:none}
+.swap .ma-bg{transition:clip-path calc(.8s * var(--k)) calc(.035s * var(--k)) cubic-bezier(.65,0,.2,1)}
+.swap .ma-edge{transition:clip-path calc(.8s * var(--k)) cubic-bezier(.65,0,.2,1)}
+.swap.at-save .ma-bg{transition-delay:0s}
+.swap.at-save .ma-edge{transition-delay:calc(.035s * var(--k))}
+.swap .go-l,.swap .go-r{transition:transform calc(.75s * var(--k)) cubic-bezier(.5,0,.2,1)}
+.swap .go-l.late,.swap .go-r.late{transition-duration:calc(.95s * var(--k))}
+.swap.at-load .go-r,.swap.at-save .go-l{transition-delay:calc(.14s * var(--k))}
+.swap .ph,.swap .pr,.swap .pf{transition:transform calc(.75s * var(--k)) calc(var(--s,0s) * var(--k)) cubic-bezier(.65,0,.2,1)}
+.swap .cc{transition:color calc(.5s * var(--k)) calc(.15s * var(--k)),background-color calc(.5s * var(--k)) calc(.15s * var(--k)),border-color calc(.5s * var(--k)) calc(.15s * var(--k))}
+.btn{border:0;background:transparent;cursor:pointer;font-family:Montserrat,sans-serif}
+.btn:focus-visible{outline:2px solid #FFFFFF;outline-offset:5px}
+.mv{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+</style>
+</helmet>
+<div class="{{side}}" style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: {{c900}}; font-family: Montserrat, sans-serif; --k: {{k}}">
+  <img src="/_blob/0ccf134d7ad73ad6609116f005001b19" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 1280px; height: 720px; object-fit: cover; filter: grayscale(1) contrast(1.1) brightness(1.05)">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(115deg, {{c300}} 0%, {{c500}} 30%, {{c700}} 58%, {{c900}} 100%); mix-blend-mode: multiply"></div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: {{c700}}; opacity: 0.25"></div>
+
+  <div aria-hidden="true" style="position: absolute; left: -10px; top: 0; height: 720px; width: 200px; display: flex; align-items: center; justify-content: center">
+    <span style="transform: rotate(-90deg); font-style: italic; font-weight: 900; font-size: 190px; line-height: 1; color: {{c900}}; opacity: 0.6; letter-spacing: -6px; white-space: nowrap">{{name}}</span>
+  </div>
+
+  <div aria-hidden="true" class="ma-edge" style="position: absolute; inset: 0; background: {{m300}}"></div>
+      <div aria-hidden="true" class="ma-bg" style="position: absolute; inset: 0; overflow: hidden; background: {{m900}}">
+        <img src="/_blob/0ccf134d7ad73ad6609116f005001b19" alt="" style="position: absolute; inset: 0; width: 1280px; height: 720px; object-fit: cover; filter: grayscale(1) contrast(1.1) brightness(1.05)">
+        <div style="position: absolute; inset: 0; background: linear-gradient(245deg, {{m300}} 0%, {{m500}} 30%, {{m700}} 58%, {{m900}} 100%); mix-blend-mode: multiply"></div>
+        <div style="position: absolute; inset: 0; background: {{m700}}; opacity: 0.25"></div>
+        <div class="namew" style="position: absolute; right: -20px; top: 0; height: 720px; width: 220px; display: flex; align-items: center; justify-content: center; opacity: 0.6">
+          <span style="transform: rotate(90deg); font-style: italic; font-weight: 900; font-size: 190px; line-height: 1; color: {{m900}}; letter-spacing: -6px; white-space: nowrap">MARIO</span>
+        </div>
+      </div>
+
+  <div aria-hidden="true" class="sil sil-lucco go-l late" style="position: absolute; left: 20px; top: 30px; width: 690px; height: 875px; background: {{c300}}; opacity: 0.5"></div>
+  <div aria-hidden="true" class="sil sil-lucco go-l" style="position: absolute; left: -30px; top: 66px; width: 690px; height: 875px; background: {{c100}}"></div>
+  <div aria-hidden="true" class="echoR" style="position: absolute; left: 640px; top: 34px; width: 600px; height: 1036px; opacity: 0.5">
+        <div class="sil sil-mario go-r late" style="width: 100%; height: 100%; background: {{m300}}"></div>
+      </div>
+      <div aria-hidden="true" class="silR" style="position: absolute; left: 690px; top: 70px; width: 600px; height: 1036px">
+        <div class="sil sil-mario go-r" style="width: 100%; height: 100%; background: {{m100}}"></div>
+      </div>
+
+  <div class="panel">
+          <div class="ph" style="position: absolute; left: 600px; top: 40px">
+            <div class="it" style="--d: 0.25s; display: flex; gap: 12px"><div style="display: flex; gap: 12px; transform: rotate(-5deg); transform-origin: left top">
+              <button class="btn cc" onClick="{{ setSave }}" style="padding: 2px 18px; background-color: {{saveBg}}; color: {{saveFg}}; font-style: italic; font-weight: 900; font-size: 34px">GUARDAR</button>
+              <button class="btn cc" onClick="{{ setLoad }}" style="padding: 2px 18px; background-color: {{loadBg}}; color: {{loadFg}}; font-style: italic; font-weight: 900; font-size: 34px">CARGAR</button>
+            </div></div>
+          </div>
+          <div style="position: absolute; left: 610px; top: 130px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; transform: rotate(-5deg); transform-origin: left top">
+            <sc-for list="{{slots}}" as="s" hint-placeholder-count="6">
+              <div class="pr" style="--s: {{s.s}}s; margin-left: {{s.indent}}px">
+                <div class="it" style="--d: {{s.d}}s; ">
+                  <button class="btn mv" onMouseEnter="{{ s.hover }}" onFocus="{{ s.hover }}" onClick="{{ s.hover }}" style="position: relative; padding: 4px 14px; text-align: left; width: 430px; display: flex; align-items: center; gap: 16px; transform: {{s.shift}}">
+                    <sc-if value="{{ s.selected }}" hint-placeholder-val="{{ false }}">
+                      <span aria-hidden="true" class="cc" style="position: absolute; inset: 2px -10px 0 -10px; border: 2px solid {{p200}}; opacity: 0.7; transform: translate(8px, 6px) skewX(-14deg)"></span>
+                      <span aria-hidden="true" class="cc" style="position: absolute; inset: 2px -10px 0 -10px; background-color: {{p900}}; transform: skewX(-14deg)"></span>
+                    </sc-if>
+                    <span class="cc" style="position: relative; font-style: italic; font-weight: 900; font-size: 42px; line-height: 1; color: {{p200}}; width: 64px">{{s.no}}</span>
+                    <span style="position: relative; display: flex; flex-direction: column">
+                      <span class="cc" style="font-style: italic; font-weight: 800; font-size: 22px; color: {{s.fg}}; text-transform: uppercase; white-space: nowrap">{{s.title}}</span>
+                      <span class="cc" style="font-style: italic; font-weight: 600; font-size: 13px; color: {{s.fg}}">{{s.date}}</span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <div class="ph" style="--s: 0.12s; position: absolute; left: 1046px; top: 150px; width: 200px">
+            <div class="it" style="--d: 0.55s; "><div style="transform: rotate(-5deg); display: flex; flex-direction: column; gap: 10px">
+              <div class="cc" style="width: 200px; height: 118px; border: 3px solid {{p100}}; background-color: {{p900}}; overflow: hidden; box-shadow: 8px 8px 0 {{p900}}">
+                <sc-if value="{{previewFull}}" hint-placeholder-val="{{ true }}">
+                  <img src="{{previewImg}}" alt="Vista previa de la partida" style="width: 200px; height: 118px; object-fit: cover; display: block">
+                </sc-if>
+              </div>
+            </div></div>
+          </div>
+        </div>
+
+  <div class="pf panel" style="--s: 0.16s; position: absolute; right: 40px; bottom: 30px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; color: #FFFFFF">
+    <span style="font-style: italic; font-weight: 800; font-size: 22px">{{desc}}</span>
+    <span aria-hidden="true" class="cc" style="width: 280px; height: 2px; background-color: {{p200}}"></span>
+    <span class="cc" style="font-style: italic; font-weight: 700; font-size: 14px; color: {{p100}}">↵ Confirmar · Esc Volver · ← → Página 1/9</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"hue":{"editor":"color","options":["#19B8E6","#E3A21A","#3CC85A","#F07A1F"],"default":"#19B8E6","section":"Colores"},"hueLoad":{"editor":"color","options":["#E8352B","#E3A21A","#3CC85A","#F07A1F"],"default":"#E8352B","section":"Colores"},"speed":{"editor":"enum","options":["Normal","Lenta (×3)","Muy lenta (×6)"],"default":"Normal"},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 0, save: true, swap: false };
+  }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  k() { const s = this.props.speed ?? 'Normal'; return s.startsWith('Muy') ? 6 : s.startsWith('Lenta') ? 3 : 1; }
+  swapTo(save) {
+    if (this.state.swap || this.state.save === save) return;
+    this.setState({ save, swap: true });
+    this.timer = setTimeout(() => this.setState({ swap: false }), 1150 * this.k());
+  }
+  ramp(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    const mix = (t, w) => '#' + [r, g, b].map((c) => Math.round(t === 'w' ? c + (255 - c) * w : c * (1 - w)).toString(16).padStart(2, '0')).join('');
+    return { c100: mix('w', 0.85), c200: mix('w', 0.62), c300: mix('w', 0.4), c500: hex, c700: mix('k', 0.42), c900: mix('k', 0.75) };
+  }
+  renderVals() {
+    const pal = this.ramp(this.props.hue ?? '#19B8E6');
+    const data = [
+      { title: 'Día 4 · Clase', date: '03/12/2026 · 16:40', img: '/_blob/4a3b87dd044fb5127cdcb8e4f9849867' },
+      { title: 'Día 6 · Pasillo', date: '28/11/2026 · 22:15', img: '/_blob/0ccf134d7ad73ad6609116f005001b19' },
+      { title: 'Día 9 · Jardín botánico', date: '25/11/2026 · 19:02', img: '/_blob/9eb134effcd25a03bdbb1a6866e051ea' },
+      { title: 'Día 12 · Playa', date: '20/11/2026 · 23:48', img: '/_blob/5293b2d596e5848d5a38e4879e0f451e' },
+      { title: 'Día 14 · Comedor', date: '18/11/2026 · 18:30', img: '/_blob/d620186b668e88a6bb3f0709878025b5' },
+      null
+    ];
+    const offs = [0, 40, 14, 62, 26, 50];
+    const sel = this.state.sel;
+    const save = this.state.save;
+    const cur = data[sel];
+    const red = this.ramp(this.props.hueLoad ?? '#E8352B');
+    const on = save ? pal : red;
+    return {
+      ...pal,
+      m100: red.c100, m300: red.c300, m500: red.c500, m700: red.c700, m900: red.c900,
+      p100: on.c100, p200: on.c200, p900: on.c900,
+      k: this.k(),
+      side: (save ? 'at-save' : 'at-load') + (this.state.swap ? ' swap' : ''),
+      name: 'LUCCO',
+      saveBg: save ? '#FFFFFF' : 'transparent', saveFg: save ? on.c900 : '#FFFFFF',
+      loadBg: save ? 'transparent' : '#FFFFFF', loadFg: save ? '#FFFFFF' : on.c900,
+      setSave: () => this.swapTo(true),
+      setLoad: () => this.swapTo(false),
+      previewFull: !!cur,
+      previewImg: cur ? cur.img : '',
+      desc: save ? (cur ? 'Sobrescribir esta partida' : 'Guardar en un hueco libre') : (cur ? 'Cargar esta partida' : 'No hay nada aquí'),
+      slots: data.map((d, i) => ({
+        no: String(i + 1).padStart(2, '0'),
+        title: d ? d.title : '— vacío —',
+        date: d ? d.date : ' ',
+        indent: offs[i], d: 0, s: 0.03 + i * 0.035,
+        selected: i === sel,
+        fg: i === sel ? '#FFFFFF' : on.c100,
+        shift: i === sel ? 'translateX(-14px)' : 'none',
+        hover: () => this.setState({ sel: i })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

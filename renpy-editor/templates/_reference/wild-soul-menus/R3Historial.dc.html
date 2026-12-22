@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Historial · Cory</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;1,700;1,800;1,900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3C1800}a:hover{color:#000}
+.sil{-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:left top;mask-position:left top}
+.sil-cory{-webkit-mask-image:url(/_blob/aaea1f9dfdbbc6f10ae0d8f387483955);mask-image:url(/_blob/aaea1f9dfdbbc6f10ae0d8f387483955)}
+.hs-btn{transition:transform .5s ease}
+.hs-btn:focus-visible{outline:2px solid #FFFFFF;outline-offset:4px}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: {{c900}}; font-family: Montserrat, sans-serif">
+  <img src="/_blob/d620186b668e88a6bb3f0709878025b5" alt="" aria-hidden="true" style="position: absolute; inset: 0; width: 1280px; height: 720px; object-fit: cover; filter: grayscale(1) contrast(1.1) brightness(1.05)">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(115deg, {{c300}} 0%, {{c500}} 30%, {{c700}} 58%, {{c900}} 100%); mix-blend-mode: multiply"></div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: {{c700}}; opacity: 0.25"></div>
+
+  <div aria-hidden="true" style="position: absolute; left: -20px; top: 0; height: 720px; width: 220px; display: flex; align-items: center; justify-content: center">
+    <span style="transform: rotate(-90deg); font-style: italic; font-weight: 900; font-size: 220px; line-height: 1; color: {{c900}}; opacity: 0.6; letter-spacing: -6px; white-space: nowrap">{{name}}</span>
+  </div>
+
+  <div aria-hidden="true" class="sil sil-cory" style="position: absolute; left: 10px; top: 22px; width: 700px; height: 840px; background: {{c300}}; opacity: 0.5"></div>
+  <div aria-hidden="true" class="sil sil-cory" style="position: absolute; left: -40px; top: 58px; width: 700px; height: 840px; background: {{c100}}"></div>
+
+  <h1 style="position: absolute; left: 580px; top: 26px; margin: 0; transform: rotate(-5deg); transform-origin: left top; font-style: italic; font-weight: 900; font-size: 60px; color: #FFFFFF; text-shadow: 6px 6px 0 {{c900}}">HISTORIAL</h1>
+
+  <div style="position: absolute; left: 590px; top: 120px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; transform: rotate(-5deg); transform-origin: left top">
+    <sc-for list="{{lines}}" as="l" hint-placeholder-count="7">
+      <button class="hs-btn" onMouseEnter="{{ l.pick }}" onFocus="{{ l.pick }}" onClick="{{ l.pick }}" style="position: relative; border: 0; background: transparent; cursor: pointer; text-align: left; margin-left: {{l.indent}}px; width: 600px; padding: 6px 14px; display: flex; align-items: flex-start; gap: 12px; transform: {{l.shift}}">
+        <sc-if value="{{ l.selected }}" hint-placeholder-val="{{ false }}">
+          <span aria-hidden="true" style="position: absolute; inset: 0 -8px; border: 2px solid {{c200}}; opacity: 0.7; transform: translate(8px, 6px) skewX(-10deg)"></span>
+          <span aria-hidden="true" style="position: absolute; inset: 0 -8px; background: {{c900}}; transform: skewX(-10deg)"></span>
+        </sc-if>
+        <span style="position: relative; flex: none; width: 74px; transform: skewX(-12deg); background: {{l.tagBg}}; color: {{c900}}; font-style: italic; font-weight: 900; font-size: 15px; text-align: center; padding: 2px 0; margin-top: 2px">{{l.who}}</span>
+        <span style="position: relative; font-weight: 600; font-size: 16px; line-height: 1.4; color: {{l.fg}}">{{l.what}}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="position: absolute; right: 40px; bottom: 30px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; color: #FFFFFF">
+    <span style="font-style: italic; font-weight: 800; font-size: 22px">Día 4 · Laboratorio</span>
+    <span aria-hidden="true" style="width: 280px; height: 2px; background: {{c200}}"></span>
+    <span style="font-style: italic; font-weight: 700; font-size: 14px; color: {{c100}}">↑ ↓ Recorrer · ↵ Volver a oír · Esc Volver</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"hue":{"editor":"color","options":["#F07A1F","#E3A21A","#19B8E6","#3CC85A"],"default":"#F07A1F","section":"Color del personaje"},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 6 };
+  }
+  ramp(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    const mix = (t, w) => '#' + [r, g, b].map((c) => Math.round(t === 'w' ? c + (255 - c) * w : c * (1 - w)).toString(16).padStart(2, '0')).join('');
+    return { c100: mix('w', 0.85), c200: mix('w', 0.62), c300: mix('w', 0.4), c500: hex, c700: mix('k', 0.42), c900: mix('k', 0.75) };
+  }
+  renderVals() {
+    const pal = this.ramp(this.props.hue ?? '#F07A1F');
+    const data = [
+      ['CORY', '¿Ryu? ¿Qué haces aquí?'],
+      ['RYU', 'He visto que te habías dejado esto en la habitación, así pensé en traértelo, no vaya a ser que te entre hambre.'],
+      ['CORY', 'Ayy, no hacía falta, de verdad.'],
+      ['CORY', 'Pero muchas gracias.'],
+      ['CORY', 'Este es Ryu, mi compañero de habitación.'],
+      ['CORY', 'Ryu, este es el doctor Tochas, el jefe del laboratorio.'],
+      ['RYU', 'Encantado.']
+    ];
+    const offs = [0, 30, 10, 44, 18, 36, 6];
+    const sel = this.state.sel;
+    return {
+      ...pal,
+      name: 'CORY',
+      lines: data.map((d, i) => ({
+        who: d[0],
+        what: d[1],
+        indent: offs[i],
+        selected: i === sel,
+        tagBg: d[0] === 'CORY' ? '#FFFFFF' : pal.c200,
+        fg: i === sel ? '#FFFFFF' : pal.c100,
+        shift: i === sel ? 'translateX(-12px)' : 'none',
+        pick: () => this.setState({ sel: i })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

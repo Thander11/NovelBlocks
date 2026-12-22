@@ -1,0 +1,28 @@
+{
+  "id": "opciones-monocromo",
+  "kind": "game_menu",
+  "screen": "preferences",
+  "theme": "tema-monocromo-personaje",
+  "name": { "es": "Opciones monocromas", "en": "Monochrome options" },
+  "description": {
+    "es": "Ajustes en filas escalonadas: nombre del ajuste a la izquierda y control a la derecha. Los deslizadores son 10 segmentos inclinados que se rellenan; las opciones de dos valores son dos pastillas inclinadas. La fila señalada lleva la franja oscura y su explicación abajo a la derecha.",
+    "en": "Settings in staggered rows: setting name on the left, control on the right. Sliders are 10 slanted segments that fill up; two-value settings are two slanted pills. The focused row gets the dark band and its explanation bottom right."
+  },
+  "params": {
+    "character": { "type": "character", "default": "" },
+    "hue": { "type": "color", "default": "auto" },
+    "rows": { "type": "list", "default": [
+      { "label": "Pantalla", "kind": "toggle", "renpy": "Preference('display', ...)", "options": ["Ventana", "Completa"], "desc": "Jugar en ventana o a pantalla completa" },
+      { "label": "Velocidad del texto", "kind": "slider", "renpy": "Preference('text speed')", "desc": "Lo rápido que aparecen las letras" },
+      { "label": "Auto-avance", "kind": "slider", "renpy": "Preference('auto-forward time')", "desc": "Espera antes de pasar a la siguiente frase" },
+      { "label": "Música", "kind": "slider", "renpy": "Preference('music volume')", "desc": "Volumen de la música" },
+      { "label": "Efectos", "kind": "slider", "renpy": "Preference('sound volume')", "desc": "Volumen de los sonidos" },
+      { "label": "Saltar", "kind": "toggle", "renpy": "Preference('skip', ...)", "options": ["Solo leído", "Todo"], "desc": "Qué texto se salta con Ctrl" } ] }
+  },
+  "controls": {
+    "slider": { "segments": 10, "segment": [18, 26], "gap": 4, "skew": -14, "on": "c200 (blanco en la fila señalada)", "off": "blanco al 18 %", "renpy": "bar con left_bar/right_bar generados como tira de 10 segmentos, o hbox de 10 botones que fijan el valor" },
+    "toggle": { "skew": -14, "active": "fondo blanco, texto c900", "idle": "blanco al 15 %, texto c100", "font": "800 cursiva 16" }
+  },
+  "layout1280": { "title": { "text": "OPCIONES", "pos": [560, 30], "size": 64, "shadow": "6 px c900" }, "rows": { "pos": [580, 140], "width": 600, "stagger": [0, 36, 12, 56, 24, 46] } },
+  "reference": { "canvas": "https://claude.ai/artifact/WKrQaNFKCNCRc5deQp74re#artboard-R3Opciones", "file": "_reference/wild-soul-menus/R3Opciones.dc.html", "example": "Kito, #3CC85A" }
+}

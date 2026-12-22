@@ -1,0 +1,49 @@
+{
+  "id": "menu-principal-canal",
+  "kind": "main_menu",
+  "name": { "es": "Canal de medianoche", "en": "Midnight channel" },
+  "description": {
+    "es": "El menú vive dentro de un televisor retro de color crema: pantalla amarilla suave con líneas de barrido, «● EN EMISIÓN» y el número de canal arriba. Cada opción es un canal numerado en letra pixelada; la señalada se invierte (fondo oscuro, texto amarillo) con un ▶. Salir se llama «Apagar». Cálido y lo-fi.",
+    "en": "The menu lives inside a cream retro TV: soft yellow screen with scanlines, «● ON AIR» and the channel number on top. Each option is a numbered channel in pixel type; the focused one inverts (dark background, yellow text) with a ▶. Quit is called «Switch off». Warm and lo-fi."
+  },
+  "inspiration": "La tele y el amarillo de Persona 4, en versión acogedora. Solo referencia de estilo.",
+  "palette": {
+    "ink":    { "value": "#3B3320", "role": "texto, opción señalada" },
+    "screen": { "value": "#FFF1A8", "role": "pantalla" },
+    "glow":   { "value": "#FFE27A", "role": "sombra del título" },
+    "bezel":  { "value": "#F3E9D2", "role": "carcasa del televisor" },
+    "knob":   { "value": "#D8C9A6" },
+    "knobEdge": { "value": "#B9A77F" },
+    "cream":  { "value": "#FFF8E0" }
+  },
+  "fonts": {
+    "pixel": { "family": "DotGothic16", "weight": 400, "license": "OFL", "source": "https://fonts.google.com/specimen/DotGothic16", "files": ["DotGothic16-Regular.ttf"] }
+  },
+  "params": {
+    "tvPos": { "type": "rect", "default1280": [740, 120, 490, 450] },
+    "onAirText": { "type": "text", "default": "● EN EMISIÓN" },
+    "quitLabel": { "type": "text", "default": "APAGAR" },
+    "numbered": { "type": "boolean", "default": true },
+    "scanlines": { "type": "boolean", "default": true },
+    "showClock": { "type": "boolean", "default": false, "uses": "reloj-sobre-fondo" }
+  },
+  "mainMenuConfig": {
+    "version": 1, "enabled": true,
+    "background": { "type": "file", "color": "#3B3320", "file": "", "fileName": "", "fit": "cover", "frames": [] },
+    "overlay": { "sidePanel": false, "color": "#000000", "opacity": 0 },
+    "title": { "show": true, "text": "", "size": 126, "color": "$ink", "font": "fonts/DotGothic16-Regular.ttf", "fontName": "DotGothic16", "fontLicense": "OFL", "systemFont": null, "outlineSize": 0, "outlineColor": "#000000", "xalign": 0.04, "yalign": 0.06, "showVersion": false, "versionSize": 20, "versionColor": "$ink" },
+    "buttons": { "layout": "vertical", "xalign": 0.84, "yalign": 0.5, "spacing": 6, "textAlign": "left", "size": 42, "font": "fonts/DotGothic16-Regular.ttf", "fontName": "DotGothic16", "fontLicense": "OFL", "systemFont": null, "idleColor": "$ink", "hoverColor": "$screen", "outlineSize": 0, "outlineColor": "#000000", "bgEnabled": true, "bgColor": "$screen", "bgHoverColor": "$ink", "bgOpacity": 100, "bgKind": "color", "bgImg": { "image": "", "hoverImage": "", "fit": "image", "zoom": 100, "border": 18 }, "padding": 6, "minWidth": 520,
+      "items": [ { "id": "start", "text": "01  NUEVA PARTIDA" }, { "id": "load", "text": "02  CARGAR" }, { "id": "preferences", "text": "03  OPCIONES" }, { "id": "about", "text": "04  EXTRAS" }, { "id": "help", "show": false }, { "id": "quit", "text": "05  APAGAR" } ] },
+    "music": { "file": "" }
+  },
+  "extensions": {
+    "tvFrame": { "how": "carcasa $bezel con radio 38 px (a 1280), pantalla con radio 26 px y sombra interior $ink al 25 %; a la derecha dos ruedas ($knob con borde $knobEdge) y tres rendijas; peana $knob bajo la tele", "shadow": [0, 18, "$ink al 25 %"] },
+    "scanlines": { "how": "línea de 1 px $ink al 7 % cada 4 px sobre la pantalla" },
+    "header": { "how": "fila superior dentro de la pantalla: onAirText a la izquierda, «CH 0n» (n = opción señalada) a la derecha" },
+    "selectArrow": { "how": "▶ delante de la opción señalada; las demás dejan el hueco" },
+    "titleShadow": { "offset": [6, 6], "color": "$glow" },
+    "subtitleTag": { "how": "subtítulo en $cream sobre bloque $ink, letter-spacing 6 px" },
+    "channelChange": { "how": "al cambiar de opción, 0,15 s de ruido blanco suave sobre la pantalla (opcional, desactivable)" }
+  },
+  "reference": { "canvas": "https://claude.ai/artifact/WKrQaNFKCNCRc5deQp74re#artboard-R2Canal", "file": "_reference/wild-soul-menus/R2Canal.dc.html" }
+}

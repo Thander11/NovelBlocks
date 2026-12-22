@@ -1,0 +1,42 @@
+{
+  "id": "tema-monocromo-personaje",
+  "kind": "theme",
+  "name": { "es": "Monocromo por personaje", "en": "Per-character monochrome" },
+  "description": {
+    "es": "Cada menú pertenece a un personaje: toda la pantalla se tiñe de su color (escena de fondo en blanco y negro multiplicada por un degradado de su color, claro arriba a la izquierda y oscuro abajo a la derecha), su silueta aparece grande y recortada a un lado con un eco desplazado detrás, y su nombre gigante en vertical en el borde. Las opciones van escalonadas con una inclinación suave; la elegida pasa a blanco sobre una franja oscura del mismo color.",
+    "en": "Each menu belongs to a character: the whole screen is tinted in their colour (background scene in greyscale multiplied by a gradient of their colour, light top-left and dark bottom-right), their silhouette appears large and cropped on one side with an offset echo behind, and their name huge and vertical along the edge. Options are staggered with a gentle tilt; the chosen one turns white on a dark band of the same colour."
+  },
+  "inspiration": "Los menús monocromos de Persona 3 Reload, en versión más suave (inclinación -5° en vez de muy marcada, sin rojo de contraste). Solo referencia de estilo.",
+  "ramp": {
+    "from": "un solo color base por personaje (params.hue)",
+    "how": "c100 = base + 85 % hacia blanco · c200 = 62 % hacia blanco · c300 = 40 % hacia blanco · c500 = base · c700 = base × 0,58 · c900 = base × 0,25",
+    "js": "mix = (c, t, w) => t === 'w' ? c + (255 - c) * w : c * (1 - w)"
+  },
+  "characterColors": {
+    "note": "Ejemplo del juego de origen; al aplicarlo, NovelBlocks propone el color dominante de la ropa/pelaje de cada sprite y el usuario lo confirma",
+    "example": { "Ryu": "#E3A21A", "Lucco": "#19B8E6", "Kito": "#3CC85A", "Cory": "#F07A1F", "Mario": "#E8352B" }
+  },
+  "fonts": {
+    "menu": { "family": "Montserrat", "weights": [700, 800, 900], "italic": true, "license": "OFL", "source": "https://fonts.google.com/specimen/Montserrat", "files": ["Montserrat-BlackItalic.ttf", "Montserrat-ExtraBoldItalic.ttf", "Montserrat-BoldItalic.ttf"], "why": "Geométrica y ancha: inclinada no recuerda a un shooter como las estrechas" },
+    "text": { "family": "Montserrat", "weights": [500, 600], "italic": false, "files": ["Montserrat-Medium.ttf", "Montserrat-SemiBold.ttf"] }
+  },
+  "layers": [
+    { "id": "scene", "how": "fondo de la escena actual (o params.background) en escala de grises, contraste 1,1" },
+    { "id": "tint", "how": "degradado 115° c300 0 % → c500 30 % → c700 58 % → c900 100 %, fusión multiplicar", "renpy": "Ren'Py 8: matrixcolor SaturationMatrix(0) * TintMatrix(...) no hace degradados: generar la imagen del degradado al aplicar y usar blend \"multiply\"" },
+    { "id": "veil", "how": "c700 al 25 % encima de todo lo anterior" },
+    { "id": "name", "how": "nombre del personaje en mayúsculas, Montserrat 900 cursiva, girado -90°, pegado al borde del lado de la silueta, c900 al 60 %; tamaño para que quepa en el alto (≈ 720 / nº de letras × 1,3, máx. 250 a 1280)" },
+    { "id": "silhouetteEcho", "how": "la silueta en c300 al 50 %, desplazada (+40, -36) respecto a la principal" },
+    { "id": "silhouette", "how": "silueta del sprite en c100, alto ≈ 1,25 × alto de pantalla, pegada abajo y recortada", "make": "silueta_referencia.py: alfa > 40 → forma blanca, recortar márgenes" },
+    { "id": "content", "how": "zona del menú a partir del 45 % del ancho, girada -5° desde su esquina superior izquierda" },
+    { "id": "help", "how": "abajo a la derecha: descripción de la opción elegida (800 cursiva 22), una línea c200 de 280 px y los controles en c100" }
+  ],
+  "menuItem": {
+    "font": "menu 900 cursiva mayúsculas",
+    "idle": { "size": 40, "color": "c200" },
+    "selected": { "size": 50, "color": "#FFFFFF", "band": "c900 con skewX(-14°)", "echo": "contorno 2 px c200 al 70 % desplazado (8, 7)", "shift": -14 },
+    "stagger": [0, 44, 16, 70, 30, 56, 10],
+    "unit": "px a 1280; ×1,5 a 1920"
+  },
+  "motion": { "select": { "duration": 0.5, "ease": "easeout" }, "open": "la silueta entra desde fuera 60 px y el tinte funde en 0,4 s; las opciones entran una a una con 0,04 s de retraso" },
+  "reference": { "canvas": "https://claude.ai/artifact/WKrQaNFKCNCRc5deQp74re", "page": "Ronda 3", "files": ["_reference/wild-soul-menus/R3Pausa.dc.html"] }
+}

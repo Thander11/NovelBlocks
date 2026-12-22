@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Transición de día</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,600;1,800&amp;family=Nunito:wght@400;700;800&amp;family=Caveat:wght@600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#26307A}a:hover{color:#1B2350}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #1B2350; font-family: Nunito, sans-serif">
+  <img src="/_blob/20652c7fb52a9183b97157f2634bd8ce" alt="" aria-hidden="true" style="position: absolute; inset: -20px; width: 1320px; height: 760px; object-fit: cover; filter: blur(8px)">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(27,35,80,0.55)"></div>
+
+  <div aria-hidden="true" style="position: absolute; left: -40px; top: 520px; width: 1400px; height: 96px; background: #1B2350; transform: rotate(-6deg)"></div>
+
+  <div style="position: absolute; left: 150px; top: 92px; width: 430px; height: 520px; background: #FFF4E0; transform: rotate(-4deg); box-shadow: 14px 18px 0 rgba(10,14,40,0.45); background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 37px, #E6D3B3 37px, #E6D3B3 38px); padding: 34px 40px; box-sizing: border-box; display: flex; flex-direction: column">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="font-weight: 800; font-size: 15px; letter-spacing: 4px; color: #1B2350">DIARIO DE CAZADOR</span>
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#B5600F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="16" rx="4.5" ry="3.8"></ellipse><circle cx="6" cy="10" r="1.9"></circle><circle cx="10" cy="6.5" r="1.9"></circle><circle cx="14" cy="6.5" r="1.9"></circle><circle cx="18" cy="10" r="1.9"></circle></svg>
+    </div>
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 30px; color: #1B2350; margin-top: 26px; letter-spacing: 6px">DÍA</div>
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 250px; line-height: 0.8; color: {{accent}}; margin-top: 4px; text-shadow: 6px 6px 0 #1B2350">4</div>
+    <div style="font-family: Caveat, cursive; font-weight: 600; font-size: 34px; color: #1B2350; margin-top: auto; line-height: 1.1">Hoy toca elegir arma…</div>
+  </div>
+
+  <div style="position: absolute; right: 90px; top: 150px; display: flex; flex-direction: column; align-items: flex-end; gap: 18px; transform: skewX(-8deg)">
+    <div style="font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 96px; line-height: 0.9; color: #FFF4E0">JUEVES</div>
+    <div style="background: {{accent}}; color: #1B2350; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 30px; padding: 2px 18px; letter-spacing: 3px">TARDE · ACADEMIA</div>
+    <div style="display: flex; gap: 8px; margin-top: 18px">
+      <sc-for list="{{week}}" as="d" hint-placeholder-count="7">
+        <sc-if value="{{ d.today }}" hint-placeholder-val="{{ false }}">
+          <span style="width: 54px; height: 64px; display: flex; align-items: center; justify-content: center; background: #FFF4E0; color: #1B2350; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 34px">{{d.l}}</span>
+        </sc-if>
+        <sc-if value="{{ d.other }}" hint-placeholder-val="{{ true }}">
+          <span style="width: 54px; height: 64px; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,244,224,0.55); color: #FFF4E0; font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 30px; box-sizing: border-box">{{d.l}}</span>
+        </sc-if>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="position: absolute; right: 90px; bottom: 132px; font-size: 15px; font-weight: 700; color: #FFF4E0">La hoja entra girando despacio, el número se «escribe» y todo se desvanece en 2 s</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","options":["#E8892B","#A8F5E6","#9BD15A","#F2C94C"],"default":"#E8892B"},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const days = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+    return {
+      accent: this.props.accent ?? '#E8892B',
+      week: days.map((l, i) => ({ l, today: i === 3, other: i !== 3 }))
+    };
+  }
+}
+</script>
+</body>
+</html>

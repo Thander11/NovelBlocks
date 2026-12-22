@@ -1,0 +1,27 @@
+{
+  "id": "historial-monocromo",
+  "kind": "game_menu",
+  "screen": "history",
+  "theme": "tema-monocromo-personaje",
+  "name": { "es": "Historial monocromo", "en": "Monochrome history" },
+  "description": {
+    "es": "El historial de diálogo en filas escalonadas: etiqueta inclinada con el nombre de quien habla y la frase al lado, en letra recta para que se lea bien. Las frases del personaje del menú llevan la etiqueta en blanco; el resto, en c200. Abajo a la derecha, el día y el lugar.",
+    "en": "Dialogue history in staggered rows: a slanted tag with the speaker's name and the line beside it, in upright type for readability. The menu character's lines get a white tag; the rest, c200. Bottom right, day and place."
+  },
+  "params": {
+    "character": { "type": "character", "default": "" },
+    "hue": { "type": "color", "default": "auto" },
+    "maxEntries": { "type": "int", "default": 7, "label": { "es": "Frases visibles sin desplazarse", "en": "Lines visible without scrolling" } },
+    "locationExpr": { "type": "expr", "default": "", "label": { "es": "Texto de abajo (día y lugar)", "en": "Bottom text (day and place)" } },
+    "replayVoice": { "type": "boolean", "default": false }
+  },
+  "entry": {
+    "tag": { "width": 74, "skew": -12, "font": "900 cursiva 15", "text": "c900", "fill": "#FFFFFF si habla el personaje del menú, c200 si no" },
+    "line": { "font": "Montserrat 600 recta 16, interlineado 1,4", "color": "c100 (blanco en la señalada)", "width": 600 },
+    "narration": "sin etiqueta, texto en cursiva",
+    "stagger": [0, 30, 10, 44, 18, 36, 6],
+    "renpy": "screen history: for h in _history_list[-maxEntries:]; h.who / h.what"
+  },
+  "layout1280": { "title": { "text": "HISTORIAL", "pos": [580, 26], "size": 60 }, "list": { "pos": [590, 120] } },
+  "reference": { "canvas": "https://claude.ai/artifact/WKrQaNFKCNCRc5deQp74re#artboard-R3Historial", "file": "_reference/wild-soul-menus/R3Historial.dc.html", "example": "Cory, #F07A1F" }
+}

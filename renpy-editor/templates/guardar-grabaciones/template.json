@@ -1,0 +1,46 @@
+{
+  "id": "guardar-grabaciones",
+  "kind": "save_load",
+  "theme": "tema-diagonal-sereno",
+  "name": { "es": "Guardar como grabaciones", "en": "Saves as recordings" },
+  "description": {
+    "es": "La pantalla de guardar/cargar como el visor de una videocámara: esquinas de encuadre, punto de grabación (REC al guardar, PLAY al cargar), batería y páginas arriba. Cada partida es una «grabación» con su miniatura, número, fecha en código de tiempo y una etiqueta inclinada con el capítulo o día. Ideal si en la historia aparece una cámara.",
+    "en": "The save/load screen as a camcorder viewfinder: frame corners, recording dot (REC when saving, PLAY when loading), battery and pages on top. Each save is a «recording» with its thumbnail, number, timecode date and a slanted tag with the chapter or day. Great if a camera appears in the story."
+  },
+  "params": {
+    "title": { "type": "text", "default": "GRABACIONES" },
+    "cols": { "type": "int", "default": 3, "min": 1, "max": 5 },
+    "rows": { "type": "int", "default": 2, "min": 1, "max": 4 },
+    "pages": { "type": "int", "default": 6, "min": 1, "max": 20 },
+    "tagVar": { "type": "text", "default": "", "label": { "es": "Variable con el capítulo o día para la etiqueta", "en": "Variable with chapter or day for the tag" } },
+    "emptyText": { "type": "text", "default": "— SIN GRABACIÓN —" },
+    "dateFormat": { "type": "text", "default": "%d/%m %H:%M" },
+    "accent": { "type": "color", "default": "$accent" }
+  },
+  "slotsConfig": {
+    "note": "Valores para los defines que ya edita gui-menus.js (slots.*, thumb.*), a 1920x1080",
+    "slots.cols": 3, "slots.rows": 2,
+    "slots.width": 501, "slots.height": 330,
+    "slots.spacing": 33,
+    "thumb.width": 501, "thumb.height": 288,
+    "slots.textSize": 22, "slots.textXalign": 0.0,
+    "slots.idleColor": "$paper", "slots.selectedColor": "$accent"
+  },
+  "extensions": {
+    "viewfinder": { "corners": 69, "stroke": 4, "color": "$glow", "inset": 36 },
+    "recDot": { "save": "REC", "load": "PLAY", "color": "$accent", "font": "digital-mono" },
+    "battery": { "color": "$glow", "segments": 3 },
+    "slotOverlay": {
+      "number": "arriba a la izquierda, «Nº 01», sobre $ink al 75 %",
+      "timecode": "abajo a la derecha, FileTime(slot, format=dateFormat), en $glow",
+      "tag": "abajo a la izquierda, inclinada, fondo $accent, texto $ink: valor de tagVar guardado en json de la partida (config.save_json_callbacks)"
+    },
+    "selected": { "outline": 6, "color": "$accent", "lift": -9 },
+    "modeTabs": "GUARDAR / CARGAR abajo a la izquierda; la activa con fondo $accent"
+  },
+  "renpyHints": {
+    "json": "config.save_json_callbacks para guardar tagVar y FileJson(slot, 'tag') para leerlo",
+    "monoFont": "para REC y el código de tiempo: Share Tech Mono (OFL)"
+  },
+  "reference": { "canvas": "https://claude.ai/artifact/WKrQaNFKCNCRc5deQp74re#artboard-Grabaciones", "file": "_reference/wild-soul-menus/Grabaciones.dc.html" }
+}

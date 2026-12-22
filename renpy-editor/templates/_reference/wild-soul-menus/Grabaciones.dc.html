@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Guardar y cargar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,600;1,800&amp;family=Nunito:wght@400;700;800&amp;family=Share+Tech+Mono&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#26307A}a:hover{color:#1B2350}
+.gb-slot{transition:transform .35s ease}
+.gb-slot:focus-visible{outline:3px solid #A8F5E6;outline-offset:4px}
+.gb-tab:focus-visible{outline:3px solid #A8F5E6;outline-offset:3px}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #1B2350; font-family: Nunito, sans-serif; color: #FFF4E0">
+
+  <div aria-hidden="true" style="position: absolute; left: 24px; top: 24px; width: 46px; height: 46px; border-left: 3px solid #A8F5E6; border-top: 3px solid #A8F5E6"></div>
+  <div aria-hidden="true" style="position: absolute; right: 24px; top: 24px; width: 46px; height: 46px; border-right: 3px solid #A8F5E6; border-top: 3px solid #A8F5E6"></div>
+  <div aria-hidden="true" style="position: absolute; left: 24px; bottom: 24px; width: 46px; height: 46px; border-left: 3px solid #A8F5E6; border-bottom: 3px solid #A8F5E6"></div>
+  <div aria-hidden="true" style="position: absolute; right: 24px; bottom: 24px; width: 46px; height: 46px; border-right: 3px solid #A8F5E6; border-bottom: 3px solid #A8F5E6"></div>
+
+  <div style="position: absolute; left: 64px; right: 64px; top: 42px; display: flex; align-items: center; gap: 22px">
+    <div style="display: flex; align-items: center; gap: 10px; font-family: 'Share Tech Mono', monospace; font-size: 24px; color: {{accent}}">
+      <span aria-hidden="true" style="width: 16px; height: 16px; border-radius: 50%; background: {{accent}}"></span>
+      <span>{{mode}}</span>
+    </div>
+    <h1 style="margin: 0; transform: skewX(-8deg); font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 54px; line-height: 1; letter-spacing: 2px">GRABACIONES</h1>
+    <div style="margin-left: auto; display: flex; gap: 6px; transform: skewX(-8deg)">
+      <sc-for list="{{pages}}" as="p" hint-placeholder-count="6">
+        <sc-if value="{{ p.current }}" hint-placeholder-val="{{ false }}">
+          <button class="gb-tab" aria-current="page" onClick="{{ p.pick }}" style="width: 44px; height: 44px; border: 0; background: #FFF4E0; color: #1B2350; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 24px; cursor: pointer">{{p.n}}</button>
+        </sc-if>
+        <sc-if value="{{ p.other }}" hint-placeholder-val="{{ true }}">
+          <button class="gb-tab" onClick="{{ p.pick }}" style="width: 44px; height: 44px; border: 2px solid rgba(255,244,224,0.5); background: transparent; color: #FFF4E0; font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 22px; cursor: pointer">{{p.n}}</button>
+        </sc-if>
+      </sc-for>
+    </div>
+    <svg width="44" height="22" viewBox="0 0 44 22" fill="none" stroke="#A8F5E6" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="38" height="20" rx="2"></rect><rect x="40" y="7" width="3" height="8"></rect><rect x="5" y="5" width="9" height="12" fill="#A8F5E6"></rect><rect x="16" y="5" width="9" height="12" fill="#A8F5E6"></rect><rect x="27" y="5" width="8" height="12" fill="#A8F5E6"></rect></svg>
+  </div>
+
+  <div style="position: absolute; left: 64px; right: 64px; top: 124px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 26px">
+    <sc-for list="{{slots}}" as="s" hint-placeholder-count="6">
+      <button class="gb-slot" onMouseEnter="{{ s.pick }}" onFocus="{{ s.pick }}" onClick="{{ s.pick }}" style="border: 0; padding: 0; background: transparent; cursor: pointer; text-align: left; color: #FFF4E0; display: flex; flex-direction: column; gap: 8px; transform: {{s.lift}}">
+        <div style="position: relative; width: 100%; height: 192px; background: #2B3038; outline: {{s.ring}}; outline-offset: 0">
+          <sc-if value="{{ s.full }}" hint-placeholder-val="{{ true }}">
+            <img src="{{s.img}}" alt="{{s.place}}" style="width: 100%; height: 192px; object-fit: cover; display: block">
+            <span style="position: absolute; left: 10px; top: 8px; font-family: 'Share Tech Mono', monospace; font-size: 16px; color: #FFF4E0; background: rgba(27,35,80,0.75); padding: 1px 8px">{{s.no}}</span>
+            <span style="position: absolute; right: 10px; bottom: 8px; font-family: 'Share Tech Mono', monospace; font-size: 18px; color: #A8F5E6; background: rgba(27,35,80,0.75); padding: 1px 8px">{{s.stamp}}</span>
+            <span style="position: absolute; left: 0; bottom: 10px; transform: skewX(-8deg); background: {{accent}}; color: #1B2350; padding: 0 12px 0 10px; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 24px">{{s.day}}</span>
+          </sc-if>
+          <sc-if value="{{ s.empty }}" hint-placeholder-val="{{ false }}">
+            <span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Share Tech Mono', monospace; font-size: 18px; color: #8D93B8; letter-spacing: 2px">— SIN GRABACIÓN —</span>
+          </sc-if>
+        </div>
+        <span style="font-size: 15px; font-weight: 700; line-height: 1.3; min-height: 20px">{{s.caption}}</span>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="position: absolute; left: 64px; right: 64px; bottom: 44px; display: flex; align-items: center; gap: 14px; transform: skewX(-8deg)">
+    <button class="gb-tab" onClick="{{ setSave }}" style="border: 0; cursor: pointer; padding: 4px 22px; background: {{saveBg}}; color: {{saveFg}}; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 28px">GUARDAR</button>
+    <button class="gb-tab" onClick="{{ setLoad }}" style="border: 0; cursor: pointer; padding: 4px 22px; background: {{loadBg}}; color: {{loadFg}}; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 28px">CARGAR</button>
+    <span style="margin-left: auto; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 600; font-size: 24px; color: #D6DAE6">VOLVER ›</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","options":["#E8892B","#A8F5E6","#9BD15A","#F2C94C"],"default":"#E8892B"},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 0, page: 0, save: true };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#E8892B';
+    const data = [
+      { img: '/_blob/4a3b87dd044fb5127cdcb8e4f9849867', place: 'Clase', day: 'DÍA 04', stamp: '03/12 16:40', caption: 'Clase · «Pero profe, eso ya lo sabemos todos.»' },
+      { img: '/_blob/0ccf134d7ad73ad6609116f005001b19', place: 'Pasillo', day: 'DÍA 06', stamp: '28/11 22:15', caption: 'Pasillo de la academia' },
+      { img: '/_blob/9eb134effcd25a03bdbb1a6866e051ea', place: 'Jardín botánico', day: 'DÍA 09', stamp: '25/11 19:02', caption: 'Jardín botánico' },
+      { img: '/_blob/5293b2d596e5848d5a38e4879e0f451e', place: 'Playa de la isla', day: 'DÍA 12', stamp: '20/11 23:48', caption: 'Playa de la isla' },
+      { img: '/_blob/d620186b668e88a6bb3f0709878025b5', place: 'Comedor', day: 'DÍA 14', stamp: '18/11 18:30', caption: 'Comedor' },
+      null
+    ];
+    const sel = this.state.sel;
+    const save = this.state.save;
+    return {
+      accent,
+      mode: save ? 'REC' : 'PLAY',
+      saveBg: save ? accent : 'transparent',
+      saveFg: save ? '#1B2350' : '#FFF4E0',
+      loadBg: save ? 'transparent' : accent,
+      loadFg: save ? '#FFF4E0' : '#1B2350',
+      setSave: () => this.setState({ save: true }),
+      setLoad: () => this.setState({ save: false }),
+      pages: [1, 2, 3, 4, 5, 6].map((n, i) => ({
+        n, current: i === this.state.page, other: i !== this.state.page,
+        pick: () => this.setState({ page: i })
+      })),
+      slots: data.map((d, i) => ({
+        ...(d || { img: '', place: '', day: '', stamp: '', caption: '' }),
+        no: 'Nº ' + String(i + 1).padStart(2, '0'),
+        full: !!d,
+        empty: !d,
+        ring: i === sel ? '4px solid ' + accent : '0 solid transparent',
+        lift: i === sel ? 'translateY(-6px)' : 'none',
+        pick: () => this.setState({ sel: i })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

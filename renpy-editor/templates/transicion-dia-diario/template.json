@@ -1,0 +1,39 @@
+{
+  "id": "transicion-dia-diario",
+  "kind": "transition",
+  "theme": "tema-diagonal-sereno",
+  "name": { "es": "Cambio de día: hoja de diario", "en": "Day change: diary page" },
+  "description": {
+    "es": "Tarjeta para empezar un nuevo día o capítulo: una hoja de cuaderno rayada entra girando despacio con un número enorme, una frase manuscrita y un icono; a la derecha el día de la semana inclinado, el momento del día y una tira con la semana marcando el día actual. Fondo de la última escena, desenfocado y oscurecido.",
+    "en": "Card to start a new day or chapter: a ruled notebook page spins in slowly with a huge number, a handwritten line and an icon; on the right the slanted weekday, the time of day and a week strip marking the current day. Background is the last scene, blurred and darkened."
+  },
+  "params": {
+    "number": { "type": "expr", "default": "1", "label": { "es": "Número (puede ser una variable)", "en": "Number (can be a variable)" } },
+    "label": { "type": "text", "default": "DÍA" },
+    "notebookTitle": { "type": "text", "default": "DIARIO" },
+    "note": { "type": "text", "default": "", "label": { "es": "Frase manuscrita", "en": "Handwritten line" } },
+    "weekday": { "type": "expr", "default": "", "label": { "es": "Día de la semana", "en": "Weekday" } },
+    "moment": { "type": "text", "default": "", "label": { "es": "Momento y lugar (TARDE · ACADEMIA)", "en": "Time and place" } },
+    "weekStrip": { "type": "list", "default": ["L", "M", "X", "J", "V", "S", "D"] },
+    "icon": { "type": "image", "default": "", "label": { "es": "Icono de la hoja (logo del juego)", "en": "Page icon (game logo)" } },
+    "hold": { "type": "float", "default": 2.0, "unit": "s" },
+    "accent": { "type": "color", "default": "$accent" }
+  },
+  "layout": {
+    "background": { "blur": 12, "tint": "$ink", "tintOpacity": 0.55 },
+    "band": { "fill": "$ink", "rotate": -6, "y": 0.72, "height": 144 },
+    "page": { "pos": [225, 138], "size": [645, 780], "rotate": -4, "fill": "$paper", "rule": "#E6D3B3 cada 57 px", "shadow": [21, 27, "#0A0E28 al 45 %"] },
+    "number": { "font": "display", "size": 375, "color": "$accent", "shadow": [9, 9, "$ink"] },
+    "note": { "font": "hand", "size": 51, "color": "$ink" },
+    "weekday": { "anchor": "top-right", "margin": 135, "font": "display", "size": 144, "color": "$paper", "slant": -8 },
+    "moment": { "fill": "$accent", "color": "$ink", "size": 45 },
+    "weekStrip": { "cell": [81, 96], "today": { "fill": "$paper", "color": "$ink" }, "other": { "border": "$paper al 55 %", "color": "$paper" } }
+  },
+  "motion": {
+    "in": "la hoja entra desde abajo girando de -12° a -4° en 0,6 s easeout; el número aparece de izquierda a derecha (crop) en 0,5 s",
+    "hold": "params.hold",
+    "out": "todo se desvanece en 0,5 s"
+  },
+  "renpy": { "how": "label nb_cambio_dia(numero, dia_semana, momento, nota) con call; una screen con ATL para la entrada y la salida" },
+  "reference": { "canvas": "https://claude.ai/artifact/WKrQaNFKCNCRc5deQp74re#artboard-Dia", "file": "_reference/wild-soul-menus/Dia.dc.html" }
+}

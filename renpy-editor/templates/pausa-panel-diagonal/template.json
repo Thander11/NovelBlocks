@@ -1,0 +1,35 @@
+{
+  "id": "pausa-panel-diagonal",
+  "kind": "pause",
+  "theme": "tema-diagonal-sereno",
+  "name": { "es": "Pausa con panel diagonal", "en": "Diagonal panel pause" },
+  "description": {
+    "es": "Al pausar, la escena se queda detrás desenfocada y un panel oscuro con el borde en diagonal entra desde la izquierda, con un filo del color de acento. Opciones numeradas (01, 02…) en cursiva; la señalada recibe una banda de acento que sobresale del panel. A la derecha: en qué punto de la historia estás y la última frase dicha.",
+    "en": "On pause the scene stays behind, blurred, and a dark panel with a diagonal edge slides in from the left, with an accent-coloured rim. Numbered options (01, 02…) in italics; the focused one gets an accent band that sticks out of the panel. On the right: where you are in the story and the last line said."
+  },
+  "params": {
+    "items": { "type": "list", "default": ["Continuar", "Guardar", "Cargar", "Historial", "Opciones", "Menú principal", "Salir"] },
+    "numbered": { "type": "boolean", "default": true },
+    "blur": { "type": "int", "default": 9, "min": 0, "max": 30, "unit": "px a 1920" },
+    "panelEdge": { "type": "points", "default": { "top": 0.58, "bottom": 0.40 }, "label": { "es": "Dónde corta la diagonal (fracción del ancho)", "en": "Where the diagonal cuts (width fraction)" } },
+    "showChapter": { "type": "boolean", "default": true, "label": { "es": "Mostrar capítulo/día y momento", "en": "Show chapter/day and time of day" } },
+    "chapterVar": { "type": "text", "default": "", "label": { "es": "Variable del juego con el capítulo o día", "en": "Game variable holding the chapter or day" } },
+    "showLastLine": { "type": "boolean", "default": true },
+    "accent": { "type": "color", "default": "$accent" }
+  },
+  "layout": {
+    "panel":  { "fill": "$ink", "clip": "polygon(0 0, {{panelEdge.top}} 0, {{panelEdge.bottom}} 100%, 0 100%)" },
+    "rim":    { "fill": "$accent", "width": "1.2 % del ancho, pegado al borde diagonal" },
+    "label":  { "text": "PAUSA", "font": "display", "size": 45, "spacing": 15, "color": "$accent", "pos": [96, 69] },
+    "menu":   { "pos": [96, 168], "spacing": 12, "idle": { "size": 63, "color": "$paper", "num": "$muted" }, "selected": { "size": 84, "color": "$ink", "band": "$accent", "bandBleed": [120, 60] } },
+    "chapterTag": { "anchor": "top-right", "margin": 96, "big": { "fill": "$paper", "color": "$ink", "size": 69 }, "small": { "fill": "$ink", "color": "$paper", "size": 36 } },
+    "lastLine": { "anchor": "bottom-right", "margin": 96, "width": 660, "fill": "$paper", "shadow": "theme.shapes.hardShadow", "label": "ÚLTIMA FRASE", "labelColor": "$accentDark" }
+  },
+  "renpyHints": {
+    "blur": "Ren'Py 8.1+: show layer master at blur",
+    "lastLine": "_history_list[-1].who y .what",
+    "screen": "sustituye a la pantalla game_menu/navigation cuando se abre desde el juego (no desde el menú principal)"
+  },
+  "motion": { "panelIn": "desliza desde x = -40 % en 0,5 s easeout", "itemsIn": "cada opción con 0,04 s de retraso" },
+  "reference": { "canvas": "https://claude.ai/artifact/WKrQaNFKCNCRc5deQp74re#artboard-Pausa", "file": "_reference/wild-soul-menus/Pausa.dc.html" }
+}

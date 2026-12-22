@@ -1,0 +1,39 @@
+{
+  "id": "menu-principal-marea-v2",
+  "kind": "main_menu",
+  "basedOn": "menu-principal-marea",
+  "name": { "es": "Marea nocturna v2", "en": "Night tide v2" },
+  "description": {
+    "es": "Evolución de «Marea nocturna» para que case con los menús monocromos: marea más ancha con reflejos de luz como cáusticas de agua, opciones escalonadas e inclinadas -5° con la misma franja de selección que el resto de menús, y la descripción de la opción abajo a la derecha. Conserva el título en serif con eco, la luna y las ondas.",
+    "en": "Evolution of «Night tide» to match the monochrome menus: wider tide with light reflections like water caustics, options staggered and tilted -5° with the same selection band as the other menus, and the option's description bottom right. Keeps the serif title with its echo, the moon and the ripples."
+  },
+  "palette": {
+    "deep":  { "value": "#0E2350" },
+    "water": { "value": "#1F4FA0" },
+    "band":  { "value": "#0A1838", "role": "franja de la opción elegida" },
+    "idle":  { "value": "#9FD3FF", "role": "opciones en reposo, cáusticas al 9 %" },
+    "foam":  { "value": "#E9F3FF" },
+    "moon":  { "value": "#F6E7B8" }
+  },
+  "fonts": {
+    "title": { "family": "Cormorant Garamond", "weight": 600, "italic": true, "license": "OFL", "files": ["CormorantGaramond-SemiBoldItalic.ttf"] },
+    "menu":  { "family": "Montserrat", "weight": 900, "italic": true, "license": "OFL", "files": ["Montserrat-BlackItalic.ttf"], "alternative": "Cormorant Garamond en minúsculas (params.optionStyle)" },
+    "sub":   { "family": "Zen Kaku Gothic New", "weight": 700, "license": "OFL", "files": ["ZenKakuGothicNew-Bold.ttf"] }
+  },
+  "params": {
+    "optionStyle": { "type": "enum", "options": ["montserrat", "serif"], "default": "montserrat" },
+    "items": { "type": "list", "default": [
+      ["Nueva partida", "Empieza la historia desde el principio"], ["Continuar", "Sigue desde tu última partida"],
+      ["Cargar", "Elige una partida guardada"], ["Opciones", "Texto, sonido y pantalla"],
+      ["Extras", "Galería y música"], ["Salir", "Hasta la próxima"] ] },
+    "showClock": { "type": "boolean", "default": true, "uses": "reloj-sobre-fondo", "clockColor": "#CFE3FF" }
+  },
+  "extensions": {
+    "tide": { "path1280": ["M1280 0 L700 0 C 640 130, 760 240, 690 360 C 630 470, 740 590, 660 720 L1280 720 Z", "M1280 0 L740 0 C 690 120, 800 250, 730 365 C 670 470, 790 580, 710 720 L1280 720 Z"], "fills": ["$water al 50 %", "$deep al 92 %"], "motion": "la orilla oscila ±12 px en 6 s" },
+    "caustics": { "how": "5 manchas orgánicas $idle al 9 % en la parte alta de la marea; se deforman y desplazan lentamente (8 s, bucle)" },
+    "menu": { "pos1280": [790, 150], "rotate": -5, "stagger": [0, 40, 14, 64, 26, 50], "selected": "como tema-monocromo-personaje.menuItem, con band = $band y echo = $idle" },
+    "titleEcho": "igual que menu-principal-marea",
+    "help": "descripción de la opción elegida en blanco 800 cursiva 22, línea $idle de 260 px, versión debajo"
+  },
+  "reference": { "canvas": "https://claude.ai/artifact/WKrQaNFKCNCRc5deQp74re#artboard-R3Marea", "file": "_reference/wild-soul-menus/R3Marea.dc.html" }
+}

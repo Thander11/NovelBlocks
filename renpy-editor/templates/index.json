@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "status": "pending-implementation",
+  "templates": [
+    {
+      "id": "tema-diagonal-sereno",
+      "kind": "theme",
+      "added": "2026-12-03",
+      "round": 1,
+      "feedback": "Al autor de Wild Soul le recordó a Overwatch (sans estrecha en cursiva + placas angulosas + naranja/azul marino). Válida como plantilla para otros estilos, no para su juego."
+    },
+    {
+      "id": "menu-principal-escalera",
+      "kind": "main_menu",
+      "theme": "tema-diagonal-sereno",
+      "added": "2026-12-03",
+      "round": 1,
+      "feedback": "Ídem: aire de shooter, no de Persona tranquilo."
+    },
+    {
+      "id": "reloj-sobre-fondo",
+      "kind": "overlay",
+      "theme": "tema-diagonal-sereno",
+      "added": "2026-12-03",
+      "round": 1,
+      "note": "Independiente del estilo: sirve con cualquier plantilla (cambiar color y fuente)."
+    },
+    {
+      "id": "pausa-panel-diagonal",
+      "kind": "pause",
+      "theme": "tema-diagonal-sereno",
+      "added": "2026-12-03",
+      "round": 1,
+      "feedback": "Mismo estilo descartado."
+    },
+    {
+      "id": "guardar-grabaciones",
+      "kind": "save_load",
+      "theme": "tema-diagonal-sereno",
+      "added": "2026-12-03",
+      "round": 1,
+      "note": "La idea (partidas como grabaciones de videocámara) es independiente del estilo diagonal."
+    },
+    {
+      "id": "transicion-dia-diario",
+      "kind": "transition",
+      "theme": "tema-diagonal-sereno",
+      "added": "2026-12-03",
+      "round": 1,
+      "note": "La idea (hoja de diario) es independiente del estilo diagonal."
+    },
+    {
+      "id": "menu-principal-marea",
+      "kind": "main_menu",
+      "added": "2026-12-03",
+      "round": 2,
+      "feedback": "Le gustó la dirección («no exactamente, pero va por ahí»): evolucionada en menu-principal-marea-v2."
+    },
+    {
+      "id": "menu-principal-recortes",
+      "kind": "main_menu",
+      "added": "2026-12-03",
+      "round": 2,
+      "feedback": "No elegida para Wild Soul (eligió la marea)."
+    },
+    {
+      "id": "menu-principal-canal",
+      "kind": "main_menu",
+      "added": "2026-12-03",
+      "round": 2,
+      "feedback": "No elegida para Wild Soul (eligió la marea)."
+    },
+    {
+      "id": "menu-principal-movil",
+      "kind": "main_menu",
+      "added": "2026-12-03",
+      "round": 2,
+      "note": "Incluye variante para la pausa.",
+      "feedback": "No elegida para Wild Soul (eligió la marea)."
+    },
+    {
+      "id": "tema-monocromo-personaje",
+      "kind": "theme",
+      "added": "2026-12-03",
+      "round": 3,
+      "feedback": "Le encantó este estilo (marea + un color y silueta por personaje)."
+    },
+    {
+      "id": "menu-principal-marea-v2",
+      "kind": "main_menu",
+      "added": "2026-12-03",
+      "round": 3,
+      "feedback": "Le encantó este estilo (marea + un color y silueta por personaje)."
+    },
+    {
+      "id": "pausa-monocromo",
+      "kind": "pause",
+      "added": "2026-12-03",
+      "round": 3,
+      "theme": "tema-monocromo-personaje",
+      "feedback": "Le encantó este estilo (marea + un color y silueta por personaje)."
+    },
+    {
+      "id": "guardar-monocromo",
+      "kind": "save_load",
+      "added": "2026-12-03",
+      "round": 3,
+      "theme": "tema-monocromo-personaje",
+      "feedback": "Le encantó este estilo (marea + un color y silueta por personaje)."
+    },
+    {
+      "id": "opciones-monocromo",
+      "kind": "game_menu",
+      "added": "2026-12-03",
+      "round": 3,
+      "theme": "tema-monocromo-personaje",
+      "feedback": "Le encantó este estilo (marea + un color y silueta por personaje)."
+    },
+    {
+      "id": "historial-monocromo",
+      "kind": "game_menu",
+      "added": "2026-12-03",
+      "round": 3,
+      "theme": "tema-monocromo-personaje",
+      "feedback": "Le encantó este estilo (marea + un color y silueta por personaje)."
+    },
+    {
+      "id": "transiciones-monocromo",
+      "kind": "transition",
+      "theme": "tema-monocromo-personaje",
+      "added": "2026-12-03",
+      "round": 3,
+      "feedback": "Le encantó este estilo (marea + un color y silueta por personaje)."
+    },
+    {
+      "id": "relevo-guardar-cargar",
+      "kind": "transition",
+      "theme": "tema-monocromo-personaje",
+      "added": "2026-12-15",
+      "round": 3,
+      "note": "Idea del autor de Wild Soul."
+    }
+  ]
+}

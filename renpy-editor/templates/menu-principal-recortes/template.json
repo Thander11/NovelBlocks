@@ -1,0 +1,51 @@
+{
+  "id": "menu-principal-recortes",
+  "kind": "main_menu",
+  "name": { "es": "Recortes de cuaderno", "en": "Notebook cut-outs" },
+  "description": {
+    "es": "Estilo álbum de recortes en colores pastel. El título se compone letra a letra sobre papelitos de colores, cada uno girado y con su tipografía. Las opciones son trozos de papel con el borde rasgado, pegados torcidos; la señalada se endereza, crece y se marca con una estrella dibujada a mano. Cinta washi y huellas garabateadas.",
+    "en": "Pastel scrapbook style. The title is built letter by letter on coloured paper scraps, each rotated with its own font. Options are torn paper pieces stuck at an angle; the focused one straightens, grows and gets a hand-drawn star. Washi tape and doodled paw prints."
+  },
+  "inspiration": "Las letras recortadas de Persona 5, llevadas a algo dulce y tranquilo. Solo referencia de estilo.",
+  "palette": {
+    "ink":     { "value": "#3A3550", "role": "texto y garabatos" },
+    "paper":   { "value": "#FFFFFF" },
+    "lemon":   { "value": "#FFF0B8" },
+    "mint":    { "value": "#D9F2E6" },
+    "sky":     { "value": "#DCE8FF" },
+    "blush":   { "value": "#FFE1E6" },
+    "lilac":   { "value": "#EDE3FF" },
+    "tape":    { "value": "#9ED3C6", "role": "cinta washi al 75 %" }
+  },
+  "paperCycle": ["$lemon", "$mint", "$sky", "$blush", "$paper", "$lilac"],
+  "fonts": {
+    "hand":   { "family": "Kalam", "weight": 700, "license": "OFL", "source": "https://fonts.google.com/specimen/Kalam", "files": ["Kalam-Bold.ttf"] },
+    "round":  { "family": "Zen Maru Gothic", "weight": 900, "license": "OFL", "source": "https://fonts.google.com/specimen/Zen+Maru+Gothic", "files": ["ZenMaruGothic-Black.ttf"] }
+  },
+  "params": {
+    "title": { "type": "text", "default": "", "label": { "es": "Título (vacío = nombre del juego)", "en": "Title (empty = game name)" } },
+    "subtitle": { "type": "text", "default": "" },
+    "rotations": { "type": "list", "default": [-3, 2, -1.5, 3, -2, 1.5], "label": { "es": "Giro de cada papel (grados)", "en": "Rotation of each paper (degrees)" } },
+    "indents": { "type": "list", "default": [0, 22, 8, 30, 14, 26], "unit": "px a 1280" },
+    "doodles": { "type": "boolean", "default": true },
+    "showClock": { "type": "boolean", "default": false, "uses": "reloj-sobre-fondo" }
+  },
+  "mainMenuConfig": {
+    "version": 1, "enabled": true,
+    "background": { "type": "file", "color": "#FFF8EC", "file": "", "fileName": "", "fit": "cover", "frames": [] },
+    "overlay": { "sidePanel": false, "color": "#000000", "opacity": 0 },
+    "title": { "show": false, "text": "", "size": 90, "color": "$ink", "font": "fonts/ZenMaruGothic-Black.ttf", "fontName": "Zen Maru Gothic Black", "fontLicense": "OFL", "systemFont": null, "outlineSize": 0, "outlineColor": "#000000", "xalign": 0.04, "yalign": 0.05, "showVersion": false, "versionSize": 20, "versionColor": "$ink" },
+    "buttons": { "layout": "vertical", "xalign": 0.9, "yalign": 0.42, "spacing": 24, "textAlign": "left", "size": 48, "font": "fonts/Kalam-Bold.ttf", "fontName": "Kalam Bold", "fontLicense": "OFL", "systemFont": null, "idleColor": "$ink", "hoverColor": "$ink", "outlineSize": 0, "outlineColor": "#000000", "bgEnabled": true, "bgColor": "$lemon", "bgHoverColor": "$lemon", "bgOpacity": 100, "bgKind": "image", "bgImg": { "image": "", "hoverImage": "", "fit": "frame", "zoom": 100, "border": 18 }, "padding": 12, "minWidth": 0,
+      "items": [ { "id": "start", "text": "Nueva partida" }, { "id": "load", "text": "Cargar" }, { "id": "preferences", "text": "Opciones" }, { "id": "about", "text": "Extras" }, { "id": "help", "show": false }, { "id": "quit", "text": "Salir" } ] },
+    "music": { "file": "" }
+  },
+  "extensions": {
+    "ransomTitle": { "how": "una pieza por letra: papel de paperCycle, giro de [-6,4,-3,7,-5,3,-7,5], alto 74–90 px y tamaño 50–64 px (a 1280); una de cada tres letras en Kalam, el resto en Zen Maru Gothic; sombra dura (2, 3) $ink al 18 %" },
+    "tornPaper": { "how": "fondo de cada botón con el borde rasgado (Frame de una imagen generada por color de paperCycle)", "clip": "polygon(0 4%, 6% 0, 30% 3%, 58% 0, 84% 4%, 100% 1%, 98% 50%, 100% 97%, 70% 100%, 40% 96%, 12% 100%, 1% 95%)" },
+    "perItem": { "how": "botón i: color paperCycle[i], rotations[i], indents[i]" },
+    "hover": { "how": "giro a 0°, se desplaza 12 px hacia fuera, 32 → 40 px; estrella de 5 puntas en trazo $ink 2,5 px a su izquierda", "duration": 0.5 },
+    "washiTape": { "how": "rectángulo $tape al 75 % girado -8° sobre la esquina del subtítulo" },
+    "doodles": { "how": "huellas de pata de $ink al 55 % en una esquina libre" }
+  },
+  "reference": { "canvas": "https://claude.ai/artifact/WKrQaNFKCNCRc5deQp74re#artboard-R2Recortes", "file": "_reference/wild-soul-menus/R2Recortes.dc.html" }
+}

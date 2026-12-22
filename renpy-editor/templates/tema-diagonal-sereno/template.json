@@ -1,0 +1,57 @@
+{
+  "id": "tema-diagonal-sereno",
+  "kind": "theme",
+  "name": { "es": "Diagonal sereno", "en": "Calm diagonal" },
+  "description": {
+    "es": "Tema base de las plantillas «diagonal»: tipografía estrecha en cursiva, etiquetas inclinadas en paralelogramo y colores cálidos. Aire de JRPG estilizado, pero tranquilo: sin rojos, sin parpadeos, animaciones lentas.",
+    "en": "Base theme for the «diagonal» templates: narrow italic type, slanted parallelogram labels and warm colours. A stylised JRPG feel, but calm: no reds, no flashing, slow motion."
+  },
+  "inspiration": "Menús de la saga Persona (3, 4 y 5): diagonales, texto inclinado y bloques de color. Solo como referencia de estilo.",
+  "palette": {
+    "ink":    { "value": "#1B2350", "role": "fondos de panel y texto sobre claro" },
+    "paper":  { "value": "#FFF4E0", "role": "texto sobre oscuro y tarjetas" },
+    "accent": { "value": "#E8892B", "role": "opción seleccionada, detalles" },
+    "glow":   { "value": "#A8F5E6", "role": "pantallas, foco del teclado" },
+    "muted":  { "value": "#8D93B8", "role": "números y texto secundario" },
+    "screen": { "value": "#2B3038", "role": "huecos vacíos, fondos de pantalla" },
+    "accentDark": { "value": "#B5600F", "role": "etiquetas pequeñas sobre papel (contraste AA)" }
+  },
+  "accentPresets": ["#E8892B", "#A8F5E6", "#9BD15A", "#F2C94C"],
+  "fonts": {
+    "display": {
+      "default": "barlow",
+      "options": {
+        "barlow":  { "family": "Barlow Condensed", "weight": 800, "italic": true,  "license": "OFL", "source": "https://fonts.google.com/specimen/Barlow+Condensed", "files": ["BarlowCondensed-ExtraBoldItalic.ttf", "BarlowCondensed-SemiBoldItalic.ttf"], "note": { "es": "La más cercana al estilo de referencia sin ser agresiva.", "en": "Closest to the reference style without being aggressive." } },
+        "bebas":   { "family": "Bebas Neue", "weight": 400, "italic": false, "fakeSlant": -8, "license": "OFL", "source": "https://fonts.google.com/specimen/Bebas+Neue", "files": ["BebasNeue-Regular.ttf"], "note": { "es": "Solo mayúsculas; más impacto, menos calma.", "en": "Caps only; more impact, less calm." } },
+        "rounded": { "family": "M PLUS Rounded 1c", "weight": 800, "italic": false, "fakeSlant": -6, "license": "OFL", "source": "https://fonts.google.com/specimen/M+PLUS+Rounded+1c", "files": ["MPLUSRounded1c-ExtraBold.ttf"], "note": { "es": "Redondeada y amable; más «slice of life».", "en": "Rounded and friendly; more slice-of-life." } }
+      }
+    },
+    "body":  { "family": "Nunito", "weight": 400, "license": "OFL", "source": "https://fonts.google.com/specimen/Nunito", "files": ["Nunito-Regular.ttf", "Nunito-Bold.ttf"] },
+    "hand":  { "family": "Caveat", "weight": 600, "license": "OFL", "source": "https://fonts.google.com/specimen/Caveat", "files": ["Caveat-SemiBold.ttf"] },
+    "digital": {
+      "default": "dseg7",
+      "options": {
+        "dseg7":    { "family": "DSEG7 Classic", "license": "OFL", "source": "https://github.com/keshikan/DSEG", "files": ["DSEG7Classic-Bold.ttf"] },
+        "vt323":    { "family": "VT323", "license": "OFL", "source": "https://fonts.google.com/specimen/VT323", "files": ["VT323-Regular.ttf"] },
+        "orbitron": { "family": "Orbitron", "license": "OFL", "source": "https://fonts.google.com/specimen/Orbitron", "files": ["Orbitron-SemiBold.ttf"] }
+      }
+    }
+  },
+  "shapes": {
+    "slantDeg": -8,
+    "plateIdle":     { "clip": "polygon(2% 0, 100% 0, 98% 100%, 0 100%)", "fill": "$ink", "opacity": 0.82 },
+    "plateSelected": { "clip": "polygon(3% 0, 100% 8%, 97% 100%, 0 92%)", "fill": "$accent", "opacity": 1, "bleed": [26, 18] },
+    "hardShadow":    { "offset": [10, 10], "color": "$ink" }
+  },
+  "motion": {
+    "select":    { "duration": 0.45, "ease": "easeout", "what": "la etiqueta crece y se desplaza; la placa cambia de color" },
+    "screenIn":  { "duration": 0.5,  "ease": "easeout", "what": "los paneles entran deslizándose en diagonal" },
+    "screenOut": { "duration": 0.4,  "ease": "easein" }
+  },
+  "renpyNotes": {
+    "slant": "Inclinar texto: transform con matrixtransform Matrix([1, tan(a), 0, 0,  0, 1, 0, 0,  0, 0, 1, 0,  0, 0, 0, 1]) y matrixanchor (0.0, 0.0). Ren'Py 8.1+.",
+    "plates": "Las placas en paralelogramo se generan como imágenes (Frame) al aplicar el tema, o con Solid + el mismo matrixtransform.",
+    "focus": "El foco del teclado/mando usa $glow como contorno de 3 px."
+  },
+  "reference": { "project": "Wild Soul: Hunters Academy", "canvas": "https://claude.ai/artifact/WKrQaNFKCNCRc5deQp74re", "files": "_reference/wild-soul-menus/Tipografias.dc.html" }
+}

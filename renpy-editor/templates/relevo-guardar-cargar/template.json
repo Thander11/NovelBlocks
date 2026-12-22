@@ -1,0 +1,45 @@
+{
+  "id": "relevo-guardar-cargar",
+  "kind": "transition",
+  "theme": "tema-monocromo-personaje",
+  "worksWith": ["guardar-monocromo", "transiciones-monocromo"],
+  "name": { "es": "Relevo entre Guardar y Cargar", "en": "Save / load hand-over" },
+  "description": {
+    "es": "Guardar y Cargar son de dos personajes distintos. Al cambiar de pestaña, el primero sale por su lado, las pestañas y las partidas cruzan al hueco que deja, el color del segundo barre la pantalla y su silueta entra por el lado contrario. Al volver ocurre al revés.",
+    "en": "Save and Load belong to two different characters. On switching tabs the first leaves by their side, tabs and saves cross into the gap, the second one's colour sweeps the screen and their silhouette enters from the other side. Going back plays it in reverse."
+  },
+  "params": {
+    "saveCharacter": { "type": "character", "default": "" },
+    "saveHue": { "type": "color", "default": "auto" },
+    "loadCharacter": { "type": "character", "default": "" },
+    "loadHue": { "type": "color", "default": "auto" },
+    "mirrorLoad": { "type": "bool", "default": true, "label": { "es": "Reflejar la silueta de Cargar para que mire hacia las partidas", "en": "Mirror the Load silhouette so it faces the saves" } },
+    "speed": { "type": "float", "default": 1.0, "min": 0.5, "max": 2.0 }
+  },
+  "layout1280": {
+    "save": { "silhouette": { "pos": [-30, 66], "size": [690, 875], "echo": [50, -36] }, "name": "borde izquierdo, girado -90°", "tint": "degradado 115°" },
+    "load": { "silhouette": { "pos": [690, 70], "size": [600, 1036], "echo": [-50, -36] }, "name": "borde derecho, girado 90°", "tint": "degradado 245° (espejo: oscuro donde caen las partidas)", "panelOffset": -560, "helpOffset": -600 }
+  },
+  "motion": {
+    "unit": "segundos, sentido Guardar → Cargar; total ≈ 1 s",
+    "silhouetteOut": { "x": -800, "duration": 0.75, "echoDuration": 0.95, "ease": "cubic-bezier(.5,0,.2,1)" },
+    "silhouetteIn": { "fromX": 800, "duration": 0.75, "echoDuration": 0.95, "delay": 0.14 },
+    "sweep": { "clip": ["polygon(125% 0, 125% 0, 125% 100%, 105% 100%)", "polygon(-5% 0, 125% 0, 125% 100%, -25% 100%)"], "duration": 0.8, "delay": 0.035, "ease": "cubic-bezier(.65,0,.2,1)", "leadingStripe": "capa c300 del color nuevo, 0,035 s por delante" },
+    "panel": { "duration": 0.75, "ease": "cubic-bezier(.65,0,.2,1)", "delays": { "tabs": 0, "row": "0.03 + i × 0.035", "preview": 0.12, "help": 0.16 } },
+    "panelColors": { "duration": 0.5, "delay": 0.15 },
+    "reverse": "los mismos valores con los lados cambiados"
+  },
+  "rules": [
+    "La partida elegida y la página se conservan al cambiar de pestaña.",
+    "Mientras dura, se ignoran los clics en las partidas, las pestañas y Volver.",
+    "Si se abre Cargar directamente, aparece ya en su lado, sin relevo.",
+    "Las filas giradas se mueven en horizontal de pantalla, no a lo largo de su inclinación."
+  ],
+  "renpy": {
+    "note": "Sin probar en Ren'Py.",
+    "approach": "una sola screen para las pantallas save y load con una variable de lado; cambiar de ShowMenu('save') a ShowMenu('load') reemplazaría la screen y cortaría el movimiento",
+    "motion": "un transform ATL por bloque, con showif o eventos propios según el lado",
+    "sweep": "AlphaMask con una máscara diagonal que se desplaza"
+  },
+  "reference": { "canvas": "https://claude.ai/artifact/WKrQaNFKCNCRc5deQp74re#play-R3Guardar", "file": "_reference/wild-soul-menus/R3Guardar.dc.html", "example": "Guardar = Lucco #19B8E6 · Cargar = Mario #E8352B" }
+}

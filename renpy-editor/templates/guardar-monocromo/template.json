@@ -1,0 +1,26 @@
+{
+  "id": "guardar-monocromo",
+  "kind": "save_load",
+  "theme": "tema-monocromo-personaje",
+  "name": { "es": "Guardar y cargar monocromo", "en": "Monochrome save & load" },
+  "description": {
+    "es": "Las partidas como una lista escalonada en lugar de una cuadrícula: número grande, título (día y lugar) y fecha. La elegida va en blanco sobre franja oscura y su miniatura aparece girada en una tarjeta a la derecha. Pestañas GUARDAR / CARGAR arriba.",
+    "en": "Saves as a staggered list instead of a grid: big number, title (day and place) and date. The chosen one is white on a dark band and its thumbnail shows in a tilted card on the right. SAVE / LOAD tabs on top."
+  },
+  "params": {
+    "character": { "type": "character", "default": "" },
+    "hue": { "type": "color", "default": "auto" },
+    "slotsPerPage": { "type": "int", "default": 6, "min": 3, "max": 8 },
+    "titleVar": { "type": "text", "default": "", "label": { "es": "Variable con el título de la partida (se guarda con config.save_json_callbacks)", "en": "Variable with the save title (stored via config.save_json_callbacks)" } },
+    "dateFormat": { "type": "text", "default": "%d/%m/%Y · %H:%M" },
+    "emptyText": { "type": "text", "default": "— vacío —" }
+  },
+  "slotsConfig": { "note": "valores para gui-menus.js, a 1920", "slots.cols": 1, "slots.rows": 6, "slots.width": 645, "thumb.width": 300, "thumb.height": 177 },
+  "layout1280": {
+    "tabs": { "pos": [600, 40], "active": "fondo blanco, texto c900", "idle": "texto blanco" },
+    "list": { "pos": [610, 130], "row": { "width": 430, "number": "900 cursiva 42 c200", "title": "800 cursiva 22 mayúsculas", "date": "600 cursiva 13" } },
+    "preview": { "pos": [1046, 150], "size": [200, 118], "border": "3 px c100", "shadow": "8 px c900", "rotate": -5 },
+    "help": "descripción según modo y hueco: «Sobrescribir esta partida», «Guardar en un hueco libre», «Cargar esta partida», «No hay nada aquí»"
+  },
+  "reference": { "canvas": "https://claude.ai/artifact/WKrQaNFKCNCRc5deQp74re#artboard-R3Guardar", "file": "_reference/wild-soul-menus/R3Guardar.dc.html", "example": "Lucco, #19B8E6" }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "pausa-monocromo",
+  "kind": "pause",
+  "theme": "tema-monocromo-personaje",
+  "name": { "es": "Pausa monocroma", "en": "Monochrome pause" },
+  "description": {
+    "es": "Menú de pausa teñido del color de un personaje, con su silueta y su nombre. Arriba a la izquierda una etiqueta con el momento de la historia (día y lugar). Opciones escalonadas y descripción de la elegida abajo a la derecha.",
+    "en": "Pause menu tinted in a character's colour, with their silhouette and name. Top left, a tag with the point in the story (day and place). Staggered options and the chosen one's description bottom right."
+  },
+  "params": {
+    "character": { "type": "character", "default": "", "label": { "es": "Personaje del menú", "en": "Menu character" } },
+    "hue": { "type": "color", "default": "auto", "label": { "es": "Color (auto = el del personaje)", "en": "Colour (auto = the character's)" } },
+    "background": { "type": "enum", "options": ["escena actual", "imagen fija"], "default": "escena actual" },
+    "storyTag": { "type": "expr", "default": "", "label": { "es": "Texto de la etiqueta (p. ej. día y momento)", "en": "Tag text (e.g. day and time)" } },
+    "items": { "type": "list", "default": [
+      ["Continuar", "Vuelve a la historia"], ["Guardar", "Graba tu progreso"], ["Cargar", "Abre una partida guardada"],
+      ["Historial", "Repasa lo último que se ha dicho"], ["Opciones", "Texto, sonido y pantalla"],
+      ["Menú principal", "Vuelve a la pantalla de inicio"], ["Salir", "Cierra el juego"] ] }
+  },
+  "layout1280": {
+    "storyTag": { "pos": [110, 38], "fill": "c100", "border": "2 px c900", "text": "c900, 800 cursiva 26 + línea pequeña 12" },
+    "menu": { "pos": [640, 112] },
+    "silhouette": { "pos": [-10, 56], "size": [690, 910] }
+  },
+  "reference": { "canvas": "https://claude.ai/artifact/WKrQaNFKCNCRc5deQp74re#artboard-R3Pausa", "file": "_reference/wild-soul-menus/R3Pausa.dc.html", "example": "Ryu, #E3A21A" }
+}

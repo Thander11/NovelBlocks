@@ -1,0 +1,35 @@
+{
+  "id": "reloj-sobre-fondo",
+  "kind": "overlay",
+  "theme": "tema-diagonal-sereno",
+  "name": { "es": "Reloj con la hora real sobre el fondo", "en": "Real-time clock on the background" },
+  "description": {
+    "es": "Pinta la hora del ordenador del jugador dentro de un reloj, pantalla o cartel que salga dibujado en el fondo del menú, deformada para seguir su perspectiva. El usuario marca en el editor tres esquinas de la pantalla dibujada y NovelBlocks calcula posición, tamaño e inclinación.",
+    "en": "Draws the player's computer time inside a clock, screen or sign painted in the menu background, sheared to follow its perspective. The user clicks three corners of the painted screen in the editor and NovelBlocks works out position, size and shear."
+  },
+  "params": {
+    "topLeft":     { "type": "point", "default": [552, 705], "label": { "es": "Esquina superior izquierda", "en": "Top-left corner" } },
+    "topRight":    { "type": "point", "default": [790, 640] },
+    "bottomLeft":  { "type": "point", "default": [552, 785] },
+    "format":      { "type": "enum", "options": ["%H:%M", "%I:%M", "%H:%M:%S"], "default": "%H:%M", "label": { "es": "Formato (24 h, 12 h, con segundos)", "en": "Format (24 h, 12 h, with seconds)" } },
+    "font":        { "type": "themeFont", "slot": "digital", "default": "dseg7" },
+    "size":        { "type": "int", "default": 54, "min": 12, "max": 200 },
+    "color":       { "type": "color", "default": "$glow" },
+    "glow":        { "type": "boolean", "default": true },
+    "screens":     { "type": "list", "default": ["main_menu"], "label": { "es": "Pantallas donde se ve", "en": "Screens where it shows" } }
+  },
+  "derive": {
+    "pos":   "topLeft",
+    "width": "distancia horizontal topLeft → topRight",
+    "height": "bottomLeft.y - topLeft.y",
+    "shear": "(topRight.y - topLeft.y) / (topRight.x - topLeft.x)   // -0.275 en el ejemplo"
+  },
+  "renpy": { "files": [ { "template": "reloj.rpy.tmpl", "writeTo": "game/novelblocks_reloj.rpy" } ] },
+  "notes": [
+    "Va en un archivo propio: el menú principal generado se reescribe entero y lo borraría.",
+    "Usa config.always_shown_screens y solo dibuja cuando alguna de las pantallas de `screens` está visible.",
+    "Si la fuente no está en el proyecto, cae a gui.text_font para no romper el juego.",
+    "Probado sobre un fotograma: con las medidas del ejemplo encaja en la pantalla del despertador de Wild Soul. Pendiente de probar dentro de Ren'Py."
+  ],
+  "reference": { "canvas": "https://claude.ai/artifact/WKrQaNFKCNCRc5deQp74re#artboard-Main", "origin": "Wild-soul-Hunters-academy/game/reloj_menu.rpy" }
+}

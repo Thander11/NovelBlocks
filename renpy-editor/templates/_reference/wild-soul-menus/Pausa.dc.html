@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Menú de pausa</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,600;1,800&amp;family=Nunito:wght@400;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#26307A}a:hover{color:#1B2350}
+.pm-btn:focus-visible{outline:3px solid #A8F5E6;outline-offset:4px}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #1B2350; font-family: Nunito, sans-serif">
+  <img src="/_blob/4a3b87dd044fb5127cdcb8e4f9849867" alt="" aria-hidden="true" style="position: absolute; inset: -20px; width: 1320px; height: 760px; object-fit: cover; filter: blur(6px) saturate(0.8)">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(27,35,80,0.25)"></div>
+
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: #1B2350; clip-path: polygon(0 0, 58% 0, 40% 100%, 0 100%)"></div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: {{accent}}; clip-path: polygon(58% 0, 59.2% 0, 41.2% 100%, 40% 100%)"></div>
+
+  <div style="position: absolute; left: 64px; top: 46px; transform: skewX(-8deg); font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 30px; letter-spacing: 10px; color: {{accent}}">PAUSA</div>
+
+  <nav aria-label="Menú de pausa" style="position: absolute; left: 64px; top: 112px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; transform: skewX(-8deg)">
+    <sc-for list="{{items}}" as="item" hint-placeholder-count="7">
+      <button class="pm-btn" onMouseEnter="{{ item.pick }}" onFocus="{{ item.pick }}" onClick="{{ item.pick }}" style="position: relative; border: 0; background: transparent; cursor: pointer; padding: 0; display: flex; align-items: baseline; gap: 14px">
+        <sc-if value="{{ item.selected }}" hint-placeholder-val="{{ false }}">
+          <span aria-hidden="true" style="position: absolute; left: -80px; right: -40px; top: 4px; bottom: 2px; background: {{accent}}; clip-path: polygon(0 0, 100% 10%, 96% 100%, 0 90%)"></span>
+          <span style="position: relative; font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 22px; color: #1B2350">{{item.num}}</span>
+          <span style="position: relative; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 56px; line-height: 1.02; color: #1B2350">{{item.label}}</span>
+        </sc-if>
+        <sc-if value="{{ item.idle }}" hint-placeholder-val="{{ true }}">
+          <span style="position: relative; font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 22px; color: #8D93B8">{{item.num}}</span>
+          <span style="position: relative; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 42px; line-height: 1.02; color: #FFF4E0">{{item.label}}</span>
+        </sc-if>
+      </button>
+    </sc-for>
+  </nav>
+
+  <div style="position: absolute; right: 64px; top: 56px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; transform: skewX(-8deg)">
+    <div style="background: #FFF4E0; color: #1B2350; padding: 6px 22px; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 46px; line-height: 1">DÍA 4</div>
+    <div style="background: #1B2350; color: #FFF4E0; padding: 4px 18px; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 600; font-size: 24px; letter-spacing: 3px">TARDE · EN CLASE</div>
+  </div>
+
+  <div style="position: absolute; right: 64px; bottom: 64px; width: 440px; background: rgba(255,244,224,0.96); border-left: 0; padding: 20px 24px; box-shadow: 10px 10px 0 #1B2350; display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 13px; font-weight: 800; letter-spacing: 3px; color: #B5600F">ÚLTIMA FRASE</span>
+    <span style="font-size: 18px; line-height: 1.45; color: #1B2350"><strong>Sergi</strong> — Pero profe, eso ya lo sabemos todos.</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","options":["#E8892B","#A8F5E6","#9BD15A","#F2C94C"],"default":"#E8892B"},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { sel: 0 };
+  }
+  renderVals() {
+    const labels = ['Continuar', 'Guardar', 'Cargar', 'Historial', 'Opciones', 'Menú principal', 'Salir'];
+    const sel = this.state.sel;
+    return {
+      accent: this.props.accent ?? '#E8892B',
+      items: labels.map((label, i) => ({
+        label,
+        num: '0' + (i + 1),
+        selected: i === sel,
+        idle: i !== sel,
+        pick: () => this.setState({ sel: i })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

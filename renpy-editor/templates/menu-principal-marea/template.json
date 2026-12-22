@@ -1,0 +1,47 @@
+{
+  "id": "menu-principal-marea",
+  "kind": "main_menu",
+  "name": { "es": "Marea nocturna", "en": "Night tide" },
+  "description": {
+    "es": "Una marea azul profundo entra por un lado de la pantalla con el borde ondulado y deja el resto del fondo a la vista. Título en serif cursiva con un eco en contorno desplazado detrás. Opciones en minúscula, en serif, semitransparentes; la señalada se ilumina en blanco con un punto de luna. Ondas en el agua y una luna creciente. Muy calmado.",
+    "en": "A deep-blue tide flows in from one side with a wavy edge, leaving the rest of the background visible. Italic serif title with an offset outline echo behind it. Lower-case serif options, semi-transparent; the focused one lights up white with a moon dot. Ripples and a crescent moon. Very calm."
+  },
+  "inspiration": "La calma azul y la tipografía en capas de Persona 3. Solo referencia de estilo.",
+  "palette": {
+    "deep":  { "value": "#12244A", "role": "marea y título" },
+    "water": { "value": "#1E3F7A", "role": "segunda capa de la marea (55 %)" },
+    "foam":  { "value": "#E9F3FF", "role": "texto en reposo (60 %), ondas" },
+    "moon":  { "value": "#F6E7B8", "role": "punto de la opción señalada, luna" },
+    "white": { "value": "#FFFFFF", "role": "opción señalada" }
+  },
+  "fonts": {
+    "display": { "family": "Cormorant Garamond", "weight": 600, "italic": true, "license": "OFL", "source": "https://fonts.google.com/specimen/Cormorant+Garamond", "files": ["CormorantGaramond-SemiBoldItalic.ttf", "CormorantGaramond-MediumItalic.ttf"] },
+    "body":    { "family": "Zen Kaku Gothic New", "weight": 700, "license": "OFL", "source": "https://fonts.google.com/specimen/Zen+Kaku+Gothic+New", "files": ["ZenKakuGothicNew-Bold.ttf"] }
+  },
+  "params": {
+    "side": { "type": "enum", "options": ["right", "left"], "default": "right" },
+    "tideWidth": { "type": "float", "default": 0.32, "min": 0.2, "max": 0.5, "label": { "es": "Ancho de la marea (fracción)", "en": "Tide width (fraction)" } },
+    "lowercase": { "type": "boolean", "default": true },
+    "subtitle": { "type": "text", "default": "" },
+    "showMoon": { "type": "boolean", "default": true },
+    "showClock": { "type": "boolean", "default": false, "uses": "reloj-sobre-fondo" }
+  },
+  "mainMenuConfig": {
+    "version": 1, "enabled": true,
+    "background": { "type": "file", "color": "#12244A", "file": "", "fileName": "", "fit": "cover", "frames": [] },
+    "overlay": { "sidePanel": false, "color": "#000000", "opacity": 0 },
+    "title": { "show": true, "text": "", "size": 198, "color": "$deep", "font": "fonts/CormorantGaramond-SemiBoldItalic.ttf", "fontName": "Cormorant Garamond SemiBold Italic", "fontLicense": "OFL", "systemFont": null, "outlineSize": 0, "outlineColor": "#000000", "xalign": 0.04, "yalign": 0.05, "showVersion": true, "versionSize": 20, "versionColor": "$foam" },
+    "buttons": { "layout": "vertical", "xalign": 0.86, "yalign": 0.45, "spacing": 9, "textAlign": "left", "size": 57, "font": "fonts/CormorantGaramond-MediumItalic.ttf", "fontName": "Cormorant Garamond Medium Italic", "fontLicense": "OFL", "systemFont": null, "idleColor": "#E9F3FF99", "hoverColor": "$white", "outlineSize": 0, "outlineColor": "#000000", "bgEnabled": false, "bgColor": "#000000", "bgHoverColor": "#000000", "bgOpacity": 0, "bgKind": "color", "bgImg": { "image": "", "hoverImage": "", "fit": "image", "zoom": 100, "border": 18 }, "padding": 6, "minWidth": 0,
+      "items": [ { "id": "start", "text": "nueva partida" }, { "id": "load", "text": "cargar" }, { "id": "preferences", "text": "opciones" }, { "id": "about", "text": "extras" }, { "id": "help", "show": false }, { "id": "quit", "text": "salir" } ] },
+    "music": { "file": "" }
+  },
+  "extensions": {
+    "tide": { "how": "dos capas de forma ondulada (SVG→PNG al aplicar) pegadas al lado `side`: $water al 55 % y $deep al 90 %, la segunda 40 px más estrecha", "path1280": "M1280 0 L900 0 C 850 110, 950 230, 880 340 C 820 450, 930 560, 860 720 L1280 720 Z", "motion": "la orilla oscila ±12 px en 6 s, ease, en bucle" },
+    "titleEcho": { "how": "copia del título solo en contorno 1,5 px $deep al 35 %, desplazada (+16, +14) detrás" },
+    "hoverMoonDot": { "size": 9, "color": "$moon", "glow": 10, "how": "punto a la izquierda de la opción señalada; la opción se desplaza 18 px hacia fuera y pasa de 38 a 50 px (a 1280)" },
+    "ripples": { "center1280": [1090, 640], "rings": [[160, 22, 0.22], [100, 13, 0.3], [45, 6, 0.4]], "motion": "los anillos crecen y se apagan en 4 s, en bucle" },
+    "moon": { "pos1280": [1180, 92], "r": 26, "how": "luna creciente: círculo $moon tapado por otro círculo $deep desplazado (12, -8)" }
+  },
+  "motion": { "select": { "duration": 0.6, "ease": "easeout" } },
+  "reference": { "canvas": "https://claude.ai/artifact/WKrQaNFKCNCRc5deQp74re#artboard-R2Marea", "file": "_reference/wild-soul-menus/R2Marea.dc.html" }
+}
